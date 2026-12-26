@@ -1,9 +1,12 @@
 /* ===== Charts Core (SVG chart generator & .imgslot styles) ===== */
 /* ===== 60 "Heavy writing + media" templates: dense prose + image-import slots + editable SVG charts ===== */
 {const cs=document.createElement('style');cs.id='mediacss';
-cs.textContent='.imgslot{position:relative;background:var(--cd);border:2px dashed var(--ac);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:50px;cursor:pointer}.imgslot:empty::after{content:"🖼 Double-click to add an image";font:600 13px system-ui;color:var(--ac);text-align:center;padding:8px}.imgslot img{width:100%;height:100%;object-fit:cover;display:block}.imgslot:has(img){border-width:0}.chart{color:var(--fg);min-width:0}';
+cs.textContent='.imgslot{position:relative;background:var(--cd);border:2px dashed var(--ac);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:50px;cursor:pointer}.imgslot:empty::after{content:"Double-click to add an image";font:600 13px system-ui;color:var(--ac);text-align:center;padding:8px}.imgslot img{width:100%;height:100%;object-fit:cover;display:block}.imgslot:has(img){border-width:0}.chart{color:var(--fg);min-width:0}';
 document.head.appendChild(cs);
 const ea=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+/* extra data series are kept in data-s2 … data-s12 */
+window.sfSK=['s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];window.sfSN=c=>{let n=1;for(const k of sfSK){if(c.dataset[k]==null)break;n++}return n};
+window.sfXS=(c,f)=>{const o={};sfSK.forEach(k=>o[k.toUpperCase()]=c.dataset[k]!=null?f(k):null);return o};
 window.sfPal=['var(--ac)','var(--ac2)','#f59e0b','#ef4444','#8b5cf6','#10b981','#ec4899','#64748b','#14b8a6','#eab308','#3b82f6','#f97316'];
 window.sfChartSvg=(t,L,V,o)=>{o=o||{};const W=480,Hh=280,n=V.length,mx=o.mx>0?o.mx:Math.max(...V,1e-9),Y=o.y||{},PW=o.pw||[],FS=+Y.fs||1,pwv=i=>{const v=PW[i];return v===''||v==null||!isFinite(+v)?null:+v},CC=o.c||[],PAL=window.sfPal,col=(i,d)=>CC[i]||d,
  F=v=>{v=+v;return Math.abs(v)>=100||Number.isInteger(v)?String(Math.round(v*10)/10):String(Math.round(v*100)/100)},

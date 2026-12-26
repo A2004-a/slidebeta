@@ -7,7 +7,7 @@ const LOOKS={Neon:{b1:'#0b0014',b2:'#2a0050',bm:'g',fg:'#f5f0ff',ac:'#00f0ff',ac
 const $$=s=>document.querySelector(s),HX=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i,NM=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const cfg=()=>{const c=Object.assign({},DEF,deck.cfg||{});
  ['b1','b2','fg','ac','ac2','hc'].forEach(k=>{if(typeof c[k]!=='string'||!HX.test(c[k]))c[k]=DEF[k]});
- ['hf','bf'].forEach(k=>{if(!FN.includes(c[k]))c[k]=DEF[k]});
+ ['hf','bf'].forEach(k=>{if(!FN.includes(c[k])&&!/^[\w' ,-]{2,120}$/.test(c[k]))c[k]=DEF[k]});
  c.bm=c.bm==='s'?'s':'g';c.ang=NM(c.ang,0,360,DEF.ang);c.ts=NM(c.ts,70,140,100);c.ls=NM(c.ls,-3,10,0);c.pm=NM(c.pm,40,160,100);c.rad=NM(c.rad,0,40,10);c.po=NM(c.po,3,40,12);
  c.hcu=c.hcu?1:0;c.up=c.up?1:0;c.hw=['400','700','900'].includes(String(c.hw))?String(c.hw):'';
  if(!['','dots','grid','lines'].includes(c.pt))c.pt='';if(!['br','bl','tr','tl'].includes(c.wp))c.wp='br';c.wm=typeof c.wm==='string'?c.wm.slice(0,80):'';return c};
@@ -37,12 +37,12 @@ const _r=render;render=function(){applyCfg();return _r.apply(this,arguments)};
 const fo=FN.map(f=>`<option value="${f.replace(/"/g,'&quot;')}">${FL(f)}</option>`).join('');$$('#d_hf').innerHTML=fo;$$('#d_bf').innerHTML=fo;
 $$('#dpz').innerHTML=Object.keys(LOOKS).map(k=>`<button class="btn" data-k="${k}">${k}</button>`).join('');
 const M={d_b1:'b1',d_b2:'b2',d_bm:'bm',d_ang:'ang',d_fg:'fg',d_ac:'ac',d_ac2:'ac2',d_hf:'hf',d_bf:'bf',d_ts:'ts',d_hc:'hc',d_hcu:'hcu',d_up:'up',d_hw:'hw',d_ls:'ls',d_pm:'pm',d_rad:'rad',d_pt:'pt',d_po:'po',d_wm:'wm',d_wp:'wp'};
-function fill(){const c=cfg();for(const id in M){const e=$$('#'+id),v=c[M[id]];if(e.type==='checkbox')e.checked=!!v;else e.value=v}}
+function fill(){const c=cfg();for(const id in M){const e=$$('#'+id),v=c[M[id]];if(e.type==='checkbox')e.checked=!!v;else{if(e.tagName==='SELECT'&&v&&![].some.call(e.options,o=>o.value===v))e.add(new Option(String(v).split(',')[0].replace(/'/g,''),v));e.value=v}}}
 function set(k,v){deck.cfg=deck.cfg||{};deck.cfg[k]=v;applyCfg();try{if(typeof save==='function')save()}catch(e){}}
 for(const id in M){const e=$$('#'+id),k=M[id];e.addEventListener('input',()=>{let v=e.type==='checkbox'?(e.checked?1:0):e.value;if(e.type==='range')v=+v;set(k,v);if(['d_b1','d_b2','d_bm','d_ang','d_fg','d_ac','d_ac2'].includes(id)&&deck.theme!=='custom'){if(typeof hpush==='function')hpush(true);deck.theme='custom';render()}})}
 $$('#dpz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(typeof hpush==='function')hpush(true);const o=deck.cfg||{};deck.cfg=Object.assign({},LOOKS[b.dataset.k]);['wm','wp'].forEach(p=>{if(p in o)deck.cfg[p]=o[p]});deck.theme='custom';render();fill();if(typeof hpush==='function')hpush(true)};
 $$('#dsb').onclick=()=>{fill();$$('#dsg').showModal()};$$('#dx').onclick=()=>$$('#dsg').close();
-$$('#d_rs').onclick=()=>{if(!confirm('Reset all Design Studio settings?'))return;if(typeof hpush==='function')hpush(true);delete deck.cfg;if(deck.theme==='custom')deck.theme='ocean';render();fill();if(typeof hpush==='function')hpush(true)};
+$$('#d_rs').onclick=async ()=>{if(!(await sfConfirm('Reset all Design Studio settings?')))return;if(typeof hpush==='function')hpush(true);delete deck.cfg;if(deck.theme==='custom')deck.theme='white';render();fill();if(typeof hpush==='function')hpush(true)};
 $$('#d_ex').onclick=()=>dl(new Blob([JSON.stringify(cfg(),null,1)],{type:'application/json'}),fname()+'-design.json');
 $$('#d_im').onclick=()=>$$('#d_if').click();
 $$('#d_if').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;if(typeof hpush==='function')hpush(true);deck.cfg=o;deck.theme='custom';render();fill();if(typeof hpush==='function')hpush(true)}catch(x){alert('Not a valid design file.')}});e.target.value=''};

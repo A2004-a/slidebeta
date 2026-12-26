@@ -1,5 +1,5 @@
 /* lazy paginated gallery with category filter (keeps DOM light: <=48 cards per chunk, empty when hidden) */
-$('#q').insertAdjacentHTML('afterend',`<select id="gc" class="btn" aria-label="Category" style="width:100%;margin-top:8px"><option value="">All categories</option><option value="__recent">★ Recently used</option><option value="__custom">⭐ My Saved Templates</option>${[...new Set(Object.values(T).map(t=>t.c).filter(Boolean))].map(c=>`<option>${c}</option>`).join('')}</select>`);
+$('#q').insertAdjacentHTML('afterend',`<select id="gc" class="btn" aria-label="Category" style="width:100%;margin-top:8px"><option value="">All categories</option><option value="__recent">Recently used</option><option value="__custom">My Saved Templates</option>${[...new Set(Object.values(T).map(t=>t.c).filter(Boolean))].map(c=>`<option>${c}</option>`).join('')}</select>`);
 let _bgT=0,_bgIO=null,_moreIO=null,_tplIndex=null,_activePred=null;
 const sfCap=n=>{const m=/^(.+?) · (?:Complete real-life deck|Full set|Full deck)(?: · (\d+ slides))?$/.exec(n);return m?xe(m[1])+(m[2]?'<br><small style="opacity:.65">'+m[2]+'</small>':''):xe(n)};
 function _rebuildTplIndex(){
@@ -21,7 +21,7 @@ function sfGalleryClear(){
 window.sfGalleryClear=sfGalleryClear;
 function _cardHtml(item){
  const k=item.k,t=item.t,isCust=item.isCust;
- const custBadge=isCust?'<div style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;margin-top:3px">'+(t.deck?'⭐ MY DECK':'⭐ MY TEMPLATE')+'</div>':'';
+ const custBadge=isCust?'<div style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;margin-top:3px">'+(t.deck?'MY DECK':'MY TEMPLATE')+'</div>':'';
  return '<button class="tc'+(isCust?' sf-custom-tc':'')+'" data-k="'+k+'" data-n="'+xe(item.n)+'" data-c="'+xe(item.c)+'"><div class="th"><div class="slide"></div></div><div style="margin-top:6px" title="'+xe(t.n)+'">'+sfCap(t.n)+custBadge+'</div></button>';
 }
 function sfGalleryRender(pred){
@@ -96,14 +96,14 @@ function filt(){
   const matchText=!v||nl.includes(v);
   let matchCat=true;
   if(c==='__recent')matchCat=rc.includes(k);
-  else if(c==='__custom')matchCat=cat==='⭐ My Saved Templates'||(k&&k.startsWith('__c_'));
+  else if(c==='__custom')matchCat=cat==='My Saved Templates'||(k&&k.startsWith('__c_'));
   else if(c)matchCat=cat===c;
   return matchText&&matchCat;
  });
 }
 $('#q').oninput=filt;$('#gc').onchange=filt;buildGrid();
 /* ===== PowerPoint-style extras: shapes, animations, per-slide transitions, sorter, auto-advance ===== */
-const SHP={Triangle:'50,0 100,100 0,100','Right triangle':'0,0 100,100 0,100',Diamond:'50,0 100,50 50,100 0,50',Pentagon:'50,0 100,38 82,100 18,100 0,38',Hexagon:'25,0 75,0 100,50 75,100 25,100 0,50',Trapezoid:'20,0 80,0 100,100 0,100',Parallelogram:'20,0 100,0 80,100 0,100',Star:'50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35',Arrow:'0,35 60,35 60,10 100,50 60,90 60,65 0,65',Chevron:'0,0 60,0 100,50 60,100 0,100 40,50',Plus:'35,0 65,0 65,35 100,35 100,65 65,65 65,100 35,100 35,65 0,65 0,35 35,35'};
+const SHP=sfShapeKit.basic;
 $('#shp').innerHTML='<option value="">+ Shape</option>'+Object.keys(SHP).map(k=>`<option>${k}</option>`).join('')+'<option>Ring</option><option>Line</option>';
 $('#shp').onchange=e=>{const k=e.target.value;e.target.value='';if(!k)return;
  const g=k==='Ring'?'<ellipse cx="50" cy="50" rx="44" ry="44" fill="none" stroke="currentColor" stroke-width="10" vector-effect="non-scaling-stroke"/>':k==='Line'?'<rect x="0" y="44" width="100" height="12" fill="currentColor"/>':`<polygon points="${SHP[k]}" fill="currentColor"/>`;
@@ -115,5 +115,5 @@ $('#str').onchange=e=>{const v=e.target.value;if(v)deck.slides[cur].tr=v;else de
 $('#srb').onclick=()=>{$('#srtg').innerHTML=deck.slides.map((s,i)=>`<button class="tc" data-i="${i}"><div class="th"><div class="slide"${sa(s)}>${plain(s.h)}${ft(i)}</div></div><div style="margin-top:4px">${i+1}</div></button>`).join('');$('#srt').showModal();fit()};
 $('#srtg').onclick=e=>{const b=e.target.closest('.tc');if(!b)return;$('#srt').close();go(+b.dataset.i)};
 $('#srx').onclick=()=>$('#srt').close();
-$('#aub').onclick=()=>{const v=prompt('Auto-advance to the next slide every how many seconds while presenting? (0 = off)',deck.auto||0);if(v===null)return;deck.auto=Math.max(0,+v||0);save()};
+$('#aub').onclick=async ()=>{const v=(await sfPrompt('Auto-advance to the next slide every how many seconds while presenting? (0 = off)',deck.auto||0));if(v===null)return;deck.auto=Math.max(0,+v||0);save()};
 render();

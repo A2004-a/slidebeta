@@ -92,20 +92,6 @@
  if(typeof window.save==='function'){var _sv3=window.save;window.save=function(){var r=_sv3.apply(this,arguments);tick();return r}}
 }catch(e){try{console.error('v4s03',e)}catch(_){}}})();
 ;
-/* JS#250 id=sf_v4_s05 (L28929-28942) */
-/* Step 5 (v4): BUG FIX. Ctrl/Cmd+K opened the command palette AND the "Ask AI" panel at once (two separate handlers), stacked on top of each other. The palette is what the key is labelled for ("Type a command... (Ctrl+K)"), and Ask AI has its own "AI" button, so if that keypress opened Ask AI it is closed again and focus goes to the palette. */
-(function(){try{
- var was=false;
- function isK(e){return (e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='k'}
- addEventListener('keydown',function(e){if(!isK(e))return;var d=document.getElementById('sf-b5-ask');was=!!(d&&d.open)},true);
- addEventListener('keydown',function(e){
-  if(!isK(e))return;var d=document.getElementById('sf-b5-ask'),cp=document.getElementById('cp');
-  if(!d||was||!d.open||!cp||!(cp.open||cp.offsetParent))return;
-  try{d.close()}catch(x){}
-  var i=document.getElementById('cpi');if(i)i.focus();
- },false);
-}catch(e){try{console.error('v4s05',e)}catch(_){}}})();
-;
 /* JS#251 id=sf_v7s01_js (L28955-28978) */
 (function(){try{
 
@@ -167,33 +153,6 @@ window.sfV7=window.sfV7||{};window.sfV7.s04=true;
 
 }catch(e){try{console.error("v7s04",e)}catch(_){}}})();
 ;
-/* JS#255 id=sf_v7s05_js (L29066-29092) */
-(function(){try{
-
-var s=document.getElementById('chs'),ci=document.getElementById('chi');
-if(s){
- var upd=function(){var m=s.scrollWidth-s.clientWidth;s.classList.toggle('sf-noscroll',m<=2);s.classList.toggle('sf-scrolled',s.scrollLeft>4);s.classList.toggle('sf-atend',s.scrollLeft>=m-4)};
- s.addEventListener('scroll',upd,{passive:true});
- s.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&s.scrollWidth>s.clientWidth){s.scrollLeft+=e.deltaY;e.preventDefault();upd()}},{passive:false});
- /* drag to scroll with mouse */
- var down=false,x0=0,l0=0,moved=false;
- s.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;down=true;moved=false;x0=e.clientX;l0=s.scrollLeft});
- addEventListener('pointermove',function(e){if(!down)return;var d=e.clientX-x0;if(Math.abs(d)>5)moved=true;if(moved)s.scrollLeft=l0-d});
- addEventListener('pointerup',function(){down=false});
- s.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
- if(window.ResizeObserver)new ResizeObserver(upd).observe(s);
- setTimeout(upd,300);setTimeout(upd,2000);
-}
-if(ci){
- var SHORT='Ask or type a command…  e.g. s1 big circle red';
- var set=function(){if(ci.placeholder!==SHORT&&!ci.value)ci.placeholder=SHORT};
- set();ci.addEventListener('blur',function(){setTimeout(set,50)});setTimeout(set,1500);
- ci.title='Type 1 to 3 tasks. Enter sends, Shift+Enter adds a new line. Try /commands';
-}
-window.sfV7=window.sfV7||{};window.sfV7.s05=true;
-
-}catch(e){try{console.error("v7s05",e)}catch(_){}}})();
-;
 /* JS#256 id=sf_v7s06_js (L29105-29137) */
 (function(){try{
 
@@ -231,9 +190,9 @@ st.togglePerf=toggle;st.s06=true;
 (function(){try{
 
 var b=document.getElementById('sf_boot');
-function done(){if(!b||!b.parentNode)return;b.classList.add('out');setTimeout(function(){b&&b.parentNode&&b.parentNode.removeChild(b)},300);document.documentElement.removeAttribute('aria-busy')}
+function done(){if(!b||!b.parentNode)return;b.classList.add('out');setTimeout(function(){b&&b.parentNode&&b.parentNode.removeChild(b)},130);document.documentElement.removeAttribute('aria-busy')}
 function ready(){requestAnimationFrame(function(){requestAnimationFrame(done)})}
-if(document.readyState==='complete')ready();else addEventListener('load',ready);
+if(document.readyState!=='loading')ready();else addEventListener('DOMContentLoaded',ready);
 setTimeout(done,6000); /* failsafe: never block the editor */
 window.sfV7=window.sfV7||{};window.sfV7.s07=true;
 
@@ -269,8 +228,6 @@ window.sfV7=window.sfV7||{};window.sfV7.s08=true;
 /* JS#259 id=sf_v7s09_js (L29201-29212) */
 (function(){try{
 
-function tag(){var c=document.getElementById('chat');if(!c)return false;var e=[].slice.call(c.querySelectorAll('span,div,b,small')).filter(function(x){return x.children.length===0&&/^\d+\s*\/\s*\d+$/.test(x.textContent.trim())})[0];if(e){e.classList.add('sf-cnt');return true}return false}
-if(!tag()){var _cEl=document.getElementById('chat');if(_cEl&&window.MutationObserver){var _tmo=new MutationObserver(function(){if(tag())_tmo.disconnect()});_tmo.observe(_cEl,{childList:true,subtree:true})}}
 /* refit the header after switching Light/Dark UI (label widths change) */
 var m=document.getElementById('mode');
 if(m)m.addEventListener('click',function(){setTimeout(function(){dispatchEvent(new Event('resize'))},120);setTimeout(function(){dispatchEvent(new Event('resize'))},600)});
@@ -310,16 +267,3 @@ st.s10=true;
 
 }catch(e){try{console.error("v7s10",e)}catch(_){}}})();
 ;
-/* JS#261 id=sf_v7s11_js (L29262-29275) */
-(function(){try{
-
-var m=document.querySelector('main'),c=document.getElementById('chat');
-if(m&&c){
- var apply=function(){var none=getComputedStyle(c).display==='none';if(m.classList.contains('sf-nochat')!==none)m.classList.toggle('sf-nochat',none)};
- apply();
- if(window.MutationObserver)new MutationObserver(apply).observe(c,{attributes:true,attributeFilter:['class','style','hidden']});
- addEventListener('resize',apply);
-}
-window.sfV7=window.sfV7||{};window.sfV7.s11=true;
-
-}catch(e){try{console.error("v7s11",e)}catch(_){}}})();

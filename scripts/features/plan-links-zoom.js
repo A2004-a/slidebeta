@@ -73,7 +73,7 @@
   var o=selNow();
   if(o&&o.isConnected&&sl.contains(o)&&o!==sl){var ex=o.matches('[data-href],[data-go],[data-goto]')?o:null;ctx={mode:'object',el:o,label:(o.textContent||'').replace(/\s+/g,' ').trim().slice(0,40)||o.tagName.toLowerCase()}}
   return ctx}
- var ui=sfPlan.add('sf_p06','🔗 Links','Links on text and objects: web, email, phone, jump to a slide',function(p,close){
+ var ui=sfPlan.add('sf_p06','Links','Links on text and objects: web, email, phone, jump to a slide',function(p,close){
   p.classList.add('sfp-lk');
   var ctx=context(),cur0=null;
   if(ctx.mode==='text'&&ctx.anchor)cur0=readLink(ctx.anchor);
@@ -164,13 +164,13 @@
  api.thumb=function(s){
   return new Promise(function(ok){
    try{
-    var VARS=['--bg','--fg','--ac','--ac2','--cd'],TW=480,TH=Math.round(480*asp());
+    var VARS=['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'],TW=480,TH=Math.round(480*asp());
     var el=document.createElement('div');el.className='slide';if(s.th)el.dataset.th=String(s.th).replace(/[^\w-]/g,'');
     var d=document.createElement('div');d.innerHTML=s.h||'';[].forEach.call(d.querySelectorAll('script,iframe,video,audio,object,embed'),function(x){x.remove()});
     el.innerHTML=d.innerHTML;
     var host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';host.appendChild(el);document.body.appendChild(host);
     var c=getComputedStyle(el);el.setAttribute('style',VARS.map(function(k){return k+':'+c.getPropertyValue(k)}).join(';'));
-    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+TW+'" height="'+TH+'" viewBox="0 0 '+(window.SFW||960)+' '+(window.SFH||540)+'"><foreignObject width="'+(window.SFW||960)+'" height="'+(window.SFH||540)+'"><style xmlns="http://www.w3.org/1999/xhtml"><![CDATA['+cssText()+']]></style>'+new XMLSerializer().serializeToString(el)+'</foreignObject></svg>';
+    var svg=sfSlideSvg(TW,TH,window.SFW||960,window.SFH||540,cssText(),new XMLSerializer().serializeToString(el));
     host.remove();
     var img=new Image(),done=false;
     function fin(v){if(done)return;done=true;ok(v)}
@@ -474,7 +474,7 @@
  document.addEventListener('focusin',function(e){if(e.target&&e.target.matches&&e.target.matches('input[type="color"]'))syncList()},true);
  document.addEventListener('pointerdown',function(e){if(e.target&&e.target.matches&&e.target.matches('input[type="color"]'))syncList()},true);
  /* ---- popover ---- */
- var ui=sfPlan.add('sf_p09','🎨 Colours','Eyedropper, recent colours and the deck palette',function(p,close){
+ var ui=sfPlan.add('sf_p09','Colours','Eyedropper, recent colours and the deck palette',function(p,close){
   p.classList.add('sfp-cl');
   var msg,fromSel=null;
   function swatch(c,title,fn,extra){var b=document.createElement('button');b.type='button';b.className='sw'+(c===curCol?' on':'')+(extra||'');b.style.background=c;b.title=title||c;b.setAttribute('aria-label',(title||'Colour')+' '+c);b.onclick=function(){fn(c)};return b}
@@ -495,9 +495,9 @@
    [].forEach.call(p.querySelectorAll('.seg button'),function(b){b.onclick=function(){mode=b.dataset.m;draw()}});
    var T=$('#sf_cl_tools',p);
    function btn(t,fn,cls,title){var b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;if(title)b.title=title;b.onclick=fn;T.appendChild(b);return b}
-   if(window.EyeDropper){btn('👁 Eyedropper',function(){eye().then(function(c){if(c)use(c)})},'pri','Pick any colour on your screen')}
-   else{btn('👁 Copy text colour from slide',function(){pickFromSlide('text',function(c){if(c)use(c);else{msg='Could not read a colour there.';draw()}})},'pri','Tap the slide to copy a text colour');
-    btn('👁 Copy fill colour from slide',function(){pickFromSlide('fill',function(c){if(c)use(c);else{msg='Could not read a colour there.';draw()}})},'','Tap the slide to copy a fill colour')}
+   if(window.EyeDropper){btn('Eyedropper',function(){eye().then(function(c){if(c)use(c)})},'pri','Pick any colour on your screen')}
+   else{btn('Copy text colour from slide',function(){pickFromSlide('text',function(c){if(c)use(c);else{msg='Could not read a colour there.';draw()}})},'pri','Tap the slide to copy a text colour');
+    btn('Copy fill colour from slide',function(){pickFromSlide('fill',function(c){if(c)use(c);else{msg='Could not read a colour there.';draw()}})},'','Tap the slide to copy a fill colour')}
    btn('Copy code',function(){try{navigator.clipboard.writeText(curCol).then(function(){msg='Copied '+curCol;draw()},function(){msg='Could not copy. The code is '+curCol;draw()})}catch(e){msg='Could not copy. The code is '+curCol;draw()}});
    /* deck palette */
    var pl=pal(),H5=document.createElement('h5');H5.innerHTML='<span>Deck palette (saved with the file)</span>';
@@ -666,9 +666,9 @@
    p.innerHTML='';var sT=deck.slides[cur]&&deck.slides[cur].tr==='mo',dT=deck.tr==='mo',ms=msNow(),selOk=false,nm='';
    try{selOk=typeof sel!=='undefined'&&sel&&sel.isConnected&&sel.closest&&sel.closest('#frame');if(selOk)nm=sel.getAttribute('data-morph')||''}catch(e){}
    p.insertAdjacentHTML('beforeend','<h4>Morph transition</h4><div class="ctx">In the slide show, objects that appear on two slides in a row glide, resize and change colour from one place to the other. Text matches by its words, pictures by their file, and shapes by position. New objects fade in. Duplicate a slide, change the copy, and give the copy a Morph. Going back from a Morph slide glides in reverse. Slides with Morph show a ⇄ badge in the slide list.</div>'+
-    '<div class="rw"><button type="button" class="'+(sT?'on':'')+'" id="sf_mo_s" aria-pressed="'+sT+'">'+(sT?'✓ Slide '+(cur+1)+' uses Morph (tap to remove)':'Use Morph into slide '+(cur+1))+'</button></div>'+
-    '<div class="rw"><button type="button" class="'+(dT?'on':'')+'" id="sf_mo_d" aria-pressed="'+dT+'">'+(dT?'✓ Whole deck uses Morph (tap to remove)':'Use Morph for the whole deck')+'</button></div>'+
-    '<div class="rw"><button type="button" id="sf_mo_ck">✔ Check all Morph slides</button></div><div id="sf_mo_res" aria-live="polite"></div>'+
+    '<div class="rw"><button type="button" class="'+(sT?'on':'')+'" id="sf_mo_s" aria-pressed="'+sT+'">'+(sT?'Slide '+(cur+1)+' uses Morph (tap to remove)':'Use Morph into slide '+(cur+1))+'</button></div>'+
+    '<div class="rw"><button type="button" class="'+(dT?'on':'')+'" id="sf_mo_d" aria-pressed="'+dT+'">'+(dT?'Whole deck uses Morph (tap to remove)':'Use Morph for the whole deck')+'</button></div>'+
+    '<div class="rw"><button type="button" id="sf_mo_ck">Check all Morph slides</button></div><div id="sf_mo_res" aria-live="polite"></div>'+
      '<div class="rw"><button type="button" id="sf_mo_dup">⧉ Duplicate this slide as a Morph step</button><button type="button" class="pri" id="sf_mo_pv">▶ Preview this transition</button></div>'+
     '<h5>Speed</h5><select id="sf_mo_ms" aria-label="Morph speed"><option value="450">Fast (0.45 s)</option><option value="700">Normal (0.7 s)</option><option value="1100">Slow (1.1 s)</option><option value="1600">Very slow (1.6 s)</option></select>'+
     '<h5>Match objects by name (optional)</h5><input type="text" id="sf_mo_nm" maxlength="30" placeholder="'+(selOk?'Name for the selected object':'Select an object on the slide first')+'" aria-label="Morph name of the selected object" value="'+nm.replace(/"/g,'&quot;')+'"'+(selOk?'':' disabled')+'>'+
@@ -744,7 +744,7 @@
    var png=/^data:image\/(png|webp|gif|svg)/i.test(img.getAttribute('src')||''),u=cv.toDataURL(png?'image/png':'image/jpeg',0.92);
    img.setAttribute('src',u);img.style.filter='';img.style.transform='';img.removeAttribute('data-sf-f');img.removeAttribute('data-sf-v');cb('')}
   catch(e){cb('The browser would not let me flatten this picture (it comes from another website). Filters still work on screen.')}}
- var ui=sfPlan.add('sf_p11','🖼 Picture tools','Crop to a shape, zoom, flip, filters, border and corners for the selected picture',function(p,close){
+ var ui=sfPlan.add('sf_p11','Picture tools','Crop to a shape, zoom, flip, filters, border and corners for the selected picture',function(p,close){
   p.classList.add('sfp-pt');var img=null,msg='';
   function undoPt(){try{_fc()}catch(e){}try{lt=0;hpush()}catch(e){}}
   function done(m){try{commit()}catch(e){}try{lt=0;hpush()}catch(e){}if(m){msg=m;say(m);var c=$('#sf_pt_msg',p);if(c)c.textContent=m}}

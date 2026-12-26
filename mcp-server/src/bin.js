@@ -2,7 +2,9 @@
 import crypto, { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -15,19 +17,23 @@ import { SecurityGateway, PERMISSIONS } from './gateway/security.js';
 import { TransactionCoordinator } from './gateway/idempotency.js';
 import { PresentationService } from './services/presentation-service.js';
 import { createSlideBetaMcpInstance } from './server/create-server.js';
+import { EditorLink, RemoteLink } from './live/editor-link.js';
+import { openInBrowser } from './mcp/live-tools.js';
+import { STATIC_RESOURCES } from './mcp/resources-registry.js';
 import {
   buildAllIntegrationConfigs,
-  mergeClaudeMcpJson,
-  mergeCodexToml,
-  mergeOpenCodeJson,
+  configTarget,
   safeWriteMergedConfigFile
 } from './integrations/config-generators.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MCP_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(MCP_ROOT, '..');
-const DATA_DIR = path.resolve(MCP_ROOT, process.env.SLIDEBETA_MCP_DATA_DIR || 'data');
-const STATE_DIR = path.resolve(MCP_ROOT, process.env.SLIDEBETA_MCP_STATE_DIR || '.state');
+/* SlideBeta for Mac ships this server inside the app, which is read-only, so its files live in Application Support. */
+const APP_BUNDLE = (/^(.*?\.app)\/Contents\//.exec(MCP_ROOT) || [])[1] || '';
+const HOME_DIR = APP_BUNDLE ? path.join(os.homedir(), 'Library', 'Application Support', 'SlideBeta', 'agents') : MCP_ROOT;
+const DATA_DIR = path.resolve(HOME_DIR, process.env.SLIDEBETA_MCP_DATA_DIR || 'data');
+const STATE_DIR = path.resolve(HOME_DIR, process.env.SLIDEBETA_MCP_STATE_DIR || '.state');
 const DAEMON_INFO_PATH = path.join(STATE_DIR, 'daemon.json');
 
 function parseArgs(argv) {
@@ -35,14 +41,18 @@ function parseArgs(argv) {
     mode: 'stdio',
     port: Number(process.env.SLIDEBETA_MCP_PORT || 4318),
     client: process.env.SLIDEBETA_MCP_CLIENT || 'custom',
-    noAuth: process.env.SLIDEBETA_MCP_NO_AUTH === '1'
+    noAuth: process.env.SLIDEBETA_MCP_NO_AUTH === '1',
+    toolset: process.env.SLIDEBETA_MCP_TOOLS === 'core' ? 'core' : 'all',
+    app: true
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--http') opts.mode = 'http';
     else if (a === '--stdio') opts.mode = 'stdio';
-    else if (a === '--port' && argv[i + 1]) { opts.port = parseInt(argv[++i], 10) || 4318; }
+    else if (a === '--port' && argv[i + 1]) { const n = parseInt(argv[++i], 10); opts.port = Number.isInteger(n) ? n : 4318; }
     else if (a === '--client' && argv[i + 1]) { opts.client = String(argv[++i]); }
+    else if (a === '--tools' && argv[i + 1]) { opts.toolset = argv[++i] === 'core' ? 'core' : 'all'; }
+    else if (a === '--no-app') { opts.app = false; }
     else if (a === '--no-auth') { opts.noAuth = true; }
     else if (a === '--help' || a === '-h') { opts.help = true; }
   }
@@ -75,67 +85,89 @@ function readJsonBody(req, maxBytes) {
   });
 }
 
+/* Re-reads the deck when another agent's process has saved it since this one last did. */
 function createActiveSyncWatcher(service) {
-  let lastMtimeMs = 0;
-  try {
-    if (fs.existsSync(service.activeFile)) lastMtimeMs = fs.statSync(service.activeFile).mtimeMs;
-  } catch {}
   return function syncExternalBeforeRead() {
     try {
-      if (!fs.existsSync(service.activeFile)) return;
-      const st = fs.statSync(service.activeFile);
-      if (st.mtimeMs > lastMtimeMs + 1) {
-        lastMtimeMs = st.mtimeMs;
-        const parsed = JSON.parse(fs.readFileSync(service.activeFile, 'utf8'));
-        service.deck = service.normalizeDeck(parsed);
-        service.revision++;
-      }
+      const time = fs.statSync(service.activeFile).mtimeMs;
+      if (time === service.diskTime) return;
+      const parsed = JSON.parse(fs.readFileSync(service.activeFile, 'utf8'));
+      service.diskTime = time;
+      service.recordUndoSnapshot('changed by another agent');
+      service.deck = service.normalizeDeck(parsed);
+      service.settled = JSON.stringify(service.deck);
+      service.revision++;
     } catch {
-      // keep in-memory state cleanly on transient lock
+      // keep the copy in memory if the file is missing or half-written
     }
   };
 }
 
-function refreshSyncTimestamp(service, watcherFn) {
-  // Handled on next read automatically via statSync comparison
-  return watcherFn;
+const daemonAlive = (info) => new Promise((resolve) => {
+  if (!info || !info.port) { resolve(false); return; }
+  const req = http.get({ host: '127.0.0.1', port: info.port, path: '/api/mcp/ping', timeout: 800 }, (res) => {
+    let t = '';
+    res.on('data', (c) => { t += c; });
+    res.on('end', () => { try { resolve(JSON.parse(t).pid === info.pid); } catch { resolve(false); } });
+  });
+  req.on('timeout', () => req.destroy());
+  req.on('error', () => resolve(false));
+});
+
+/* Opens SlideBeta on screen: the Mac app when this server ships inside it, otherwise the browser. */
+function editorOpener(getPort) {
+  return async () => {
+    if (APP_BUNDLE && process.platform === 'darwin') {
+      /* the app sees this note, connects, and shows the deck */
+      await fs.promises.mkdir(STATE_DIR, { recursive: true });
+      await fs.promises.writeFile(path.join(STATE_DIR, 'open-request'), '');
+      openInBrowser(APP_BUNDLE);
+      return 'SlideBeta for Mac';
+    }
+    const port = getPort();
+    if (!port) throw new Error('No local port was free for the SlideBeta window');
+    const url = `http://127.0.0.1:${port}/?agent=1`;
+    openInBrowser(url);
+    return url;
+  };
 }
 
-function notifyDaemonHttp(payload) {
-  try {
-    if (!fs.existsSync(DAEMON_INFO_PATH)) return;
-    const d = JSON.parse(fs.readFileSync(DAEMON_INFO_PATH, 'utf8'));
-    if (!d || !d.port || !d.internalSecret) return;
-    const body = JSON.stringify(payload || {});
-    const req = http.request({
-      host: '127.0.0.1',
-      port: d.port,
-      path: '/api/mcp/internal/sync',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(body),
-        'X-Internal-Secret': d.internalSecret
-      }
-    });
-    req.on('error', () => {});
-    req.setTimeout(800, () => req.destroy());
-    req.end(body);
-  } catch {
-    // ignore when daemon is not running
-  }
-}
-
+/* An agent starts this process. The first one also hosts the connection to the SlideBeta window; later ones borrow it,
+   and any of them takes over when the host goes away. */
 async function startStdioMode(opts) {
   const gateway = new SecurityGateway(STATE_DIR);
   const tx = new TransactionCoordinator();
   const service = new PresentationService(DATA_DIR);
   const syncExternalBeforeRead = createActiveSyncWatcher(service);
+  const remote = new RemoteLink(DAEMON_INFO_PATH);
+  let host = null, joining = null;
+
+  const join = () => {
+    if (host || !opts.app) return Promise.resolve();
+    if (!joining) {
+      joining = (async () => {
+        if (await daemonAlive(remote.info())) return;
+        for (let port = opts.port, tries = 0; tries < 5; tries++, port = opts.port ? port + 1 : 0) {
+          try { host = await startHttpMode({ ...opts, port, quiet: true }, { gateway, tx, service, syncExternalBeforeRead }); return; } catch (err) { if (err.code !== 'EADDRINUSE') throw err; }
+        }
+      })().catch((err) => gateway.audit({ event: 'editor_link_failed', message: err.message })).finally(() => { joining = null; });
+    }
+    return joining;
+  };
+  const link = {
+    call: async (...a) => { await join(); return (host ? host.link : remote).call(...a); },
+    status: async () => { await join(); return (host ? host.link : remote).status(); },
+    sync: async () => { await join(); return (host ? host.link : remote).sync(); },
+    publish: async (info) => { await join(); return host ? host.publish(info) : remote.publish(info); }
+  };
 
   const instance = createSlideBetaMcpInstance({
     service,
     gateway,
     tx,
+    link,
+    toolset: opts.toolset,
+    openEditor: editorOpener(() => (host ? host.port : remote.info()?.port)),
     transportName: 'stdio',
     getAuthContext: () => ({
       tokenId: 'stdio-local',
@@ -143,21 +175,29 @@ async function startStdioMode(opts) {
       scopes: new Set([PERMISSIONS.READ, PERMISSIONS.EDIT, PERMISSIONS.CREATE, PERMISSIONS.EXPORT, PERMISSIONS.DELETE])
     }),
     syncExternalBeforeRead,
-    notifyMutation: (info) => {
-      notifyDaemonHttp({ ...info, sourceClient: opts.client || 'stdio', changedUri: 'presentation://current' });
-    }
+    notifyMutation: (info) => link.publish({ ...info, sourceClient: opts.client || 'stdio' })
   });
 
   const transport = new StdioServerTransport();
   gateway.audit({ event: 'server_start', transport: 'stdio', client: opts.client, tools: instance.toolNames.length });
   await instance.server.connect(transport);
+  await join();
+  if (host) host.noteClient(opts.client, instance.toolNames.length);
+  setInterval(join, 4000).unref();
 
+  let closing = false;
   const shutdown = async () => {
+    if (closing) return;
+    closing = true;
+    if (host) host.close();
     try { await instance.server.close(); } catch {}
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
+  /* the agent has gone: without this the listening port would keep the process alive for ever */
+  process.stdin.on('end', shutdown);
+  process.stdin.on('close', shutdown);
 }
 
 const MIME_MAP = {
@@ -170,34 +210,34 @@ const MIME_MAP = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon'
 };
 
-async function startHttpMode(opts) {
-  const gateway = new SecurityGateway(STATE_DIR);
+async function startHttpMode(opts, shared) {
+  const gateway = shared ? shared.gateway : new SecurityGateway(STATE_DIR);
   if (opts.noAuth) {
     gateway.policy.requireHttpAuth = false;
   }
   const bootstrapTokenObj = gateway.ensureBootstrapToken();
-  const tx = new TransactionCoordinator();
-  const service = new PresentationService(DATA_DIR);
-  const syncExternalBeforeRead = createActiveSyncWatcher(service);
+  const tx = shared ? shared.tx : new TransactionCoordinator();
+  const service = shared ? shared.service : new PresentationService(DATA_DIR);
+  const syncExternalBeforeRead = shared ? shared.syncExternalBeforeRead : createActiveSyncWatcher(service);
+  const link = new EditorLink({ service });
+  const openEditor = editorOpener(() => actualPort);
+  const files = new Map(); // one-time file hand-offs to the editor: token -> path
+  let toolCount = 0, promptCount = 0;
 
-  // Store only current-session dev token in memory so `/api/mcp/test` can perform real authenticated handshakes without reading disk secrets
+  /* made only when someone presses Test, so tokens do not pile up in the policy file */
   let inMemoryTestToken = bootstrapTokenObj ? bootstrapTokenObj.token : null;
-  if (!inMemoryTestToken) {
-    const minted = gateway.createToken({
-      label: 'Runtime Protocol Verification Token',
-      client: 'gateway-selfcheck',
-      scopes: [PERMISSIONS.READ, PERMISSIONS.EDIT, PERMISSIONS.CREATE, PERMISSIONS.EXPORT, PERMISSIONS.DELETE, PERMISSIONS.ADMIN],
-      ttlHours: 24
-    });
-    inMemoryTestToken = minted.token;
-  }
+  const testToken = () => {
+    if (!inMemoryTestToken) inMemoryTestToken = gateway.createToken({ label: 'Connection test', client: 'gateway-selfcheck', scopes: [PERMISSIONS.READ], ttlHours: 1 }).token;
+    return inMemoryTestToken;
+  };
   const internalSecret = crypto.randomBytes(24).toString('hex');
 
   const sessions = new Map(); // sessionId -> { sessionId, transport, mcp, clientProfile, connectedAt, lastActivityAt, authContext }
-  const sseSubscribers = new Set();
 
   const integrationsState = {
     'claude-code': { id: 'claude-code', name: 'Claude Code', enabled: true, status: 'Disconnected', transport: 'STDIO / Streamable HTTP', lastConnectedAt: null, lastError: null, toolsCount: 0 },
@@ -215,11 +255,34 @@ async function startHttpMode(opts) {
   }
 
   function broadcastBridgeEvent(evtName, payload) {
-    const msg = `event: ${evtName}\ndata: ${JSON.stringify(payload)}\n\n`;
-    for (const res of sseSubscribers) {
-      try { res.write(msg); } catch { sseSubscribers.delete(res); }
-    }
+    for (const ed of link.editors.values()) { try { link.send(ed, evtName, payload); } catch { link.drop(ed); } }
   }
+
+  /* after any change: show it in the open window and tell connected HTTP agents */
+  async function publish(info = {}) {
+    syncExternalBeforeRead();
+    if (info.sourceClient) noteClient(info.sourceClient, info.tools);
+    link.publish(info);
+    for (const s of sessions.values()) { try { await s.mcp.emitResourcesChanged('presentation://current'); } catch {} }
+    return true;
+  }
+
+  function noteClient(client, tools) {
+    const prof = integrationsState[client];
+    if (!prof) return;
+    prof.status = 'Connected';
+    prof.lastConnectedAt = new Date().toISOString();
+    if (tools) prof.toolsCount = tools;
+  }
+
+  /* an export or a file the editor asked for: files travel as plain bytes beside the event stream */
+  async function editorCall(method, params, timeoutMs, client) {
+    if (method !== 'open_file') return link.call(method, params, timeoutMs, client);
+    const token = randomUUID();
+    files.set(token, params.path);
+    try { return await link.call(method, { name: params.name, file: token }, timeoutMs, client); } finally { files.delete(token); }
+  }
+  const hostLink = { call: editorCall, sync: () => link.sync(), status: async () => link.status(), publish };
 
   function sendJson(res, status, obj, originHdr) {
     if (originHdr) {
@@ -248,6 +311,10 @@ async function startHttpMode(opts) {
 
   const httpServer = http.createServer(async (req, res) => {
     const origin = req.headers.origin;
+    if (!gateway.validateHost(req.headers.host)) {
+      sendJson(res, 403, { error: 'HOST_FORBIDDEN', message: 'Use http://127.0.0.1' });
+      return;
+    }
     if (origin && !gateway.validateHttpOrigin(origin)) {
       gateway.audit({ event: 'origin_blocked', origin, path: req.url });
       sendJson(res, 403, { error: 'ORIGIN_FORBIDDEN', message: `Origin "${origin}" rejected by MCP security policy` });
@@ -261,6 +328,7 @@ async function startHttpMode(opts) {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id, Last-Event-ID, X-MCP-Confirm-Destructive');
     res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    if (req.headers['access-control-request-private-network']) res.setHeader('Access-Control-Allow-Private-Network', 'true');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -356,14 +424,13 @@ async function startHttpMode(opts) {
                 return sess ? sess.authContext : authContext;
               },
               syncExternalBeforeRead,
-              notifyMutation: async (info) => {
-                broadcastBridgeEvent('deck_updated', { revision: service.revision, toolName: info.toolName, deck: service.deck });
-                for (const s of sessions.values()) {
-                  try { await s.mcp.emitResourcesChanged('presentation://current'); } catch {}
-                }
-              }
+              link: hostLink,
+              openEditor,
+              toolset: reqUrl.searchParams.get('tools') === 'core' ? 'core' : opts.toolset,
+              notifyMutation: publish
             });
 
+            toolCount = mcpBundle.toolNames.length; promptCount = mcpBundle.promptNames.length;
             await mcpBundle.server.connect(transport);
             await transport.handleRequest(req, res, body);
             return;
@@ -386,24 +453,24 @@ async function startHttpMode(opts) {
         return;
       }
 
-      // ---- 2. INTERNAL STDIO -> HTTP DAEMON SYNC ----
-      if (pathname === '/api/mcp/internal/sync' && req.method === 'POST') {
+      // ---- 2. OTHER SLIDEBETA PROCESSES (agents started over stdio) ----
+      if (pathname === '/api/mcp/ping') {
+        sendJson(res, 200, { app: 'slidebeta', pid: process.pid }, origin);
+        return;
+      }
+
+      if (pathname === '/api/mcp/internal/editor' && req.method === 'POST') {
         if (req.headers['x-internal-secret'] !== internalSecret) {
           sendJson(res, 403, { error: 'FORBIDDEN' }, origin);
           return;
         }
-        const info = await readJsonBody(req, 64 * 1024);
+        const b = await readJsonBody(req, gateway.maxRequestBytes) || {};
         syncExternalBeforeRead();
-        if (info?.sourceClient && integrationsState[info.sourceClient]) {
-          integrationsState[info.sourceClient].status = 'Connected';
-          integrationsState[info.sourceClient].lastConnectedAt = new Date().toISOString();
-          integrationsState[info.sourceClient].toolsCount = 93;
-        }
-        broadcastBridgeEvent('deck_updated', { revision: service.revision, source: info?.sourceClient || 'stdio', deck: service.deck });
-        for (const s of sessions.values()) {
-          try { await s.mcp.emitResourcesChanged('presentation://current'); } catch {}
-        }
-        sendJson(res, 200, { synced: true, revision: service.revision }, origin);
+        const result = b.op === 'call' ? await editorCall(b.method, b.params, b.timeoutMs, b.client)
+          : b.op === 'sync' ? await link.sync()
+            : b.op === 'publish' ? await publish(b.info)
+              : link.status();
+        sendJson(res, 200, { result }, origin);
         return;
       }
 
@@ -411,6 +478,7 @@ async function startHttpMode(opts) {
       if (pathname === '/api/mcp/status' && req.method === 'GET') {
         syncExternalBeforeRead();
         const configs = buildAllIntegrationConfigs({ port: actualPort });
+        if (!toolCount) countTools();
         const sessionList = Array.from(sessions.values()).map((s) => ({
           sessionId: s.sessionId,
           clientProfile: s.clientProfile,
@@ -421,15 +489,17 @@ async function startHttpMode(opts) {
         }));
         sendJson(res, 200, {
           running: true,
-          version: '0.0.1',
+          app: 'slidebeta',
+          version: '0.1.0',
           port: actualPort,
+          editor: link.status(),
           httpUrl: `http://127.0.0.1:${actualPort}/mcp`,
           requireHttpAuth: gateway.policy.requireHttpAuth,
           destructivePolicy: gateway.policy.destructivePolicy,
           rateLimitPerMinute: gateway.policy.rateLimitPerMinute,
-          toolsCount: 101,
-          resourcesCount: 10,
-          promptsCount: 9,
+          toolsCount: toolCount,
+          resourcesCount: STATIC_RESOURCES.length + 1,
+          promptsCount: promptCount,
           health: service.getDeckHealth(),
           history: service.getChangeHistory(),
           activeDeck: service.getPresentationInfo(),
@@ -456,6 +526,7 @@ async function startHttpMode(opts) {
       if (pathname === '/api/mcp/undo' && req.method === 'POST') {
         const resUndo = service.undoLastChange();
         gateway.audit({ event: 'ui_undo', undone: resUndo.undone, revision: resUndo.revision });
+        if (resUndo.undone) await publish({ toolName: 'undo' });
         sendJson(res, 200, resUndo, origin);
         return;
       }
@@ -463,6 +534,7 @@ async function startHttpMode(opts) {
       if (pathname === '/api/mcp/redo' && req.method === 'POST') {
         const resRedo = service.redoLastChange();
         gateway.audit({ event: 'ui_redo', redone: resRedo.redone, revision: resRedo.revision });
+        if (resRedo.redone) await publish({ toolName: 'redo' });
         sendJson(res, 200, resRedo, origin);
         return;
       }
@@ -480,7 +552,6 @@ async function startHttpMode(opts) {
           scopes: body.scopes,
           ttlHours: body.ttlHours || 720
         });
-        if (!inMemoryTestToken) inMemoryTestToken = created.token;
         sendJson(res, 201, created, origin);
         return;
       }
@@ -534,9 +605,40 @@ async function startHttpMode(opts) {
           Connection: 'keep-alive',
           ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {})
         });
-        res.write(`event: connected\ndata: ${JSON.stringify({ revision: service.revision })}\n\n`);
-        sseSubscribers.add(res);
-        req.on('close', () => sseSubscribers.delete(res));
+        const ed = link.attach(res, { id: reqUrl.searchParams.get('editor') || randomUUID(), app: reqUrl.searchParams.get('app') === 'mac' ? 'SlideBeta for Mac' : 'browser', title: reqUrl.searchParams.get('title') || '' });
+        link.send(ed, 'connected', { revision: service.revision });
+        return;
+      }
+
+      if (pathname === '/api/mcp/bridge/active' && req.method === 'POST') {
+        const body = await readJsonBody(req, 8 * 1024) || {};
+        sendJson(res, 200, { ok: link.touch(body.editor, body.title) }, origin);
+        return;
+      }
+
+      if (pathname === '/api/mcp/bridge/result' && req.method === 'POST') {
+        const body = await readJsonBody(req, gateway.maxRequestBytes) || {};
+        sendJson(res, 200, { ok: link.settle(body) }, origin);
+        return;
+      }
+
+      /* the editor sends an exported file, which is saved in the exports folder */
+      if (pathname === '/api/mcp/bridge/file' && req.method === 'POST') {
+        const ext = path.extname(reqUrl.searchParams.get('name') || '').toLowerCase();
+        if (!/^\.(pptx|pdf|png|jpg|zip|html|svg|odp|json|slidebeta|md)$/.test(ext)) { sendJson(res, 400, { error: 'BAD_NAME', message: 'Unexpected file type' }, origin); return; }
+        const file = path.join(service.exportsDir, service.safeSlug(path.basename(reqUrl.searchParams.get('name'), ext)) + ext);
+        await pipeline(req, fs.createWriteStream(file));
+        sendJson(res, 200, { path: file, bytes: fs.statSync(file).size }, origin);
+        return;
+      }
+
+      const handOff = /^\/api\/mcp\/bridge\/file\/([\w-]+)$/.exec(pathname);
+      if (handOff && req.method === 'GET') {
+        const file = files.get(handOff[1]);
+        files.delete(handOff[1]);
+        if (!file) { sendJson(res, 404, { error: 'NOT_FOUND' }, origin); return; }
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+        fs.createReadStream(file).pipe(res);
         return;
       }
 
@@ -557,13 +659,13 @@ async function startHttpMode(opts) {
           if (transportKind === 'stdio') {
             clientTransport = new StdioClientTransport({
               command: process.execPath,
-              args: [path.join(__dirname, 'bin.js'), '--stdio', '--client', agentId]
+              args: [path.join(__dirname, 'bin.js'), '--stdio', '--no-app', '--client', agentId]
             });
           } else {
             clientTransport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${actualPort}/mcp`), {
               requestInit: {
                 headers: {
-                  Authorization: `Bearer ${inMemoryTestToken}`
+                  Authorization: `Bearer ${testToken()}`
                 }
               }
             });
@@ -633,31 +735,14 @@ async function startHttpMode(opts) {
         } else if (action === 'write-config') {
           const body = await readJsonBody(req, 32 * 1024) || {};
           const transportChoice = body.transport === 'http' ? 'http' : 'stdio';
-          // Safe merge strictly within approved agent config locations / workspace
-          let targetPath = '';
-          let nextContent = '';
-          if (agentId === 'claude-code') {
-            targetPath = path.join(WORKSPACE_ROOT, '.mcp.json');
-            const prev = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : '';
-            nextContent = mergeClaudeMcpJson(prev, transportChoice, { port: actualPort });
-          } else if (agentId === 'opencode') {
-            targetPath = path.join(WORKSPACE_ROOT, 'opencode.json');
-            const prev = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : '';
-            nextContent = mergeOpenCodeJson(prev, transportChoice, { port: actualPort });
-          } else if (agentId === 'codex') {
-            // Write project-local codex preview unless explicitly targeting user ~/.codex/config.toml via body.globalCodex === true
-            targetPath = body.globalCodex
-              ? buildAllIntegrationConfigs({ port: actualPort }).profiles.codex.configPath
-              : path.join(STATE_DIR, 'codex-config.preview.toml');
-            const prev = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : '';
-            nextContent = mergeCodexToml(prev, transportChoice, { port: actualPort });
-          } else {
-            sendJson(res, 400, { error: 'UNSUPPORTED_CONFIG_WRITE' }, origin);
-            return;
-          }
+          const target = configTarget(agentId, body.scope === 'user' ? 'user' : 'project', body.folder);
+          if (!target) { sendJson(res, 400, { error: 'UNSUPPORTED_CONFIG_WRITE', message: 'Copy the settings for this client by hand' }, origin); return; }
+          const targetPath = target.path;
+          const prev = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : '';
+          const nextContent = target.merge(prev, transportChoice, { port: actualPort });
           const writeRes = safeWriteMergedConfigFile(targetPath, nextContent);
           gateway.audit({ event: 'config_exported', agentId, transport: transportChoice, file: path.basename(targetPath) });
-          sendJson(res, 200, { ...writeRes, preview: nextContent }, origin);
+          sendJson(res, 200, writeRes, origin);
         }
         return;
       }
@@ -682,7 +767,15 @@ async function startHttpMode(opts) {
     }
   });
 
-  await new Promise((resolve) => httpServer.listen(opts.port, '127.0.0.1', resolve));
+  function countTools() {
+    const probe = createSlideBetaMcpInstance({ service, gateway, tx, link: hostLink, openEditor, toolset: opts.toolset, transportName: 'count' });
+    toolCount = probe.toolNames.length; promptCount = probe.promptNames.length;
+  }
+
+  await new Promise((resolve, reject) => {
+    httpServer.once('error', reject);
+    httpServer.listen(opts.port, '127.0.0.1', resolve);
+  });
   actualPort = httpServer.address().port;
 
   fs.mkdirSync(STATE_DIR, { recursive: true });
@@ -693,26 +786,36 @@ async function startHttpMode(opts) {
   );
 
   gateway.audit({ event: 'server_start', transport: 'http', port: actualPort, requireHttpAuth: gateway.policy.requireHttpAuth });
-  console.error(`[SlideBeta MCP] Streamable HTTP Gateway listening on http://127.0.0.1:${actualPort}/mcp`);
+  if (!opts.quiet) console.error(`[SlideBeta MCP] Streamable HTTP Gateway listening on http://127.0.0.1:${actualPort}/mcp`);
 
-  const shutdown = async () => {
+  const close = () => {
     clearInterval(reaper);
-    try { if (fs.existsSync(DAEMON_INFO_PATH)) fs.unlinkSync(DAEMON_INFO_PATH); } catch {}
-    for (const s of sessions.values()) {
-      try { await s.transport.close(); } catch {}
-    }
-    httpServer.close(() => process.exit(0));
+    clearInterval(link.beat);
+    try { if (JSON.parse(fs.readFileSync(DAEMON_INFO_PATH, 'utf8')).pid === process.pid) fs.unlinkSync(DAEMON_INFO_PATH); } catch {}
+    httpServer.close();
+    httpServer.closeAllConnections();
   };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+  if (!shared) {
+    const shutdown = async () => {
+      for (const s of sessions.values()) { try { await s.transport.close(); } catch {} }
+      close();
+      process.exit(0);
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+  }
+  return { port: actualPort, link: hostLink, publish, noteClient, close };
 }
 
 const cliOpts = parseArgs(process.argv.slice(2));
 if (cliOpts.help) {
-  console.log(`SlideBeta Presentation MCP Server v0.0.1
+  console.log(`SlideBeta Presentation MCP Server v0.1.0
 Usage:
-  node src/bin.js --stdio [--client claude-code|codex|opencode|custom]
-  node src/bin.js --http [--port 4318] [--no-auth]
+  node src/bin.js --stdio [--client claude-code|codex|opencode|custom] [--tools all|core] [--no-app]
+  node src/bin.js --http [--port 4318] [--no-auth] [--tools all|core]
+
+  --tools core  list about 45 everyday tools; the rest stay available through find_tools and batch_execute
+  --no-app      do not connect to the SlideBeta window
 `);
   process.exit(0);
 }

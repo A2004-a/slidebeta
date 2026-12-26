@@ -104,7 +104,7 @@
         tmp.innerHTML = window.__sfLastCopiedHtml;
         txt = tmp.textContent.trim();
       }
-      if (!txt) { txt = prompt('Enter plain text to paste (clipboard read blocked or empty):', '') || ''; }
+      if (!txt) { txt = (await sfPrompt('Enter plain text to paste (clipboard read blocked or empty):', '')) || ''; }
       if (!txt) return;
       if (typeof hpush === 'function') hpush(true);
       if (hasSelectionInFrame() || (document.activeElement && document.activeElement.isContentEditable && document.getElementById('frame').contains(document.activeElement))) {
@@ -194,7 +194,7 @@
     var btn = document.getElementById('sf_fp_btn') || document.getElementById('sfpaint');
     if (btn) {
       btn.classList.add('p');
-      btn.textContent = sticky ? '🖌 Format painter (locked)' : '🖌 Format painter (ready)';
+      btn.textContent = sticky ? 'Format painter (locked)' : 'Format painter (ready)';
     }
     document.body.classList.add('sf-fp-active');
     say(sticky ? 'Format Painter locked — click multiple objects (Esc to stop)' : 'Format Painter copied — click a target object');
@@ -301,22 +301,22 @@
       '<button type="button" class="btn" data-act="first">⏮ First Slide</button>' +
       '<button type="button" class="btn" data-act="last">⏭ Last Slide</button>' +
       '<button type="button" class="btn" data-act="end">⏹ End Show</button>' +
-      '<button type="button" class="btn" data-act="url">🔗 Open URL…</button>' +
+      '<button type="button" class="btn" data-act="url">Open URL…</button>' +
       '</div>' +
       '<div style="display:flex;justify-content:flex-end"><button type="button" class="btn" id="sf_ab_x">Close</button></div>';
     document.body.appendChild(dlg);
     dlg.querySelector('#sf_ab_x').onclick = function () { dlg.close(); dlg.remove(); };
-    dlg.addEventListener('click', function (e) {
+    dlg.addEventListener('click', async function (e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
       var act = b.dataset.act, extraUrl = '';
       if (act === 'url') {
-        var raw = prompt('Enter HTTPS URL to open when clicked in Slideshow:', 'https://');
+        var raw = (await sfPrompt('Enter HTTPS URL to open when clicked in Slideshow:', 'https://'));
         if (!raw) return;
         extraUrl = (window.sfSec && window.sfSec.safeUrl) ? window.sfSec.safeUrl(raw, false) : (/^https?:\/\//i.test(raw.trim()) ? raw.trim() : '');
         if (!extraUrl || !/^https?:\/\//i.test(extraUrl)) { say('Only valid https:// or http:// URLs are permitted.'); return; }
       }
-      var labels = { prev: '◀ Back', next: 'Next ▶', first: '⏮ Home', last: '⏭ End', end: '⏹ Exit Show', url: '🔗 Learn More' };
+      var labels = { prev: '◀ Back', next: 'Next ▶', first: '⏮ Home', last: '⏭ End', end: '⏹ Exit Show', url: 'Learn More' };
       if (typeof hpush === 'function') hpush(true);
       if (typeof addfx === 'function') {
         var uAttr = extraUrl ? (' data-sf-url="' + extraUrl.replace(/["<>]/g, '') + '"') : '';

@@ -13,7 +13,7 @@ B('+ Line chart',()=>addfx(`<div class="fx" data-shape="S-Chart" style="left:200
 B('+ Sticky note',()=>addfx(`<div class="fx" contenteditable="true" style="${K}width:240px;padding:18px;background:#ffe066;color:#222;font-size:22px;rotate:-3deg;box-shadow:0 6px 14px #0004">Note…</div>`));
 B('+ Date',()=>addfx(`<p class="fx" contenteditable="true" style="left:60px;top:470px;font-size:20px">${new Date().toLocaleDateString(undefined,{dateStyle:'long'})}</p>`));
 S('+ Emoji',['😀','🚀','⭐','💡','✅','❤️','🔥','🎯','📈','🏆','🌍','🔒'],e=>addfx(`<div class="fx ico" contenteditable="true" style="left:400px;top:200px;font-size:96px">${e}</div>`));
-B('🔗 Link',()=>{if(!hasTxt())return alert('Select some text first.');let u=(prompt('Link URL','https://')||'').trim();if(u){if(!/^(https?:|mailto:|tel:|#)/i.test(u)){if(/^[a-z][a-z0-9+.-]*:/i.test(u))return alert('Only http(s), mailto and tel links are allowed.');u='https://'+u}document.execCommand('createLink',false,u);commit()}});
+B('Link',async ()=>{if(!hasTxt())return alert('Select some text first.');let u=((await sfPrompt('Link URL','https://'))||'').trim();if(u){if(!/^(https?:|mailto:|tel:|#)/i.test(u)){if(/^[a-z][a-z0-9+.-]*:/i.test(u))return alert('Only http(s), mailto and tel links are allowed.');u='https://'+u}document.execCommand('createLink',false,u);commit()}});
 B('+ Agenda slide',()=>{const l=deck.slides.map(s=>{const h=X(s.h).querySelector('h1,h2');return h&&h.textContent.trim()}).filter(Boolean);deck.slides.splice(cur+1,0,{h:`<div class="s"><h2 contenteditable="true">Agenda</h2><ol>${l.map(x=>`<li contenteditable="true">${xe(x)}</li>`).join('')}</ol></div>`});go(cur+1)});
 /* arrange: align, copy/paste, rotate, flip */
 S('Align',['Left','Right','Top','Bottom','Middle','Center'],a=>{if(!selOK())return;const f=$('#frame').getBoundingClientRect(),r=sel.getBoundingClientRect(),k=f.width/SFW,c=getComputedStyle(sel),m=40*k;let dx=0,dy=0;
@@ -39,7 +39,7 @@ B('Outline (.txt)',()=>dl(new Blob([deck.slides.map((_,i)=>`${i+1}. `+lines(i).j
 B('Notes (.txt)',()=>dl(new Blob([deck.slides.map((s,i)=>`Slide ${i+1}: ${s.n||''}`).join('\n\n')],{type:'text/plain'}),fname()+'-notes.txt'));
 B('Handout (print)',()=>{const w=open('','_blank');if(!w)return alert('Allow pop-ups.');const st=window.sfPopupHeadCss();
  w.document.write(`<!DOCTYPE html><title>Handout</title>${st}<style>body{display:block!important;overflow:auto!important;background:#fff!important;color:#000}.hr{display:flex;gap:16px;margin:12px;break-inside:avoid}.hw{width:480px;height:270px;overflow:hidden;flex:none;border:1px solid #ccc}.hn{flex:1;font:14px system-ui;white-space:pre-wrap;background:repeating-linear-gradient(#fff 0 27px,#ccc 27px 28px)}</style><body data-th="${deck.theme}">`+deck.slides.map((s,i)=>`<div class="hr"><div class="hw"><div class="slide"${sa(s)} style="transform:scale(.5);transform-origin:0 0">${plain(s.h)}${ft(i)}</div></div><div class="hn">${xe(s.n||'')}</div></div>`).join('')+'</body>');w.document.close();setTimeout(()=>w.print(),500)});
-B('New deck',()=>{if(confirm('Start a new blank presentation? Unsaved work is lost.')){const _bk=deck.brand,_lg=deck.logo;deck={name:'Untitled presentation',theme:deck.theme,slides:[{h:'<div class="s"></div>'}]};if(_bk&&_bk.on){deck.brand=_bk;if(_lg)deck.logo=_lg}cur=0;render()}});
+B('New deck',async ()=>{if((await sfConfirm('Start a new blank presentation? Unsaved work is lost.'))){const _bk=deck.brand,_lg=deck.logo;deck={name:'Untitled presentation',theme:'white',slides:[{h:'<div class="s"></div>'}]};if(_bk&&_bk.on){deck.brand=_bk;if(_lg)deck.logo=_lg}cur=0;render()}});
 /* slide-show extras: spotlight (S), overview (O), talk timer (T) */
 const pres=$('#pres');let tend=0;
 const sp=document.createElement('div');sp.id='spot';const tm=document.createElement('div');tm.id='ptm';const ov=document.createElement('div');ov.id='ov';pres.append(sp,tm,ov);
@@ -47,8 +47,8 @@ pres.addEventListener('mousemove',e=>{sp.style.setProperty('--x',e.clientX+'px')
 ov.onclick=e=>{e.stopPropagation();const t=e.target.closest('[data-i]');if(t){pi=+t.dataset.i;show()}ov.style.display='none'};
 setInterval(()=>{if(!tend||!pres.classList.contains('on')){tm.style.display='none';return}const r=Math.round((tend-Date.now())/1e3),a=Math.abs(r);tm.style.display='block';tm.style.color=r<0?'#ff6b6b':'#fff';tm.textContent=(r<0?'-':'')+`${a/60|0}:${String(a%60).padStart(2,'0')}`},500);
 /* keyboard */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(pres.classList.contains('on')){if(k==='s')sp.classList.toggle('on');else if(k==='o'){ov.innerHTML=deck.slides.map((s,i)=>`<div class="ot" data-i="${i}"><div class="slide"${sa(s)}>${plain(s.h)}${ft(i)}</div></div>`).join('');ov.style.display='grid'}else if(k==='t'){const m=+prompt('Talk length in minutes?',15);if(m>0)tend=Date.now()+m*6e4}return}
+addEventListener('keydown',async e=>{const k=e.key.toLowerCase();
+ if(pres.classList.contains('on')){if(k==='s')sp.classList.toggle('on');else if(k==='o'){ov.innerHTML=deck.slides.map((s,i)=>`<div class="ot" data-i="${i}"><div class="slide"${sa(s)}>${plain(s.h)}${ft(i)}</div></div>`).join('');ov.style.display='grid'}else if(k==='t'){const m=+(await sfPrompt('Talk length in minutes?',15));if(m>0)tend=Date.now()+m*6e4}return}
  const a=document.activeElement,ed=a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName));
  if(e.key==='F5'){e.preventDefault();if(!e.shiftKey)go(0);$('#play').click()}
 
@@ -68,7 +68,7 @@ const B=(l,f)=>{const b=document.createElement('button');b.className='btn';b.tex
 const X=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
 /* status chip: saved time, slide n/N, words */
 $('header').insertAdjacentHTML('beforeend','<span id="chip" style="font-size:12px;opacity:.7;white-space:nowrap"></span>');
-const _sv=save;save=function(){_sv();const _h=deck.slides[cur].h,_W=(window.__sfW=window.__sfW||new Map());let w=_W.get(_h);if(w===undefined){w=X(_h.replace(/<img\b[^>]*>/gi,'')).textContent.split(/\s+/).filter(Boolean).length;if(_W.size>400)_W.clear();_W.set(_h,w)}$('#chip').textContent=`${saveOK?'Saved':'⚠ NOT saved (storage full)'} ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · slide ${cur+1}/${deck.slides.length} · ${w} words`};
+const _sv=save;save=function(){_sv();const _h=deck.slides[cur].h,_W=(window.__sfW=window.__sfW||new Map());let w=_W.get(_h);if(w===undefined){w=X(_h.replace(/<img\b[^>]*>/gi,'')).textContent.split(/\s+/).filter(Boolean).length;if(_W.size>400)_W.clear();_W.set(_h,w)}$('#chip').textContent=`${saveOK?'Saved':'NOT saved (storage full)'} ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · slide ${cur+1}/${deck.slides.length} · ${w} words`};
 /* drop or paste an image onto the slide */
 const feed=f=>{if(!f||!/^image\//.test(f.type))return false;const dt=new DataTransfer();dt.items.add(f);const i=$('#imgf');i.files=dt.files;i.dispatchEvent(new Event('change'));return true};
 $('#stagebox').addEventListener('dragover',e=>e.preventDefault());
@@ -103,12 +103,12 @@ B('Use timings: '+(deck.useT?'on':'off'),function(){deck.useT=!deck.useT;this.te
 /* more insert / edit tools */
 B('+ Code block',()=>addfx(`<pre class="fx" contenteditable="true" style="left:80px;top:150px;width:800px;padding:20px;background:#0d1117;color:#e6edf3;font:22px/1.4 'Courier New',monospace;border-radius:10px;white-space:pre-wrap;margin:0">function hello() {\n  return "hi";\n}</pre>`));
 B('Auto-fit text',()=>{if(!selOK())return;let f=parseFloat(getComputedStyle(sel).fontSize),n=0;while(sel.scrollHeight>sel.clientHeight+2&&f>10&&n++<60){f-=2;sel.style.fontSize=f+'px'}commit()});
-B('Alt text',()=>{if(!selOK())return;const im=sel.matches('img')?sel:sel.querySelector('img');if(!im)return alert('Select an image first.');const a=prompt('Describe this image for accessibility',im.alt||'');if(a!==null){im.alt=a;commit()}});
+B('Alt text',async ()=>{if(!selOK())return;const im=sel.matches('img')?sel:sel.querySelector('img');if(!im)return alert('Select an image first.');const a=(await sfPrompt('Describe this image for accessibility',im.alt||''));if(a!==null){im.alt=a;commit()}});
 /* keys: W white screen; Ctrl+G go to slide; F focus */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+addEventListener('keydown',async e=>{const k=e.key.toLowerCase();
  if(pres.classList.contains('on')){if(k==='w')pres.classList.toggle('wht');return}
  const a=document.activeElement,ed=a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName));
- if(e.ctrlKey&&k==='g'){e.preventDefault();const n=+prompt('Go to slide number',cur+1);if(n)go(n-1)}
+ if(e.ctrlKey&&k==='g'){e.preventDefault();const n=+(await sfPrompt('Go to slide number',cur+1));if(n)go(n-1)}
  else if(!ed&&!e.ctrlKey&&!e.altKey&&k==='f')foc();
  else if(e.key==='Escape'&&document.body.classList.contains('foc'))foc();
 });
@@ -145,7 +145,7 @@ B('Deck check',()=>{const o=[],n=deck.slides.length;
   d.querySelectorAll('img').forEach(im=>{if(!im.alt)add('Image missing alt text')});
   d.querySelectorAll('[style*="font-size"]').forEach(e=>{const f=parseFloat(e.style.fontSize);if(f&&f<16&&e.textContent.trim())add(`Tiny text (${f}px)`)});
   if(!(s.n||'').trim()&&i>0&&i<n-1)add('No speaker notes')});
- $('#ckl').innerHTML=o.length?o.map(r=>`<button class="ckr" data-i="${r[0]-1}"><b>Slide ${r[0]}</b> · ${xe(r[1])}</button>`).join(''):'<p>✔ No issues found across '+n+' slides.</p>';
+ $('#ckl').innerHTML=o.length?o.map(r=>`<button class="ckr" data-i="${r[0]-1}"><b>Slide ${r[0]}</b> · ${xe(r[1])}</button>`).join(''):'<p>No issues found across '+n+' slides.</p>';
  ck.showModal()});
 $('#ckl').onclick=e=>{const b=e.target.closest('[data-i]');if(b){ck.close();go(+b.dataset.i)}};
 /* 3. Snapshots (version history, kept in this browser) */
@@ -154,9 +154,9 @@ const getS=()=>{try{return JSON.parse(localStorage.getItem('slidebeta-snaps')||'
 const putS=a=>{try{localStorage.setItem('slidebeta-snaps',JSON.stringify(a))}catch(e){alert('Not enough browser storage for another snapshot. Delete an old one or use Save project.')}};
 const drawS=()=>{const a=getS();$('#snl').innerHTML=a.length?a.map((s,i)=>`<div class="sr"><span>${xe(s.l)}<br><small style="opacity:.6">${new Date(s.t).toLocaleString()} · ${s.d.slides.length} slides</small></span><button class="btn" data-r="${i}">Restore</button><button class="btn" data-x="${i}">Delete</button></div>`).join(''):'<p style="opacity:.7">No snapshots yet. Save one before a big change.</p>'};
 $('#snx').onclick=()=>sn.close();
-$('#snn').onclick=()=>{const l=prompt('Snapshot name',deck.name||'Snapshot');if(l===null)return;const a=getS();a.unshift({l:l||'Snapshot',t:Date.now(),d:JSON.parse(JSON.stringify(deck))});putS(a.slice(0,15));drawS()};
-$('#snl').onclick=e=>{const a=getS(),r=e.target.dataset.r,x=e.target.dataset.x;
- if(r!=null&&confirm('Replace the current deck with this snapshot?')){deck=JSON.parse(JSON.stringify(a[r].d));cur=0;render();save();sn.close();st('Snapshot restored')}
+$('#snn').onclick=async ()=>{const l=(await sfPrompt('Snapshot name',deck.name||'Snapshot'));if(l===null)return;const a=getS();a.unshift({l:l||'Snapshot',t:Date.now(),d:JSON.parse(JSON.stringify(deck))});putS(a.slice(0,15));drawS()};
+$('#snl').onclick=async e=>{const a=getS(),r=e.target.dataset.r,x=e.target.dataset.x;
+ if(r!=null&&(await sfConfirm('Replace the current deck with this snapshot?'))){deck=JSON.parse(JSON.stringify(a[r].d));cur=0;render();save();sn.close();st('Snapshot restored')}
  else if(x!=null){a.splice(+x,1);putS(a);drawS()}};
 B('Snapshots',()=>{drawS();sn.showModal()});
 /* 4. Extra exports */
@@ -166,7 +166,7 @@ B('Markdown (.md)',()=>{const md=deck.slides.map((s,i)=>{const d=X(s.h),h=d.quer
  const body=[...d.querySelectorAll('li,p,h3,td,th')].filter(e=>!h||!h.contains(e)).map(e=>e.tagName==='LI'?'- '+e.textContent.trim():e.tagName==='H3'?'### '+e.textContent.trim():e.textContent.trim()).filter(Boolean);
  return `## ${t}\n\n${body.join('\n')}${s.n?`\n\n> Notes: ${s.n.replace(/\n/g,' ')}`:''}`}).join('\n\n---\n\n');
  dl(new Blob([`# ${deck.name}\n\n${md}\n`],{type:'text/markdown'}),nm()+'.md')});
-B('Reverse order',()=>{if(confirm('Reverse the order of all slides?')){deck.slides.reverse();cur=0;render();save()}});
+B('Reverse order',async ()=>{if((await sfConfirm('Reverse the order of all slides?'))){deck.slides.reverse();cur=0;render();save()}});
 })();
 ;
 /* JS#015 (L5725-5728) */
@@ -183,7 +183,7 @@ const html=rows=>{const n=Math.max(...rows.map(r=>r.length));const cell=(tag,c)=
 window.sfTableFromText=t=>{const r=parse(t);return r.length?html(r):''};
 const b=document.createElement('button');b.className='btn';b.textContent='Paste as table';b.title='Copy cells from Excel/Sheets (or CSV text), then click';
 b.onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(_){}
- if(!t||!t.trim())t=prompt('Paste your spreadsheet cells or CSV text here:')||'';
+ if(!t||!t.trim())t=(await sfPrompt('Paste your spreadsheet cells or CSV text here:'))||'';
  const h=window.sfTableFromText(t);if(!h){$('#stat').textContent='Nothing to turn into a table';return}
  addfx(h);$('#stat').textContent='Table added: tap a cell to edit, use + Row / + Col to grow it'};
 t2.appendChild(b)})();
@@ -239,7 +239,7 @@ $('#mode').addEventListener('click',()=>{try{localStorage.setItem('slidebeta-ui'
 /* restore a newer copy from the browser database (used when localStorage is full or was cleared) */
 try{idbGet().then(t=>{if(!t)return;const d=JSON.parse(t);if(d&&Array.isArray(d.slides)&&d.slides.length&&!sfOldSample(d)&&(d.ts||0)>(deck.ts||0)){deck=d;cur=0;render()}}).catch(()=>{})}catch(e){}
 (()=>{const t2=$('#t2');let on=false;try{on=localStorage.getItem('slidebeta-more')==='1'}catch(e){}
-$('#fmtb').insertAdjacentHTML('afterend','<button class="btn" id="mtb" aria-expanded="false">More tools ▾</button><button class="btn" id="cmb" title="Search every command (Ctrl+K)">🔍 Find a command</button>');
+$('#fmtb').insertAdjacentHTML('afterend','<button class="btn" id="mtb" aria-expanded="false">More tools ▾</button><button class="btn" id="cmb" title="Search every command (Ctrl+K)">Find a command</button>');
 const set=v=>{on=v;t2.classList.toggle('off',!on);$('#mtb').textContent=on?'More tools ▴':'More tools ▾';$('#mtb').setAttribute('aria-expanded',on);try{localStorage.setItem('slidebeta-more',on?'1':'0')}catch(e){}dispatchEvent(new Event('resize'))};
 $('#mtb').onclick=()=>set(!on);
 $('#cmb').onclick=()=>{const b=[...t2.children].find(x=>x.textContent.trim()==='⌘ Commands');if(b)b.click()};
@@ -276,7 +276,7 @@ sy.querySelector('.shg').innerHTML='✓ ✗ ★ ☆ ♥ ⚡ ☀ ☁ ➜ ⇒ ⚠ 
 sy.querySelector('.shg').onclick=e=>{const s=e.target.textContent;if(s.length>4)return;sy.close();addfx(`<div class="fx"${E} style="left:420px;top:210px;font-size:96px;line-height:1">${s}</div>`)};
 B('+ Symbol',()=>sy.showModal());
 /* 5. Duplicate slide xN, slide background gradient, guides */
-B('Duplicate ×N',()=>{const n=Math.min(20,+prompt('How many copies?','3')||0);for(let i=0;i<n;i++)deck.slides.splice(cur+1,0,JSON.parse(JSON.stringify(deck.slides[cur])));render();save()});
+B('Duplicate ×N',async ()=>{const n=Math.min(20,+(await sfPrompt('How many copies?','3'))||0);for(let i=0;i<n;i++)deck.slides.splice(cur+1,0,JSON.parse(JSON.stringify(deck.slides[cur])));render();save()});
 B('Random background',()=>{const r=()=>Math.floor(Math.random()*360),a=r();const sl=$('#frame .slide .s')||$('#frame .slide');sl.style.background=`linear-gradient(${r()}deg,hsl(${a} 65% 32%),hsl(${(a+50)%360} 70% 22%))`;sl.style.color='#fff';commit()});
 const gd=document.createElement('div');gd.id='gd';$('#stagebox').appendChild(gd);
 B('Guides',()=>{gd.style.display=gd.style.display==='block'?'none':'block'});
@@ -307,8 +307,8 @@ B('Image filter',()=>{if(!ok())return;const im=sel.matches('img')?sel:sel.queryS
 /* text outline / glow */
 B('Text glow',()=>{if(!ok())return;sel.style.textShadow=sel.style.textShadow?'':'0 0 12px var(--ac),0 0 28px var(--ac2)';commit()});
 /* apply this slide's background to all slides */
-B('Background → all slides',()=>{const bg=($('#frame .slide .s')||{style:{}}).style.background;if(!bg)return st('Set a background on this slide first (Random background or colour pickers)');
- if(!confirm('Apply this slide\'s background to every slide?'))return;deck.slides.forEach(s=>{const d=document.createElement('div');d.innerHTML=s.h;const e=d.querySelector('.s');if(e){e.style.background=bg;e.style.color=$('#frame .slide .s').style.color||''}s.h=d.innerHTML});render();save()});
+B('Background → all slides',async ()=>{const bg=($('#frame .slide .s')||{style:{}}).style.background;if(!bg)return st('Set a background on this slide first (Random background or colour pickers)');
+ if(!(await sfConfirm('Apply this slide\'s background to every slide?')))return;deck.slides.forEach(s=>{const d=document.createElement('div');d.innerHTML=s.h;const e=d.querySelector('.s');if(e){e.style.background=bg;e.style.color=$('#frame .slide .s').style.color||''}s.h=d.innerHTML});render();save()});
 
 })();
 ;
@@ -330,12 +330,12 @@ let sz=null;
 B('Copy size',()=>{if(!ok())return;sz=[sel.style.width,sel.style.height];st('Size copied')});
 B('Paste size',()=>{if(!ok())return;if(!sz)return st('Copy a size first');sel.style.width=sz[0];sel.style.height=sz[1];commit()});
 /* duplicate as grid */
-B('Duplicate as grid',()=>{if(!ok())return;const v=(prompt('Columns x rows, e.g. 3x2','3x2')||'').match(/^(\d+)\s*[x×]\s*(\d+)$/i);if(!v)return;const c=Math.min(8,+v[1]),r=Math.min(8,+v[2]);
+B('Duplicate as grid',async ()=>{if(!ok())return;const v=((await sfPrompt('Columns x rows, e.g. 3x2','3x2'))||'').match(/^(\d+)\s*[x×]\s*(\d+)$/i);if(!v)return;const c=Math.min(8,+v[1]),r=Math.min(8,+v[2]);
  const k=$('#frame').getBoundingClientRect().width/SFW,w=sel.getBoundingClientRect().width/k,h=sel.getBoundingClientRect().height/k,x0=+sel.dataset.x||0,y0=+sel.dataset.y||0,g=16;
  for(let j=0;j<r;j++)for(let i=0;i<c;i++){if(!i&&!j)continue;const n=sel.cloneNode(true);n.classList.remove('sel');n.dataset.x=x0+i*(w+g);n.dataset.y=y0+j*(h+g);n.style.transform=`translate(${n.dataset.x}px,${n.dataset.y}px) scale(${+sel.dataset.z||1})`;sel.parentNode.appendChild(n)}
  const s=sel;prep();commit();st(c*r+' items in a grid')});
 /* exact rotation */
-B('Rotate to…',()=>{if(!ok())return;const a=prompt('Angle in degrees (0 resets)',parseFloat(sel.style.rotate)||0);if(a===null||isNaN(+a))return;sel.style.rotate=(+a)+'deg';commit()});
+B('Rotate to…',async ()=>{if(!ok())return;const a=(await sfPrompt('Angle in degrees (0 resets)',parseFloat(sel.style.rotate)||0));if(a===null||isNaN(+a))return;sel.style.rotate=(+a)+'deg';commit()});
 /* table styles */
 const TS=[['var(--ac)',''],['#1f2937','rgba(255,255,255,.06)'],['var(--ac2)','rgba(0,0,0,.12)'],['#b91c1c','']];let ti=0;
 B('Table style',()=>{const t=sel&&(sel.matches('table')?sel:sel.querySelector('table'))||document.querySelector('#frame .slide table');if(!t)return st('Add or select a table first');const [h,z]=TS[ti++%TS.length];
@@ -365,13 +365,13 @@ B('Distribute ↔',dist(true));B('Distribute ↕',dist(false));
 /* snap everything to an 8px grid */
 B('Tidy to grid',()=>{const a=items();a.forEach(e=>{const q=L(e);by(e,Math.round(q.l/8)*8-q.l,Math.round(q.t/8)*8-q.t)});commit();st(a.length+' items snapped to the 8px grid')});
 /* remove empty text boxes from the whole deck */
-B('Clean empty boxes',()=>{let n=0;const out=deck.slides.map(s=>{const d=document.createElement('div');d.innerHTML=s.h;d.querySelectorAll('.fx').forEach(e=>{if(!e.textContent.trim()&&!e.children.length&&!/background|border/.test(e.getAttribute('style')||'')){e.remove();n++}});return d.innerHTML});
- if(!n)return st('No empty boxes found');if(!confirm(n+' empty text box'+(n>1?'es':'')+' found. Remove them?'))return;deck.slides.forEach((s,i)=>s.h=out[i]);render();save();st(n+' removed')});
+B('Clean empty boxes',async ()=>{let n=0;const out=deck.slides.map(s=>{const d=document.createElement('div');d.innerHTML=s.h;d.querySelectorAll('.fx').forEach(e=>{if(!e.textContent.trim()&&!e.children.length&&!/background|border/.test(e.getAttribute('style')||'')){e.remove();n++}});return d.innerHTML});
+ if(!n)return st('No empty boxes found');if(!(await sfConfirm(n+' empty text box'+(n>1?'es':'')+' found. Remove them?')))return;deck.slides.forEach((s,i)=>s.h=out[i]);render();save();st(n+' removed')});
 /* copy slide as image to clipboard */
 B('Copy slide image',async()=>{try{st('Rendering…');const s=await shot(deck.slides[cur].h,deck.slides[cur].th,cur,true);await navigator.clipboard.write([new ClipboardItem({'image/png':new Blob([s.png],{type:'image/png'})})]);st('Slide image copied: paste it into a chat, email or document')}catch(e){st('Could not copy: '+e.message+' (use Slide → PNG instead)')}});
 /* talk length target with countdown while presenting */
 const tg=document.createElement('div');tg.id='tgt';document.body.appendChild(tg);let t0=0,ti=0;
-B('Talk length: '+(deck.target?deck.target+' min':'off'),function(){const v=prompt('Target talk length in minutes (0 turns it off)',deck.target||10);if(v===null||isNaN(+v))return;deck.target=Math.max(0,Math.min(600,+v));this.textContent='Talk length: '+(deck.target?deck.target+' min':'off');save()});
+B('Talk length: '+(deck.target?deck.target+' min':'off'),async function(){const v=(await sfPrompt('Target talk length in minutes (0 turns it off)',deck.target||10));if(v===null||isNaN(+v))return;deck.target=Math.max(0,Math.min(600,+v));this.textContent='Talk length: '+(deck.target?deck.target+' min':'off');save()});
 const tick=()=>{const left=deck.target*60-Math.floor((Date.now()-t0)/1e3),a=Math.abs(left);tg.textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')+' left'.replace(' left',left<0?' over':' left');tg.className=left<0?'over':''};
 new MutationObserver(()=>{clearInterval(ti);if(pres.classList.contains('on')&&deck.target>0){t0=Date.now();tg.style.display='block';tick();ti=setInterval(tick,1000)}else tg.style.display='none'}).observe(pres,{attributes:true,attributeFilter:['class']});
 })();
@@ -400,8 +400,8 @@ const fr=()=>$('#frame .slide'),selIn=q=>sel&&sel.closest?sel.closest(q):null;
 const CT=['bar','hbar','line','area','donut','pie'];
 const draw=c=>sfChartDraw(c);
 const chartOf=()=>selIn('.chart')||fr().querySelector('.chart');
-B('Edit chart data',()=>{const c=chartOf();if(!c)return st('This slide has no chart');const L=c.dataset.l.split('|'),V=c.dataset.v.split('|');
- const r=prompt('Chart data as Label:Value, separated by commas',L.map((l,i)=>l+':'+V[i]).join(', '));if(r===null)return;
+B('Edit chart data',async ()=>{const c=chartOf();if(!c)return st('This slide has no chart');const L=c.dataset.l.split('|'),V=c.dataset.v.split('|');
+ const r=(await sfPrompt('Chart data as Label:Value, separated by commas',L.map((l,i)=>l+':'+V[i]).join(', ')));if(r===null)return;
  const p=r.split(',').map(x=>{const i=x.lastIndexOf(':');return i<0?null:[x.slice(0,i).trim().replace(/\|/g,'/'),parseFloat(x.slice(i+1))]}).filter(x=>x&&x[0]&&isFinite(x[1])).slice(0,12);
  if(p.length<2)return st('Use at least two points, like Q1:10, Q2:14');c.dataset.l=p.map(x=>x[0]).join('|');c.dataset.v=p.map(x=>x[1]).join('|');draw(c);commit();st('Chart updated')});
 B('Chart type',()=>{const c=chartOf();if(!c)return st('This slide has no chart');c.dataset.ct=CT[(CT.indexOf(c.dataset.ct)+1)%CT.length];draw(c);commit();st('Chart type: '+c.dataset.ct)});

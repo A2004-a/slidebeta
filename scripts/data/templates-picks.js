@@ -593,7 +593,7 @@ const gn=[
 T['sg'+ks[0].slice(2)]={n:'Group deck · '+o.k+' · 9 slides',c:'Student decks + data',deck:[kc,kt,ks[2],ks[3],ks[5],ks[4],ks[7],ks[8],ks[9]],gn,sub:[[o.by,tb],['STUDENT PROJECT','GROUP PROJECT']],by:tb,tt:o.t,nm:o.nm,get h(){return T[kc].h}}}
 })}
 /* auto-fit (lazy): each new writing template is scaled to fill the slide the first time it is shown or inserted */
-{let h=null;const fitHtml=raw=>{if(!h){h=document.createElement('div');h.className='slide';h.setAttribute('data-th','ocean');h.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(h)}
+{let h=null;const fitHtml=raw=>{if(!h){h=document.createElement('div');h.className='slide';h.setAttribute('data-th','ocean');h.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;contain:strict;width:960px;height:540px';document.body.appendChild(h)}
 h.innerHTML=raw;const w=h.querySelector('[data-fit]');if(!w)return raw;let lo=.7,hi=1.7;
 for(let i=0;i<8;i++){const m=(lo+hi)/2;w.style.zoom=m;(w.getBoundingClientRect().bottom<=514)?lo=m:hi=m}
 h.innerHTML='';return raw.replace('zoom:1"','zoom:'+lo.toFixed(3)+'"')};
@@ -625,7 +625,7 @@ const BT=[
 ['Next steps',()=>[H('90-day action plan','Next steps')+gr(3,[['Days 1–30','Finalise EU contract','Open hub tender','Launch pricing update'],['Days 31–60','Hire support leads','Pilot automation','Onboard 2 partners'],['Days 61–90','Go live in 2 markets','Review KPIs','Report to board']].map(([t,a,b,c])=>`<div class="card">${e('h3',t,'margin:0;color:var(--ac)')}${ul([a,b,c])}</div>`).join('')),S]]];
 BT.forEach(([n,f],i)=>{const [h,st]=f();T['bz'+i]={n:'Business · '+n,c:'Business',h:`<div class="s" style="${st}">${h}</div>`}})}
 /* ===== auto-fit generated templates: scale content down (never up) until it sits inside the slide ===== */
-{let H=null;const fit=raw=>{if(!H){H=document.createElement('div');H.className='slide';H.setAttribute('data-th','ocean');H.style.cssText='position:fixed;left:0;top:0;width:960px;height:540px;visibility:hidden;pointer-events:none';document.body.appendChild(H)}
+{let H=null;const fit=raw=>{if(!H){H=document.createElement('div');H.className='slide';H.setAttribute('data-th','ocean');H.style.cssText='position:fixed;left:0;top:0;width:960px;height:540px;visibility:hidden;pointer-events:none;contain:strict';document.body.appendChild(H)}
 H.innerHTML=raw;const s=H.querySelector('.s');if(!s)return raw;
 const kids=()=>[...s.children].filter(c=>getComputedStyle(c).position!=='absolute'),
 bot=()=>{const r=s.getBoundingClientRect();return Math.max(0,...kids().map(c=>c.getBoundingClientRect().bottom-r.top))};

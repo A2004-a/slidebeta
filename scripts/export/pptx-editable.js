@@ -123,8 +123,8 @@ Px.probe=th=>{const host=document.createElement('div');host.style.cssText='posit
 const PALD=['var(--ac)','var(--ac2)','#f59e0b','#ef4444','#8b5cf6','#10b981','#ec4899','#64748b','#14b8a6','#eab308','#3b82f6','#f97316'];
 Px.spec=(c,pb)=>{const t=c.dataset.ct,L=(c.dataset.l||'').split('|'),V=(c.dataset.v||'').split('|').map(Number),C=(c.dataset.c||'').split('|'),x=rj(c.dataset.x)||{},k=rj(c.dataset.k)||{},y=rj(c.dataset.y)||{},z=rj(c.dataset.z)||{};
  const p=(x.p||'').slice(0,4),s=(x.s||'').slice(0,4);
- return{t,L,V,C,x,k,y,z,tt:c.dataset.tt||'',tn:c.dataset.tn||'',fmt:(p?'"'+p.replace(/"/g,'')+'"':'')+'General'+(s?'"'+s.replace(/"/g,'')+'"':''),pb,
-  col:(i,d)=>pb.hex(C[i]||d)}};
+ return{t,L,V,C,x,k,y,z,name:((c.dataset.sn||'').split('|')[0]||'').trim()||undefined,neg:V.some(v=>v<0),tt:c.dataset.tt||'',tn:c.dataset.tn||'',fmt:(p?'"'+p.replace(/"/g,'')+'"':'')+'General'+(s?'"'+s.replace(/"/g,'')+'"':''),pb,
+  raw:Object.assign({},c.dataset),col:(i,d)=>pb.hex(C[i]||d)}};
 /* ---------- xml helpers shared by every chart type ---------- */
 const sf=h=>`<a:solidFill><a:srgbClr val="${h}"/></a:solidFill>`;
 const tx=(sp,sz,b,col)=>`<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz||1100}" b="${b?1:0}">${sf(col||sp.pb.fg)}<a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`;
@@ -135,9 +135,9 @@ Px.space=(inner,sp)=>H+`<c:chartSpace ${NSC}><c:date1904 val="0"/><c:roundedCorn
 /* a worksheet: header row + one row per point */
 Px.rows=sp=>[['',sp.name||'Value'],...sp.L.map((l,i)=>[l,sp.V[i]])];
 const CN=n=>String.fromCharCode(65+n);
-Px.catAx=(sp,id,cross,pos,opts)=>{opts=opts||{};return`<c:catAx><c:axId val="${id}"/><c:scaling><c:orientation val="${opts.rev?'maxMin':'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${sp.k.xt?Px.title(sp.k.xt,sp,1100,pos==='l'?'-5400000':null):''}<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln w="12700">${sf(sp.pb.fg)}</a:ln></c:spPr>${tx(sp,1100)}<c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`};
+Px.catAx=(sp,id,cross,pos,opts)=>{opts=opts||{};return`<c:catAx><c:axId val="${id}"/><c:scaling><c:orientation val="${opts.rev?'maxMin':'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${sp.k.xt?Px.title(sp.k.xt,sp,1100,pos==='l'?'-5400000':null):''}<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="${sp.neg?"low":"nextTo"}"/><c:spPr><a:ln w="12700">${sf(sp.pb.fg)}</a:ln></c:spPr>${tx(sp,1100)}<c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`};
 Px.valAx=(sp,id,cross,pos,opts)=>{opts=opts||{};const g=sp.x.g?`<c:majorGridlines><c:spPr><a:ln w="6350">${sf(sp.pb.fg)}</a:ln></c:spPr></c:majorGridlines>`:'';
- const mx=+sp.k.ym>0?`<c:max val="${+sp.k.ym}"/>`:'';return`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/>${mx}<c:min val="0"/></c:scaling><c:delete val="${opts.show?0:1}"/><c:axPos val="${pos}"/>${g}${sp.k.yt?Px.title(sp.k.yt,sp,1100,pos==='l'?'-5400000':null):''}<c:numFmt formatCode="${xe(sp.fmt)}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${tx(sp,1100)}<c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`};
+ const mx=+sp.k.ym>0?`<c:max val="${+sp.k.ym}"/>`:'';return`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/>${mx}${sp.neg?'':'<c:min val="0"/>'}</c:scaling><c:delete val="${opts.show?0:1}"/><c:axPos val="${pos}"/>${g}${sp.k.yt?Px.title(sp.k.yt,sp,1100,pos==='l'?'-5400000':null):''}<c:numFmt formatCode="${xe(sp.fmt)}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>${tx(sp,1100)}<c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>`};
 Px.dLbls=(sp,pos,extra)=>sp.x.v===0?`<c:dLbls><c:delete val="1"/></c:dLbls>`:`<c:dLbls><c:numFmt formatCode="${xe(sp.fmt)}" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${tx(sp,1100,1)}${pos?`<c:dLblPos val="${pos}"/>`:''}<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>${extra||''}</c:dLbls>`;
 /* ---------- type: column bars ---------- */
 Px.zOk=c=>{const z=rj(c.dataset.z)||{};return !(z.av||z.tg>0)};
@@ -145,12 +145,23 @@ Px.types.bar={dir:'col',ok:c=>c.dataset.s2==null&&Px.zOk(c),build:sp=>{const n=s
  const dpt=sp.V.map((_,i)=>`<c:dPt><c:idx val="${i}"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/><c:spPr>${sf(sp.col(i,PALD[0]))}</c:spPr></c:dPt>`).join('');
  const ser=`<c:ser><c:idx val="0"/><c:order val="0"/><c:tx>${Px.strRef('Sheet1!$B$1',[sp.name||'Value'])}</c:tx><c:spPr>${sf(sp.col(0,PALD[0]))}</c:spPr><c:invertIfNegative val="0"/>${dpt}${Px.dLbls(sp,'outEnd')}<c:cat>${Px.strRef('Sheet1!$A$2:$A$'+(n+1),sp.L)}</c:cat><c:val>${Px.numRef('Sheet1!$B$2:$B$'+(n+1),sp.V,sp.fmt)}</c:val></c:ser>`;
  return`<c:plotArea><c:layout/><c:barChart><c:barDir val="${Px.types.bar.dir}"/><c:grouping val="clustered"/><c:varyColors val="0"/>${ser}<c:gapWidth val="${gap}"/><c:axId val="5001"/><c:axId val="5002"/></c:barChart>${Px.catAx(sp,5001,5002,'b')}${Px.valAx(sp,5002,5001,'l')}<c:spPr><a:noFill/></c:spPr></c:plotArea>`}};
+/* PowerPoint has no gauge, funnel, waterfall... of ours: the settings travel in an extension, for opening the file here again.
+   They count only while the numbers, labels and kind of graph are still the same (see import-pptx.js) */
+Px.sig=doc=>{const T=n=>[...doc.getElementsByTagNameNS('*',n)];return T('plotArea').flatMap(p=>[...p.children].map(e=>e.localName).filter(n=>/Chart$/.test(n))).concat(T('ser').flatMap(s=>['cat','val','xVal','yVal','bubbleSize'].flatMap(k=>[...s.children].filter(e=>e.localName===k).flatMap(e=>[...e.getElementsByTagNameNS('*','v')].map(v=>v.textContent))))).join('|')};
+Px.keepData=c=>{const d={};Object.keys(c.dataset).forEach(k=>{if(!/^(sfid|an|a[dyse]|as|amp|amps|nm|px)$/.test(k))d[k]=c.dataset[k]});return d};
+Px.keep=(xml,c)=>{try{const d=Px.keepData(c);const sig=Px.sig(new DOMParser().parseFromString(xml,'text/xml'));
+ return xml.replace(/<\/c:chartSpace>\s*$/,`<c:extLst><c:ext uri="{7A1C9B52-3E0D-4F6B-9C55-51D0BE7A0001}"><sb:src xmlns:sb="urn:slidebeta:chart" sig="${xe(sig)}" d="${xe(JSON.stringify(d))}"/></c:ext></c:extLst></c:chartSpace>`)}catch(e){return xml}};
+/* ---------- type: stock (high, low, close) ---------- */
+Px.types.stock={ok:c=>!!(c.dataset.s2&&c.dataset.s3),
+ rows:sp=>{const h=sp.raw.s2.split('|').map(Number),l=sp.raw.s3.split('|').map(Number);return[['','High','Low','Close'],...sp.L.map((x,i)=>[x,h[i],l[i],sp.V[i]])]},
+ build:sp=>{const n=sp.V.length,no='<c:spPr><a:ln w="19050"><a:noFill/></a:ln></c:spPr>',sr=(i,nm,v,mk)=>{const k='BCD'[i];return`<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx>${Px.strRef('Sheet1!$'+k+'$1',[nm])}</c:tx>${no}<c:marker>${mk}</c:marker><c:cat>${Px.strRef('Sheet1!$A$2:$A$'+(n+1),sp.L)}</c:cat><c:val>${Px.numRef('Sheet1!$'+k+'$2:$'+k+'$'+(n+1),v.slice(0,n),sp.fmt)}</c:val><c:smooth val="0"/></c:ser>`},hid='<c:symbol val="none"/>';
+  return`<c:plotArea><c:layout/><c:stockChart>${sr(0,'High',sp.raw.s2.split('|').map(Number),hid)}${sr(1,'Low',sp.raw.s3.split('|').map(Number),hid)}${sr(2,'Close',sp.V,`<c:symbol val="dash"/><c:size val="12"/><c:spPr>${sf(sp.col(0,PALD[0]))}</c:spPr>`)}<c:hiLowLines><c:spPr><a:ln w="25400">${sf(sp.pb.fg)}</a:ln></c:spPr></c:hiLowLines><c:axId val="5001"/><c:axId val="5002"/></c:stockChart>${Px.catAx(sp,5001,5002,'b')}${Px.valAx(Object.assign({},sp,{neg:true}),5002,5001,'l',{show:1})}<c:spPr><a:noFill/></c:spPr></c:plotArea>`}};
 /* ---------- export plumbing ---------- */
 const _shot=window.shot;
 window.shot=async function(h,th,fi,keep,jpg){
  if(!Px.on||typeof h!=='string'||!/\bchart\b/.test(h))return _shot.apply(this,arguments);
  const t=document.createElement('template');t.innerHTML=h;const pb=Px.probe(th),specs=[];
- try{t.content.querySelectorAll('.chart').forEach(c=>{const ty=Px.types[c.dataset.ct];if(!ty||!c.dataset.l||!c.dataset.v||(ty.ok&&!ty.ok(c)))return;let sp;try{sp=Px.spec(c,pb);sp.name=(c.dataset.tt||'Value').slice(0,30);sp.rows=(ty.rows||Px.rows)(sp);sp.xml=Px.space(ty.build(sp),sp)}catch(e){console.warn('sfPx',c.dataset.ct,e);return}
+ try{t.content.querySelectorAll('.chart').forEach(c=>{const ty=Px.types[c.dataset.ct];if(!ty||!c.dataset.l||!c.dataset.v||(ty.ok&&!ty.ok(c)))return;let sp;try{sp=Px.spec(c,pb);sp.name=(sp.name||c.dataset.tt||'Value').slice(0,60);sp.rows=(ty.rows||Px.rows)(sp);sp.xml=Px.keep(Px.space(ty.build(sp),sp),c)}catch(e){console.warn('sfPx',c.dataset.ct,e);return}
   sp.id=specs.length;specs.push(sp);c.innerHTML='<span>__SFCH'+sp.id+'__</span>'})}finally{pb.done()}
  const r=await _shot.call(this,t.innerHTML,th,fi,keep,jpg);
  r.items=r.items.filter(o=>{const m=/__SFCH(\d+)__/.exec(o.P.map(p=>p.map(q=>q.t).join('')).join(' '));if(m&&specs[+m[1]]){specs[+m[1]].rect={x:o.x,y:o.y,w:o.w,h:o.h};return false}return true});
@@ -175,7 +186,7 @@ Px.post=async blob=>{const files=Px.unzip(new Uint8Array(await blob.arrayBuffer(
 const _cu=URL.createObjectURL.bind(URL),_ck=HTMLAnchorElement.prototype.click;let cap=null;
 URL.createObjectURL=function(b){if(Px.on&&b&&/presentationml/.test(b.type||''))cap=b;return _cu(b)};
 HTMLAnchorElement.prototype.click=function(){const a=this;if(Px.on&&cap&&/\.pptx$/i.test(a.download||'')){const b=cap;cap=null;Px.on=false;
-  (async()=>{let out=b;try{out=await Px.post(b)}catch(e){console.warn('sfPx post',e)}Px.lastBlob=out;try{window.dispatchEvent(new CustomEvent('sf:pptx-ready',{detail:out}))}catch(_){}const u=_cu(out);a.href=u;_ck.call(a);setTimeout(()=>URL.revokeObjectURL(u),4000)})();return}
+  (async()=>{let out=b;try{out=await Px.post(b)}catch(e){console.warn('sfPx post',e)}Px.lastBlob=out;try{window.dispatchEvent(new CustomEvent('sf:pptx-ready',{detail:out}))}catch(_){}if(Px.quiet)return;const u=_cu(out);a.href=u;_ck.call(a);setTimeout(()=>URL.revokeObjectURL(u),4000)})();return}
  return _ck.apply(this,arguments)};
 const _ex=window.exportPptx;
 window.exportPptx=async function(only){Px.on=true;clearTimeout(Px._offT);Px.list=[];let k=0;const sh=window.shot;
@@ -196,8 +207,8 @@ const slices=sp=>sp.V.map((_,i)=>`<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/
 const pieLbl=sp=>sp.x.v===0?'<c:dLbls><c:delete val="1"/></c:dLbls>':`<c:dLbls><c:numFmt formatCode="0%" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${'<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="1">'+sf('FFFFFF')+'</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>'}<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="0"/></c:dLbls>`;
 const legend=sp=>`<c:legend><c:legendPos val="r"/><c:overlay val="0"/>${'<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200">'+sf(sp.pb.fg)+'</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>'}</c:legend>`;
 const ring=(sp,tag,extra)=>`<c:plotArea><c:layout/><c:${tag}><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>${tt(sp)}${slices(sp)}${pieLbl(sp)}${cat(sp)}${val(sp)}</c:ser><c:firstSliceAng val="0"/>${extra||''}</c:${tag}></c:plotArea>${legend(sp)}`;
-Px.types.pie={ok:single,build:sp=>ring(sp,'pieChart').replace('<c:firstSliceAng val="0"/>','')};
-Px.types.donut={ok:single,build:sp=>ring(sp,'doughnutChart','<c:holeSize val="55"/>')};
+Px.types.pie={ok:Px.zOk,build:sp=>ring(sp,'pieChart').replace('<c:firstSliceAng val="0"/>','')};
+Px.types.donut={ok:Px.zOk,build:sp=>ring(sp,'doughnutChart','<c:holeSize val="55"/>')};
 const mk=(sp,tag,ser,tail)=>`<c:plotArea><c:layout/><c:${tag}>${tag==='lineChart'?'<c:grouping val="standard"/>':'<c:grouping val="standard"/>'}<c:varyColors val="0"/>${ser}${tail}<c:axId val="5001"/><c:axId val="5002"/></c:${tag}>${Px.catAx(sp,5001,5002,'b')}${Px.valAx(sp,5002,5001,'l')}<c:spPr><a:noFill/></c:spPr></c:plotArea>`;
 Px.types.line={ok:single,build:sp=>{const col=sp.col(0,PD[0]);
  const ser=`<c:ser><c:idx val="0"/><c:order val="0"/>${tt(sp)}<c:spPr><a:ln w="44450" cap="rnd">${sf(col)}<a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="9"/><c:spPr>${sf(col)}<a:ln><a:noFill/></a:ln></c:spPr></c:marker>${Px.dLbls(sp,'t')}${cat(sp)}${val(sp)}<c:smooth val="0"/></c:ser>`;
@@ -217,10 +228,10 @@ const hp=document.querySelector('#hlp');if(hp)hp.insertAdjacentHTML('beforeend',
 const Px=window.sfPx;if(!Px||!Px.types.line||Px.multi)return;Px.multi=1;
 const sf=h=>`<a:solidFill><a:srgbClr val="${h}"/></a:solidFill>`,PD=['var(--ac)','var(--ac2)','#f59e0b'],CL=k=>String.fromCharCode(66+k);
 const _sp=Px.spec;
-Px.spec=(c,pb)=>{const sp=_sp(c,pb),num=s=>(s||'').split('|').map(Number).map(v=>isFinite(v)&&v>0?v:0),S=[sp.V];
- ['s2','s3'].forEach(k=>{if(c.dataset[k]!=null)S.push(num(c.dataset[k]))});
+Px.spec=(c,pb)=>{const sp=_sp(c,pb),num=s=>(s||'').split('|').map(Number).map(v=>isFinite(v)?v:0),S=[sp.V];
+ sfSK.forEach(k=>{if(c.dataset[k]!=null)S.push(num(c.dataset[k]))});
  const sn=(c.dataset.sn||'').split('|'),sc=(c.dataset.sc||'').split('|'),y=sp.y||{};
- sp.S=S;sp.SN=S.map((_,k)=>(sn[k]||'').trim()||'Series '+(k+1));sp.SC=S.map((_,k)=>pb.hex(sc[k]||PD[k]));sp.stack=y.mode==='stack'&&/^(bar|area)$/.test(sp.t);return sp};
+ sp.S=S;sp.SN=S.map((_,k)=>(sn[k]||'').trim()||'Series '+(k+1));sp.SC=S.map((_,k)=>pb.hex(sc[k]||PD[k]||sfPal[k%sfPal.length]));sp.pct=y.mode==='pct'&&S.length>1&&/^(bar|hbar|area)$/.test(sp.t);sp.stack=sp.pct||y.mode==='stack'&&/^(bar|hbar|area)$/.test(sp.t);sp.neg=S.some(s=>s.some(v=>v<0));return sp};
 const rows=sp=>[[''].concat(sp.SN),...sp.L.map((l,i)=>[l].concat(sp.S.map(s=>s[i]||0)))];
 const ref=(sp,k)=>{const n=sp.L.length;return `<c:tx>${Px.strRef('Sheet1!$'+CL(k)+'$1',[sp.SN[k]])}</c:tx>`},
  cat=sp=>`<c:cat>${Px.strRef('Sheet1!$A$2:$A$'+(sp.L.length+1),sp.L)}</c:cat>`,
@@ -231,9 +242,9 @@ const multi=(sp,t)=>{const K=sp.S.length,ids='<c:axId val="5001"/><c:axId val="5
  const ser=f=>sp.S.map((_,k)=>`<c:ser><c:idx val="${k}"/><c:order val="${k}"/>${ref(sp,k)}${f(sp.SC[k])}${lbl}${cat(sp)}${val(sp,k)}${t==='line'?'<c:smooth val="0"/>':''}</c:ser>`).join('');
  let g;
  if(t==='line')g=`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser(c=>`<c:spPr><a:ln w="38100" cap="rnd">${sf(c)}<a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="8"/><c:spPr>${sf(c)}<a:ln><a:noFill/></a:ln></c:spPr></c:marker>`)}<c:marker val="1"/>${ids}</c:lineChart>`;
- else if(t==='area')g=`<c:areaChart><c:grouping val="${sp.stack?'stacked':'standard'}"/><c:varyColors val="0"/>${ser(c=>`<c:spPr><a:solidFill><a:srgbClr val="${c}"><a:alpha val="${sp.stack?70000:40000}"/></a:srgbClr></a:solidFill><a:ln w="25400">${sf(c)}</a:ln></c:spPr>`)}${ids}</c:areaChart>`;
+ else if(t==='area')g=`<c:areaChart><c:grouping val="${sp.pct?'percentStacked':sp.stack?'stacked':'standard'}"/><c:varyColors val="0"/>${ser(c=>`<c:spPr><a:solidFill><a:srgbClr val="${c}"><a:alpha val="${sp.stack?70000:40000}"/></a:srgbClr></a:solidFill><a:ln w="25400">${sf(c)}</a:ln></c:spPr>`)}${ids}</c:areaChart>`;
  else{const gap=Math.round((1/Math.min(1,Math.max(.1,(sp.y.bw!=null?+sp.y.bw:70)/100))-1)*100);
-  g=`<c:barChart><c:barDir val="${t==='hbar'?'bar':'col'}"/><c:grouping val="${sp.stack?'stacked':'clustered'}"/><c:varyColors val="0"/>${ser(c=>`<c:spPr>${sf(c)}</c:spPr><c:invertIfNegative val="0"/>`)}<c:gapWidth val="${gap}"/>${sp.stack?'<c:overlap val="100"/>':'<c:overlap val="-5"/>'}${ids}</c:barChart>`}
+  g=`<c:barChart><c:barDir val="${t==='hbar'?'bar':'col'}"/><c:grouping val="${sp.pct?'percentStacked':sp.stack?'stacked':'clustered'}"/><c:varyColors val="0"/>${ser(c=>`<c:spPr>${sf(c)}</c:spPr><c:invertIfNegative val="0"/>`)}<c:gapWidth val="${gap}"/>${sp.stack?'<c:overlap val="100"/>':'<c:overlap val="-5"/>'}${ids}</c:barChart>`}
  let a=axes(sp);
  if(t==='hbar')a=a.replace('<c:axPos val="b"/>','<c:axPos val="@L"/>').replace('<c:axPos val="l"/>','<c:axPos val="b"/>').replace('<c:axPos val="@L"/>','<c:axPos val="l"/>').replace('<c:orientation val="minMax"/>','<c:orientation val="maxMin"/>');
  return `<c:plotArea><c:layout/>${g}${a}</c:plotArea>${leg(sp)}`};
@@ -290,18 +301,18 @@ Px.xlsx=async rows=>{const F=[],plain=rows.map((r,i)=>r.map((v,j)=>{if(v&&typeof
  const M=new Map(Px.unzip(b)),n='xl/worksheets/sheet1.xml';let x=dec.decode(M.get(n));
  F.forEach(([i,j,f])=>{const ref=String.fromCharCode(65+j)+(i+1);x=x.replace('<c r="'+ref+'"><v>','<c r="'+ref+'"><f>'+xe(f)+'</f><v>')});M.set(n,new TextEncoder().encode(x));return new Uint8Array(await zip([...M.entries()]).arrayBuffer())};
 /* ---- gauge: half doughnut = parts + one hidden half ---- */
-Px.types.gauge={ok:one,rows:sp=>{const n=sp.V.length,tot=sp.V.reduce((a,b)=>a+b,0);return[['',sp.name||'Value'],...sp.L.map((l,i)=>[l,sp.V[i]]),['Hidden half (keep = total)',{f:'SUM(B2:B'+(n+1)+')',v:tot}]]},
+Px.types.gauge={ok:Px.zOk,rows:sp=>{const n=sp.V.length,tot=sp.V.reduce((a,b)=>a+b,0);return[['',sp.name||'Value'],...sp.L.map((l,i)=>[l,sp.V[i]]),['Hidden half (keep = total)',{f:'SUM(B2:B'+(n+1)+')',v:tot}]]},
  build:sp=>{const n=sp.V.length,tot=sp.V.reduce((a,b)=>a+b,0)||1,L=sp.L.concat(['Hidden half']),V=sp.V.concat([tot]),hole=Math.min(90,Math.max(20,+(sp.y&&sp.y.hole)||62));
  const dpt=sp.V.map((_,i)=>`<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/><c:spPr>${sf(sp.col(i,PD[i%12]))}<a:ln w="19050">${sf(sp.pb.bg)}</a:ln></c:spPr></c:dPt>`).join('')+`<c:dPt><c:idx val="${n}"/><c:bubble3D val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:dPt>`;
  const lb=Px.dLbls(sp,null).replace('<c:dLbls>',`<c:dLbls><c:dLbl><c:idx val="${n}"/><c:delete val="1"/></c:dLbl>`);
  const lg=`<c:legend><c:legendPos val="b"/><c:legendEntry><c:idx val="${n}"/><c:delete val="1"/></c:legendEntry><c:overlay val="0"/><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200">${sf(sp.pb.fg)}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:legend>`;
  return`<c:plotArea><c:layout/><c:doughnutChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>${tt(sp,'B',sp.name||'Value')}${dpt}${lb}${cat(sp,L)}<c:val>${Px.numRef('Sheet1!$B$2:$B$'+(n+2),V,sp.fmt)}</c:val></c:ser><c:firstSliceAng val="270"/><c:holeSize val="${hole}"/></c:doughnutChart></c:plotArea>${lg}`}};
 /* ---- radar ---- */
-Px.types.radar={ok:one,build:sp=>{const col=sp.col(0,PD[0]),g=Object.assign({},sp,{x:Object.assign({},sp.x,{g:1})}),n=sp.V.length;
+Px.types.radar={ok:Px.zOk,build:sp=>{const col=sp.col(0,PD[0]),g=Object.assign({},sp,{x:Object.assign({},sp.x,{g:1})}),n=sp.V.length;
  const ser=`<c:ser><c:idx val="0"/><c:order val="0"/>${tt(sp,'B',sp.name||'Value')}<c:spPr><a:ln w="38100">${sf(col)}</a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="8"/><c:spPr>${sf(col)}<a:ln><a:noFill/></a:ln></c:spPr></c:marker>${Px.dLbls(sp,null)}${cat(sp,sp.L)}<c:val>${Px.numRef('Sheet1!$B$2:$B$'+(n+1),sp.V,sp.fmt)}</c:val></c:ser>`;
  return`<c:plotArea><c:layout/><c:radarChart><c:radarStyle val="marker"/><c:varyColors val="0"/>${ser}<c:axId val="5001"/><c:axId val="5002"/></c:radarChart>${Px.catAx(g,5001,5002,'b')}${Px.valAx(g,5002,5001,'l',{show:1})}<c:spPr><a:noFill/></c:spPr></c:plotArea>`}};
 /* ---- funnel: stacked horizontal bars with a transparent spacer that centres each stage (formula keeps it centred when you edit the numbers) ---- */
-Px.types.funnel={ok:one,rows:sp=>{const n=sp.V.length,mx=Math.max(...sp.V,0);return[['','Spacer (auto)',sp.name||'Value'],...sp.L.map((l,i)=>[l,{f:`(MAX($C$2:$C$${n+1})-C${i+2})/2`,v:(mx-sp.V[i])/2},sp.V[i]])]},
+Px.types.funnel={ok:Px.zOk,rows:sp=>{const n=sp.V.length,mx=Math.max(...sp.V,0);return[['','Spacer (auto)',sp.name||'Value'],...sp.L.map((l,i)=>[l,{f:`(MAX($C$2:$C$${n+1})-C${i+2})/2`,v:(mx-sp.V[i])/2},sp.V[i]])]},
  build:sp=>{const n=sp.V.length,mx=Math.max(...sp.V,0),sp2=sp.V.map(v=>(mx-v)/2);
  const dpt=sp.V.map((_,i)=>`<c:dPt><c:idx val="${i}"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/><c:spPr>${sf(sp.col(i,PD[i%12]))}</c:spPr></c:dPt>`).join('');
  const s1=`<c:ser><c:idx val="0"/><c:order val="0"/>${tt(sp,'B','Spacer')}<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr><c:invertIfNegative val="0"/><c:dLbls><c:delete val="1"/></c:dLbls>${cat(sp,sp.L)}<c:val>${Px.numRef('Sheet1!$B$2:$B$'+(n+1),sp2)}</c:val></c:ser>`,
@@ -369,23 +380,37 @@ const measure=async(h,th)=>{const host=document.createElement('div');host.style.
    const slot=im.closest('.imgslot'),box=slot||im,r=box.getBoundingClientRect();if(r.width<8||r.height<8)continue;
    const cs=getComputedStyle(im),bs=getComputedStyle(box),fit=cs.objectFit,nw=im.naturalWidth,nh=im.naturalHeight,W=r.width,Hh=r.height;
    let x=r.left-R0.left,y=r.top-R0.top,w=W,h=Hh,crop='';
-   if(fit==='cover'){const s=Math.max(W/nw,Hh/nh),vw=W/(nw*s),vh=Hh/(nh*s),lr=Math.round((1-vw)/2*1e5),tb=Math.round((1-vh)/2*1e5);crop=`<a:srcRect l="${lr}" t="${tb}" r="${lr}" b="${tb}"/>`}
-   else if(fit==='contain'||fit==='scale-down'){const s=Math.min(W/nw,Hh/nh);w=nw*s;h=nh*s;x+=(W-w)/2;y+=(Hh-h)/2}
+   /* where the whole picture lies, and which part of it can be seen: object-fit, an inset crop, or a frame that hides the rest */
+   if(fit==='cover'||fit==='contain'||fit==='scale-down'){const s=Math[fit==='cover'?'max':'min'](W/nw,Hh/nh);w=nw*s;h=nh*s;x+=(W-w)/2;y+=(Hh-h)/2}
+   const fr=!slot&&im.closest('.fx'),fc=fr&&getComputedStyle(fr),hid=fc&&/hidden|clip/.test(fc.overflow),I={x,y,w,h};let vis=[r.left-R0.left,r.top-R0.top,r.right-R0.left,r.bottom-R0.top];
+   const ins=/^inset\(([^)]*?)(?: round .*)?\)$/.exec(cs.clipPath);if(ins){const q=ins[1].split(/\s+/),v=k=>q[k]==null?(k===1?q[0]:k===2?q[0]:q[1]==null?q[0]:q[1]):q[k],n=(k,d)=>/%$/.test(v(k))?parseFloat(v(k))*d/100:parseFloat(v(k))||0;vis=[vis[0]+n(3,W),vis[1]+n(0,Hh),vis[2]-n(1,W),vis[3]-n(2,Hh)]}
+   if(hid&&getComputedStyle(fr).rotate==='none'){const z=fr.getBoundingClientRect();vis=[Math.max(vis[0],z.left-R0.left),Math.max(vis[1],z.top-R0.top),Math.min(vis[2],z.right-R0.left),Math.min(vis[3],z.bottom-R0.top)]}
+   vis=[Math.max(vis[0],I.x),Math.max(vis[1],I.y),Math.min(vis[2],I.x+I.w),Math.min(vis[3],I.y+I.h)];if(vis[2]-vis[0]<2||vis[3]-vis[1]<2)continue;
+   {const f=(a,b)=>Math.max(0,Math.round(a/b*1e5)),c=[f(vis[0]-I.x,I.w),f(vis[1]-I.y,I.h),f(I.x+I.w-vis[2],I.w),f(I.y+I.h-vis[3],I.h)];if(c.some(v=>v>150))crop=`<a:srcRect l="${c[0]}" t="${c[1]}" r="${c[2]}" b="${c[3]}"/>`;x=vis[0];y=vis[1];w=vis[2]-vis[0];h=vis[3]-vis[1]}
    let png=/^data:image\/(png|svg|gif|webp)/.test(im.getAttribute('src'));let b;try{b=bytes(im,png)}catch(e){continue}
-   const rad=Math.min(parseFloat(bs.borderTopLeftRadius)||0,Math.min(W,Hh)/2),ar=Math.round(rad/Math.max(1,Math.min(w,h))*1e5);
-   out.push({i:ii,slot:!!slot,x,y,w,h,W,Hh,crop,png,b,ar:Math.min(50000,ar),alt:im.getAttribute('alt')||'Picture',sty:slot?slot.getAttribute('style')||'':'',cls:slot?slot.className.replace(/\bimgslot\b/,'').trim():'',mg:bs.margin})}
+   const rad=Math.min(Math.max(parseFloat(bs.borderTopLeftRadius)||0,hid?parseFloat(fc.borderTopLeftRadius)||0:0),Math.min(w,h)/2),ar=Math.round(rad/Math.max(1,Math.min(w,h))*1e5);
+   out.push({i:ii,kp:im.dataset.sfkeep||'',slot:!!slot,x,y,w,h,W,Hh,crop,png,b,ar:Math.min(50000,ar),alt:im.getAttribute('alt')||'Picture',sty:slot?slot.getAttribute('style')||'':'',cls:slot?slot.className.replace(/\bimgslot\b/,'').trim():'',mg:bs.margin})}
  }finally{host.remove()}return out};
+/* graphs PowerPoint's classic charts do not have (treemap, sunburst, box) go in as a picture of their own, with the numbers kept for opening the file here again */
+const drawn=(h,th)=>{const T=document.createElement('template');T.innerHTML=h;const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';const el=document.createElement('div');el.className='slide';if(th)el.dataset.th=th;el.innerHTML=typeof plain==='function'?plain(h):h;host.appendChild(el);document.body.appendChild(host);let n=0;
+ try{const live=[...el.querySelectorAll('.chart')];[...T.content.querySelectorAll('.chart')].forEach((c,i)=>{const o=live[i],s=o&&o.querySelector('svg'),ty=Px.types[c.dataset.ct];if(!s||!c.dataset.v||(ty&&!(c.dataset.ct==='stock'&&!ty.ok(c))))return;const r=s.getBoundingClientRect(),b=o.getBoundingClientRect();if(r.width<8||r.height<8)return;
+  const q=s.cloneNode(true),A=[s,...s.querySelectorAll('*')],B=[q,...q.querySelectorAll('*')];A.forEach((a,j)=>{const cs=getComputedStyle(a);B[j].setAttribute('style',['fill','stroke','stroke-width','opacity','fill-opacity','font-family','font-size','font-weight','text-anchor'].map(k=>k+':'+cs.getPropertyValue(k).replace(/"/g,"'")).join(';'))});
+  q.setAttribute('xmlns','http://www.w3.org/2000/svg');q.setAttribute('width',Math.round(r.width*2));q.setAttribute('height',Math.round(r.height*2));
+  const im=document.createElement('img'),L=c.dataset.l.split('|'),V=c.dataset.v.split('|');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(q));im.alt=c.dataset.ct[0].toUpperCase()+c.dataset.ct.slice(1)+' chart'+(c.dataset.tt?', '+c.dataset.tt:'')+': '+L.slice(0,12).map((l,k)=>l+' '+V[k]).join(', ');
+  im.dataset.sfkeep=JSON.stringify(Px.keepData(c));im.setAttribute('style',(c.getAttribute('style')||'')+`;width:${b.width}px;height:${b.height}px;object-fit:contain;display:block`);c.replaceWith(im);n++})}finally{host.remove()}
+ return n?T.innerHTML:h};
 const _shot=window.shot;
 window.shot=async function(h,th,fi,keep,jpg){
+ if(Px.on&&typeof h==='string'&&/data-ct="(treemap|sunburst|box|stock)"/.test(h))try{h=drawn(h,th)}catch(e){console.warn('sfPx drawn charts',e)}
  if(!Px.on||typeof h!=='string'||h.indexOf('<img')<0)return _shot.apply(this,arguments);
  let ms=[];try{ms=await measure(h,th)}catch(e){console.warn('sfPx images',e)}
- if(!ms.length)return _shot.apply(this,arguments);
+ if(!ms.length)return _shot.call(this,h,th,fi,keep,jpg);
  const t=document.createElement('template');t.innerHTML=h;const imgs=[...t.content.querySelectorAll('img')];
  ms.forEach(m=>{const im=imgs[m.i];if(!im)return;const tgt=m.slot?im.closest('.imgslot'):im,d=document.createElement('div');if(m.slot){d.setAttribute('style',m.sty);d.className=m.cls}
   d.style.width=m.W+'px';d.style.height=m.Hh+'px';d.style.flex='none';d.style.background='none';d.style.border='0';tgt.replaceWith(d)});
  (Px.ilist[Px.cur]=Px.ilist[Px.cur]||[]).push(...ms);
  return _shot.call(this,t.innerHTML,th,fi,keep,jpg)};
-const pic=(m,id,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Picture ${id-499}" descr="${xe(m.alt)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/>${m.crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(m.x*E)}" y="${Math.round(m.y*E)}"/><a:ext cx="${Math.round(m.w*E)}" cy="${Math.round(m.h*E)}"/></a:xfrm><a:prstGeom prst="${m.ar>0?'roundRect':'rect'}"><a:avLst>${m.ar>0?`<a:gd name="adj" fmla="val ${m.ar}"/>`:''}</a:avLst></a:prstGeom></p:spPr></p:pic>`;
+const pic=(m,id,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${m.kp?'Chart':'Picture'} ${id-499}" descr="${xe(m.alt)}"${m.kp?`><a:extLst><a:ext uri="{7A1C9B52-3E0D-4F6B-9C55-51D0BE7A0001}"><sb:src xmlns:sb="urn:slidebeta:chart" d="${xe(m.kp)}"/></a:ext></a:extLst></p:cNvPr>`:'/>'}<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/>${m.crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(m.x*E)}" y="${Math.round(m.y*E)}"/><a:ext cx="${Math.round(m.w*E)}" cy="${Math.round(m.h*E)}"/></a:xfrm><a:prstGeom prst="${m.ar>0?'roundRect':'rect'}"><a:avLst>${m.ar>0?`<a:gd name="adj" fmla="val ${m.ar}"/>`:''}</a:avLst></a:prstGeom></p:spPr></p:pic>`;
 const _post=Px.post;
 Px.post=async blob=>{const b=await _post(blob);if(!Px.ilist.some(a=>a&&a.length))return b;
  const files=Px.unzip(new Uint8Array(await b.arrayBuffer()));if(!files)return b;const M=new Map(files);let ct=dec.decode(M.get('[Content_Types].xml')),nm=0,any=false,exts=new Set();
@@ -452,7 +477,7 @@ const measure=(h,th)=>{const host=document.createElement('div');host.style.cssTe
    let rot=0,aop=1;for(let a=e;a&&a!==el;a=a.parentElement){const s=getComputedStyle(a);if(a!==e&&s.mixBlendMode!=='normal')return null;if(a===e&&s.transform!=='none'){rot=pureRot(s.transform);if(rot===null||e.children.length||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return null;if(Math.abs(rot)<.05)rot=0}else if(s.transform!=='none')return null;if(s.display==='none')return null;if(a!==e&&+s.opacity<1)aop*=+s.opacity}
    const r=e.getBoundingClientRect();if(r.width<.4||r.height<.4)return null;
    for(let a=e.parentElement;a&&a!==el;a=a.parentElement){const s=getComputedStyle(a);if(/hidden|clip|auto|scroll/.test(s.overflow)){const q=a.getBoundingClientRect();if(q.width>=912&&q.height>=513)continue;if(r.left<q.left-1||r.top<q.top-1||r.right>q.right+1||r.bottom>q.bottom+1)return null}}
-   const rs=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>cs['border'+k+'Radius'].split(' ')[0]),W=rot?e.offsetWidth:r.width,Hh=rot?e.offsetHeight:r.height,m=Math.min(W,Hh),px=v=>v.endsWith('%')?parseFloat(v)*m/100:parseFloat(v)||0,rv=rs.map(px);
+   const rs=['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>cs['border'+k+'Radius'].split(' ')[0]),W=rot?e.offsetWidth:r.width,Hh=rot?e.offsetHeight:r.height,m=Math.min(W,Hh),px=v=>v.endsWith('%')?(parseFloat(v)>=50?1e9:parseFloat(v)*m/100):parseFloat(v)||0,rv=rs.map(px);
    if(Math.max(...rv)-Math.min(...rv)>.5)return null;
    if(rot&&(!W||!Hh))return null;
    const X=rot?r.left+r.width/2-R0.left-W/2:r.left-R0.left,Y=rot?r.top+r.height/2-R0.top-Hh/2:r.top-R0.top;let bu=null,bs=[];
@@ -513,7 +538,7 @@ const dashX=s=>s==='dashed'?'<a:prstDash val="sysDash"/>':s==='dotted'?'<a:prstD
 /* a real PowerPoint line (straight connector): pick it and change colour, weight or dash in Shape Format */
 const lineX=(id,x1,y1,x2,y2,w,c,op,o)=>{o=o||{};const x=Math.min(x1,x2),y=Math.min(y1,y2),cx=Math.abs(x2-x1),cy=Math.abs(y2-y1);
  return`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${o.nm||'Line'} ${id-599}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${x2<x1?' flipH="1"':''}${y2<y1?' flipV="1"':''}><a:off x="${Math.round(x*E)}" y="${Math.round(y*E)}"/><a:ext cx="${Math.round(cx*E)}" cy="${Math.round(cy*E)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${Math.max(1,Math.round(w*E))}" cap="${o.cap||'flat'}"><a:solidFill>${clr(c,op)}</a:solidFill>${o.dash||''}${o.join||''}</a:ln></p:spPr></p:cxnSp>`};
-const geo=(x,y,w,h,r,m,ln,bar)=>{const id=NID++,mn=Math.min(w,h),ell=r>=mn/2-.5&&Math.abs(w-h)<2,rr=r>0.5&&!ell,adj=Math.min(50000,Math.round(r/mn*1e5));
+const geo=(x,y,w,h,r,m,ln,bar)=>{const id=NID++,mn=Math.min(w,h),ell=r>=1e6||r>=mn/2-.5&&Math.abs(w-h)<2,rr=r>0.5&&!ell,adj=Math.min(50000,Math.round(r/mn*1e5));
  const fill=bar?`<a:solidFill>${clr(bar.c,m.op)}</a:solidFill>`:fillX(m);
  return`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id-599}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm${m.rot?` rot="${Math.round(((m.rot%360)+360)%360*60000)}"`:''}><a:off x="${Math.round(x*E)}" y="${Math.round(y*E)}"/><a:ext cx="${Math.round(w*E)}" cy="${Math.round(h*E)}"/></a:xfrm><a:prstGeom prst="${ell?'ellipse':rr?'roundRect':'rect'}"><a:avLst>${rr?`<a:gd name="adj" fmla="val ${adj}"/>`:''}</a:avLst></a:prstGeom>${fill}${ln?`<a:ln w="${Math.round(ln.w*E)}"><a:solidFill>${clr(ln.c,m.op)}</a:solidFill>${dashX(ln.st)}</a:ln>`:'<a:ln><a:noFill/></a:ln>'}${bar?'':shX(m.sh,m.rot,m.se)}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`};
 const side=(q,m)=>{const hz=q.w>=q.h;return hz?lineX(NID++,q.x,q.y+q.h/2,q.x+q.w,q.y+q.h/2,q.h,q.c,m.op,{dash:dashX(q.st)}):lineX(NID++,q.x+q.w/2,q.y,q.x+q.w/2,q.y+q.h,q.w,q.c,m.op,{dash:dashX(q.st)})};
@@ -698,7 +723,7 @@ Px.measureSvg=meas;
 const Px=window.sfPx;if(!Px||!Px.x||!Px.x.grad||Px.b4)return;Px.b4=1;Px.bgl=[];
 const X=Px.x;
 const bgOf=th=>{const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';const el=document.createElement('div');el.className='slide';if(th)el.dataset.th=th;host.appendChild(el);document.body.appendChild(host);
- try{const c=getComputedStyle(el);el.setAttribute('style',['--bg','--fg','--ac','--ac2','--cd'].map(k=>k+':'+c.getPropertyValue(k)).join(';'));
+ try{const c=getComputedStyle(el);el.setAttribute('style',['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'].map(k=>k+':'+c.getPropertyValue(k)).join(';'));
   const s=getComputedStyle(el),bi=s.backgroundImage,bc=X.col(s.backgroundColor);
   if(bi!=='none'){const g=X.grad(bi);return g?{g,op:1}:null}
   return bc&&bc.a>=.99?{c:bc,op:1}:null}finally{host.remove()}};
@@ -1102,7 +1127,7 @@ const study=(h,th)=>{
   const order=[...tbx.map(e=>({k:'t',e})),...[...info.keys()].map(e=>({k:'s',e}))].sort((p,q)=>(p.e.compareDocumentPosition(q.e)&4)?-1:(p.e===q.e?0:1));
   order.forEach(({k,e})=>{const m=Lm.get(e),A=aabb.get(e),Ly=lay.get(e),L={a:m.a,b:m.b,c:m.c,d:m.d};const base={e,i:idx.get(e),L,z:Zm.get(e)||1,cx:A.x+A.w/2,cy:A.y+A.h/2,x0:Ly.x,y0:Ly.y,w0:Ly.w,h0:Ly.h};
    if(k==='t'){const cs=cssOf.get(e),RS=runs.get(e);out.texts.push(Object.assign(base,{aabb:A,css:cs,P:RS.map(p=>p.map(([t,s,fx],i)=>{t=s.textTransform==='uppercase'?t.toUpperCase():t;if(i===0)t=t.replace(/^[^\S\t]+/,'');if(i===p.length-1)t=t.replace(/[^\S\t]+$/,'');return Object.assign({t,fs:parseFloat(s.fontSize),c:s.color,b:+s.fontWeight>=600||s.fontWeight==='bold',i:s.fontStyle==='italic',u:s.textDecorationLine.includes('underline'),f:s.fontFamily.split(',')[0].replace(/["']/g,'').trim()},runX(s,fx))})) }));}
-   else{const s=info.get(e),mn=Math.min(base.w0,base.h0),px=v=>v.endsWith('%')?parseFloat(v)*mn/100:parseFloat(v)||0,rv=s.rs.map(px);if(Math.max(...rv)-Math.min(...rv)>.5)return;out.shapes.push(Object.assign(base,{s,r:rv[0]}))}});
+   else{const s=info.get(e),mn=Math.min(base.w0,base.h0),px=v=>v.endsWith('%')?(parseFloat(v)>=50?1e9:parseFloat(v)*mn/100):parseFloat(v)||0,rv=s.rs.map(px);if(Math.max(...rv)-Math.min(...rv)>.5)return;out.shapes.push(Object.assign(base,{s,r:rv[0]}))}});
   out.any=out.texts.length>0||out.shapes.length>0||out.conv.length>0;
  }finally{host.remove()}
  return out};
@@ -1114,7 +1139,7 @@ const rot60=t=>Math.round((((t%360)+360)%360)*60000);
 const shdX=(sh,L)=>X.effX(sh,0,L);
 const shapeXml=o=>{const{L,s}=o,g=geoOf(L),bw=s.bu?s.bu.w:0,ln=s.bu?`<a:ln w="${Math.max(1,Math.round(bw*Math.sqrt(Math.abs(g.det))*E))}"><a:solidFill>${X.clr(s.bu.c,s.op)}</a:solidFill>${X.dashX(s.bu.st)}</a:ln>`:'<a:ln><a:noFill/></a:ln>';
  const fill=X.fillX({g:s.g,c:s.c,op:s.op}),w=o.w0-bw,h=o.h0-bw,r=Math.max(0,o.r-bw/2),sh=shdX(s.sh,L),nm=g.sim?'Rotated shape':'Skewed shape';
- if(g.sim){const W=w*g.sx,H=h*g.sx,mn=Math.min(W,H),rr=r*g.sx,ell=rr>=mn/2-.5&&Math.abs(W-H)<2,rd=rr>.5&&!ell,adj=Math.min(50000,Math.round(rr/mn*1e5));
+ if(g.sim){const W=w*g.sx,H=h*g.sx,mn=Math.min(W,H),rr=r*g.sx,ell=rr>=1e6||rr>=mn/2-.5&&Math.abs(W-H)<2,rd=rr>.5&&!ell,adj=Math.min(50000,Math.round(rr/mn*1e5));
   return`<p:sp><p:nvSpPr><p:cNvPr id="@@ID@@" name="${nm}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm rot="${rot60(g.th)}"><a:off x="${Math.round((o.cx-W/2)*E)}" y="${Math.round((o.cy-H/2)*E)}"/><a:ext cx="${Math.round(W*E)}" cy="${Math.round(H*E)}"/></a:xfrm><a:prstGeom prst="${ell?'ellipse':rd?'roundRect':'rect'}"><a:avLst>${rd?`<a:gd name="adj" fmla="val ${adj}"/>`:''}</a:avLst></a:prstGeom>${fill}${ln}${sh}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`}
  /* skewed, stretched or mirrored: a freeform outline (rounded corners are kept) */
  const hw=w/2,hh=h/2,rc=Math.min(r,hw,hh),pts=[];const arc=(cx,cy,a0)=>{const n=rc>.5?8:0;if(!n){pts.push([cx+Math.cos(a0*Math.PI/180)*0,cy]);return}for(let k=0;k<=n;k++){const a=(a0+90*k/n)*Math.PI/180;pts.push([cx+Math.cos(a)*rc,cy+Math.sin(a)*rc])}};
@@ -1543,7 +1568,7 @@ const fpOf=doc=>all(doc,'p').filter(p=>!inPh(p)).map(p=>all(p,'t').map(t=>t.text
 /* ---- export: name every slide and embed the deck ---- */
 const _ex=window.exportPptx;
 window.exportPptx=async function(only){
- try{const L=Array.isArray(only)?only:deck.slides,meta={app:'slidebeta',name:deck.name,theme:deck.theme,tr:deck.tr||'',num:!!deck.num,foot:deck.foot||'',logo:deck.logo||null,brand:deck.brand||null,auto:deck.auto||0,useT:!!deck.useT,target:deck.target||0,loop:!!deck.loop,cfg:deck.cfg||null};
+ try{const L=Array.isArray(only)?only:deck.slides,meta={app:'slidebeta',name:deck.name,theme:deck.theme,tr:deck.tr||'',num:!!deck.num,foot:deck.foot||'',logo:deck.logo||null,brand:deck.brand||null,auto:deck.auto||0,useT:!!deck.useT,target:deck.target||0,loop:!!deck.loop,cfg:deck.cfg||null,show:deck.show||null,meta:deck.meta||null,handout:deck.handout||null,final:deck.final||0,trDur:deck.trDur||0,trDir:deck.trDir||''};
   Px.rt9={id:Math.random().toString(36).slice(2,8),meta,slides:JSON.parse(JSON.stringify(L))}}catch(e){Px.rt9=null;console.warn('b3-9 snapshot',e)}
  return _ex.apply(this,arguments)};
 const _post=Px.post;
@@ -1589,7 +1614,7 @@ const applyEdits=(h,pairs)=>{const t=document.createElement('template');t.innerH
   miss++}
  return{h:t.innerHTML,miss}};
 const b64img=async(z,t)=>{const ex=((t.match(/\.(\w+)$/)||[])[1]||'').toLowerCase(),mt={png:'png',jpg:'jpeg',jpeg:'jpeg',gif:'gif',webp:'webp'}[ex];if(!mt||!z[t])return null;const u=await z[t]();return u.length>1.5e6?null:'data:image/'+mt+';base64,'+b64(u)};
-async function roundTrip(f,sf){
+async function roundTrip(f,sf,replace){
  const {z,data}=sf;
  try{
   const rels=async path=>{const d=path.replace(/[^/]+$/,''),t=await z.__text(d+'_rels/'+path.replace(/^.*\//,'')+'.rels'),m={};
@@ -1622,7 +1647,7 @@ async function roundTrip(f,sf){
    const li=body.map(t=>`<li${CE}>${esc(t)}</li>`).join(''),tx=body.length>1?`<ul>${li}</ul>`:body.length?`<p${CE}>${esc(body[0])}</p>`:'',
     im=imgs.map(s=>`<img src="${s}" alt="" style="max-width:100%;max-height:340px;object-fit:contain;border-radius:10px">`).join('');
    const sl={h:`<div class="s">${title?`<h2${CE}>${esc(title)}</h2>`:''}${tx}${im}</div>`};if(nt)sl.n=nt;if(hide)sl.hide=true;S.push(sl);st.fresh++}
-  const rep=confirm('This PowerPoint was made by SlideBeta, so its editable slides can be restored exactly.\n\nOK = replace the current deck with it\nCancel = add its slides after the current slide');
+  const rep=replace||(await sfConfirm('This PowerPoint was made by SlideBeta, so its editable slides can be restored exactly.\nReplace the current deck, or add its slides after the current slide?','Replace','Add'));if(rep===null)return{cancelled:true,slides:0,warnings:[]};
   const idc=v=>String(v==null?'':v).replace(/[^\w-]/g,'');
   if(rep){const prj=Object.assign({},data,{slides:S});const fileObj=new File([JSON.stringify(prj)],'roundtrip.slidebeta.json',{type:'application/json'});
    const c0=window.confirm;window.confirm=()=>true;try{await document.querySelector('#pf').onchange({target:{files:[fileObj],value:''}})}finally{window.confirm=c0}}
@@ -1635,6 +1660,7 @@ async function roundTrip(f,sf){
   say(parts.join(' · ')+'. Undo brings the old deck back.');
  }catch(err){say('Could not open that file: '+err.message)}}
 const isPp=f=>f&&/\.pptx$/i.test(f.name);
+window.sfRoundTrip={read:readSF,run:roundTrip};
 /* catch the file before the older importers see it; files without a SlideBeta copy go to them unchanged */
 addEventListener('change',async e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||!/pptx/i.test(t.accept||''))return;const f=t.files&&t.files[0];if(!isPp(f))return;
  e.stopImmediatePropagation();let sf=null;try{sf=await readSF(f)}catch(x){console.warn('b3-9 read',x)}

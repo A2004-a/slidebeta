@@ -92,7 +92,7 @@ def main():
         report["V3_1_schema_migration"] = page.evaluate("""() => {
           const leg = { name: 'Legacy V1', slides: [{ h: '<div class="s"><h1>Hi</h1></div>' }] };
           sfDocV3.migrate(leg);
-          const curOk = deck.schemaVersion === 3 && !!deck.meta && deck.meta.generator === 'SlideBeta v0.0.1' && Array.isArray(deck.assets) && !!deck.relationships;
+          const curOk = deck.schemaVersion === 3 && !!deck.meta && deck.meta.generator === 'SlideBeta v0.1.0' && Array.isArray(deck.assets) && !!deck.relationships;
           return curOk && leg.schemaVersion === 3 && !!leg.slides[0].id;
         }""")
 
@@ -271,7 +271,7 @@ def main():
           const impHtml = (deck.slides[cur] && deck.slides[cur].h) || '';
           document.querySelectorAll('dialog[open]').forEach(d => d.close());
           const hasDeadWarn = valExp.warnings.some(w => /broken slide link/i.test(w));
-          return hasDeadWarn && /data-sf-group="1"/.test(impHtml) && /Group Child A/.test(impHtml) && /data-sfr-line="1"/.test(impHtml) && impRes.warnings.some(w => /V3 Parser/.test(w.scope));
+          return hasDeadWarn && /class="sfgrp"/.test(impHtml) && /Group Child A/.test(impHtml) && (impHtml.match(/data-sfr-line=/g) || []).length === 1 && impRes.slides === 1;
         }""", pptx_v3_b64)
 
         # 11. Concurrent Two-Tab Per-Slide & Per-Object CRDT Sync + Viewer Role

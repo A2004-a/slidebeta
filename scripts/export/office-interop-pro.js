@@ -126,12 +126,12 @@
       }
       dlg.innerHTML =
         `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ul,#8883);padding-bottom:8px;margin-bottom:10px">` +
-        `<b>⚠ Compatibility Report (${list.length} notice${list.length === 1 ? '' : 's'})</b>` +
+        `<b>Compatibility Report (${list.length} notice${list.length === 1 ? '' : 's'})</b>` +
         `<button type="button" class="btn p" id="sf_cmp_x">Close</button></div>` +
         (list.length
           ? '<p style="font-size:12.5px;opacity:.8">SlideBeta preserved editable geometry, rich text, tables, images, and charts. The items below could not be losslessly mapped:</p>' +
             list.map((w) => `<div style="border:1px solid var(--ul,#8884);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px"><b>${esc(w.scope)}</b>: ${esc(w.msg)}</div>`).join('')
-          : '<p style="opacity:.85">✓ No compatibility warnings recorded from the last import or export.</p>');
+          : '<p style="opacity:.85">No compatibility warnings recorded from the last import or export.</p>');
       q('#sf_cmp_x', dlg).onclick = () => dlg.close();
       if (!dlg.open) dlg.showModal();
     }
@@ -174,45 +174,6 @@
       return null;
     }
 
-    function readFillCss(spPr, themeMap) {
-      if (!spPr) return '';
-      if (firstTag(spPr, 'noFill') && !firstTag(spPr, 'solidFill') && !firstTag(spPr, 'gradFill')) return 'background:transparent;';
-      const grad = firstTag(spPr, 'gradFill');
-      if (grad) {
-        const stops = allTag(grad, 'gs').map((gs) => {
-          const pos = Math.round((parseInt(gs.getAttribute('pos'), 10) || 0) / 1000);
-          const c = readFillColor(gs, themeMap) || '#2d5bff';
-          return `${c} ${pos}%`;
-        });
-        if (stops.length >= 2) {
-          const lin = firstTag(grad, 'lin');
-          const ang = lin ? Math.round(((parseInt(lin.getAttribute('ang'), 10) || 0) / 60000 + 90) % 360) : 135;
-          return `background:linear-gradient(${ang}deg,${stops.join(',')});`;
-        }
-      }
-      const sol = firstTag(spPr, 'solidFill');
-      if (sol) {
-        const c = readFillColor(sol, themeMap);
-        if (c) return `background:${c};`;
-      }
-      return '';
-    }
-
-    const SHAPE_PRST = {
-      roundRect: 'border-radius:14px;',
-      ellipse: 'border-radius:50%;',
-      triangle: 'clip-path:polygon(50% 0%,100% 100%,0% 100%);',
-      rtTriangle: 'clip-path:polygon(0% 0%,0% 100%,100% 100%);',
-      diamond: 'clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);',
-      pentagon: 'clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);',
-      hexagon: 'clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);',
-      star5: 'clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);',
-      rightArrow: 'clip-path:polygon(0% 25%,60% 25%,60% 0%,100% 50%,60% 100%,60% 75%,0% 75%);',
-      leftArrow: 'clip-path:polygon(40% 0%,40% 25%,100% 25%,100% 75%,40% 75%,40% 100%,0% 50%);'
-    };
-
-    const TRANS_MAP = { fade: 'fd', push: 'psh', wipe: 'wp', split: 'spl', reveal: 'rev', uncover: 'uncv', cover: 'cov', flash: 'flsh', zoom: 'zm' };
-
     function parseChartXml(xmlStr, themeMap, xfrmStyle) {
       const doc = parseXml(xmlStr);
       const map = [
@@ -223,7 +184,8 @@
         ['doughnutChart', () => 'donut'],
         ['radarChart', () => 'radar'],
         ['scatterChart', () => 'scatter'],
-        ['bubbleChart', () => 'bubble']
+        ['bubbleChart', () => 'bubble'],
+        ['stockChart', (el) => (allTag(el, 'ser').length > 2 ? 'stock' : 'line')]
       ];
       let ctype = 'bar', cNode = null;
       for (const [tag, fn] of map) {
@@ -231,22 +193,24 @@
         if (hit) { cNode = hit; ctype = fn(hit); break; }
       }
       if (!cNode) return null;
-      const sers = allTag(cNode, 'ser');
+      let sers = allTag(cNode, 'ser');
       if (!sers.length) return null;
+      if (ctype === 'stock') { const [h, l, c] = sers.slice(-3); sers = [c, h, l]; } /* (open,) high, low, close -> close, high, low */
       const parsePts = (parentTag, node) => {
         const el = firstTag(node, parentTag);
         if (!el) return [];
-        const pts = allTag(el, 'pt').sort((a, b) => (+a.getAttribute('idx') || 0) - (+b.getAttribute('idx') || 0));
-        return pts.map((p) => (firstTag(p, 'v') || {}).textContent || '');
+        const out = []; /* a gap in the data keeps its place */
+        allTag(el, 'pt').forEach((p) => { const i = +p.getAttribute('idx') || 0; if (i < 500 && out[i] == null) out[i] = (firstTag(p, 'v') || {}).textContent || ''; });
+        return Array.from(out, (v) => v || '');
       };
       const firstCats = parsePts('cat', sers[0]);
       const xVals = ctype === 'scatter' || ctype === 'bubble' ? parsePts('xVal', sers[0]) : firstCats;
-      const L = xVals.length ? xVals.slice(0, 12) : sers.map((_, i) => 'Item ' + (i + 1));
-      const serData = sers.slice(0, 3).map((sr) => {
+      const L = xVals.length ? xVals.slice(0, 40) : sers.map((_, i) => 'Item ' + (i + 1));
+      const serData = sers.slice(0, 12).map((sr) => {
         const tag = ctype === 'scatter' || ctype === 'bubble' ? 'yVal' : 'val';
         return parsePts(tag, sr).map((v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; });
       });
-      const V = serData[0] && serData[0].length ? serData[0].slice(0, 12) : [10, 20, 30];
+      const V = serData[0] && serData[0].length ? serData[0].slice(0, 40) : [10, 20, 30];
       const finalL = L.length === V.length ? L : V.map((_, i) => L[i] || ('Item ' + (i + 1)));
       const titleText = allTag(firstTag(doc, 'title'), 't').map((t) => t.textContent).join('').trim();
       const chHtml = typeof sfChart === 'function' ? sfChart(ctype, finalL, V, 'width:100%;height:100%') : '';
@@ -254,280 +218,29 @@
       const tmp = document.createElement('div');
       tmp.innerHTML = chHtml;
       const ch = tmp.firstElementChild;
-      if (serData[1] && serData[1].length) ch.dataset.s2 = serData[1].slice(0, finalL.length).join('|');
-      if (serData[2] && serData[2].length) ch.dataset.s3 = serData[2].slice(0, finalL.length).join('|');
+      sfSK.forEach((k, i) => { const s = serData[i + 1]; if (s && s.length) ch.dataset[k] = finalL.map((_, j) => s[j] || 0).join('|'); });
+      const gr = (firstTag(cNode, 'grouping') || { getAttribute() {} }).getAttribute('val');
+      if (sers.length > 1 && /^(stacked|percentStacked)$/.test(gr || '')) ch.dataset.y = JSON.stringify({ mode: gr === 'stacked' ? 'stack' : 'pct' });
       if (titleText) ch.dataset.tt = titleText.slice(0, 48);
       if (window.sfChartDraw) sfChartDraw(ch);
       return `<div class="fx" style="${xfrmStyle}">${ch.outerHTML}</div>`;
     }
 
-    // ---- EXTERNAL PPTX / POTX / PPSX IMPORTER ----
+    // ---- PPTX / POTX / PPSX IMPORT (scripts/parity/import-pptx.js) ----
     async function importPptxExternal(file) {
-      const buf = await file.arrayBuffer();
-      const z = await safeUnzip(buf);
-      const warnings = [];
-      if (z.entries['ppt/vbaProject.bin']) {
-        warnings.push({ scope: 'Security', msg: 'Embedded VBA macro project (ppt/vbaProject.bin) was ignored and never executed.' });
-      }
-      const relsOf = async (path) => {
-        const dir = path.replace(/[^/]+$/, '');
-        const relText = await z.getText(dir + '_rels/' + path.replace(/^.*\//, '') + '.rels');
-        const map = {};
-        if (relText) {
-          allTag(parseXml(relText), 'Relationship').forEach((r) => {
-            const target = r.getAttribute('Target') || '';
-            map[r.getAttribute('Id')] = {
-              t: target.startsWith('/') ? target.slice(1) : normPath(dir + target),
-              y: r.getAttribute('Type') || ''
-            };
-          });
-        }
-        return map;
-      };
-      const presXml = await z.getText('ppt/presentation.xml');
-      if (!presXml) throw new Error('Invalid presentation: missing ppt/presentation.xml');
-      const presDoc = parseXml(presXml);
-      const prRels = await relsOf('ppt/presentation.xml');
-      const sldSz = firstTag(presDoc, 'sldSz');
-      const swEmu = sldSz ? (+sldSz.getAttribute('cx') || 12192000) : 12192000;
-      const shEmu = sldSz ? (+sldSz.getAttribute('cy') || 6858000) : 6858000;
-      const kx = 960 / swEmu, ky = 540 / shEmu;
-
-      const themeEntry = Object.values(prRels).find((r) => /theme$/.test(r.y)) || (z.entries['ppt/theme/theme1.xml'] ? { t: 'ppt/theme/theme1.xml' } : null);
-      const themeMap = parseThemeColors(themeEntry ? await z.getText(themeEntry.t) : '');
-
-      const sldFiles = allTag(presDoc, 'sldId').map((s) => prRels[s.getAttribute('r:id')]).filter(Boolean).map((r) => r.t);
-      if (!sldFiles.length) throw new Error('No slides found inside archive.');
-
-      const outSlides = [];
-      for (let i = 0; i < sldFiles.length; i++) {
-        const sXml = await z.getText(sldFiles[i]);
-        if (!sXml) continue;
-        const doc = parseXml(sXml);
-        if (doc.querySelector('parsererror')) {
-          warnings.push({ scope: `Slide ${i + 1}`, msg: 'Malformed OOXML slide markup detected; recovered available elements safely.' });
-        }
-        const rl = await relsOf(sldFiles[i]);
-        const cSld = firstTag(doc, 'cSld');
-        const bgEl = cSld ? firstTag(cSld, 'bg') : null;
-        const bgCss = bgEl ? readFillCss(firstTag(bgEl, 'bgPr') || bgEl, themeMap) : '';
-        const spTree = cSld ? firstTag(cSld, 'spTree') : null;
-        let parts = [];
-
-        const transEl = firstTag(doc, 'transition');
-        let trCode = '';
-        if (transEl) {
-          for (const ch of transEl.children || []) {
-            if (TRANS_MAP[ch.localName]) { trCode = TRANS_MAP[ch.localName]; break; }
-          }
-        }
-
-        const xfrmOf = (el, fallbackTop) => {
-          const xf = firstTag(el, 'xfrm');
-          const off = xf ? firstTag(xf, 'off') : null;
-          const ext = xf ? firstTag(xf, 'ext') : null;
-          const x = off ? Math.round((+off.getAttribute('x') || 0) * kx) : 60;
-          const y = off ? Math.round((+off.getAttribute('y') || 0) * ky) : fallbackTop;
-          const w = ext ? Math.max(24, Math.round((+ext.getAttribute('cx') || swEmu * 0.4) * kx)) : 840;
-          const h = ext ? Math.max(20, Math.round((+ext.getAttribute('cy') || shEmu * 0.12) * ky)) : 80;
-          const rot = xf && xf.getAttribute('rot') ? Math.round(+xf.getAttribute('rot') / 60000) : 0;
-          return { x, y, w, h, rot, css: `left:${x}px;top:${y}px;width:${w}px;min-height:${h}px;${rot ? `transform:rotate(${rot}deg);` : ''}` };
-        };
-
-        const children = spTree ? [...spTree.children] : [];
-        let fbTop = 48;
-        for (const el of children) {
-          const ln = el.localName;
-          if (ln === 'sp') {
-            const ph = firstTag(el, 'ph'), phType = (ph && ph.getAttribute('type')) || '';
-            if (/^(sldNum|ftr|dt|hdr)$/.test(phType)) continue;
-            const g = xfrmOf(el, fbTop);
-            fbTop += 70;
-            const spPr = firstTag(el, 'spPr');
-            const prst = firstTag(spPr, 'prstGeom');
-            const prstName = prst ? prst.getAttribute('prst') : '';
-            if (firstTag(spPr, 'custGeom')) warnings.push({ scope: `Slide ${i + 1}`, msg: 'Freeform <a:custGeom> shape simplified to rectangular box.' });
-            const fillCss = readFillCss(spPr, themeMap);
-            const lnEl = firstTag(spPr, 'ln');
-            const lnW = lnEl ? Math.max(1, Math.round((+lnEl.getAttribute('w') || 12700) / 12700)) : 0;
-            const lnCol = lnEl ? readFillColor(firstTag(lnEl, 'solidFill'), themeMap) : null;
-            const borderCss = lnW && lnCol ? `border:${lnW}px solid ${lnCol};box-sizing:border-box;` : '';
-            const shapeCss = SHAPE_PRST[prstName] || '';
-            const paras = allTag(el, 'p').map((p) => {
-              const pPr = firstTag(p, 'pPr');
-              const algn = pPr ? ({ ctr: 'center', r: 'right', just: 'justify' }[pPr.getAttribute('algn')] || '') : '';
-              const runs = allTag(p, 'r').map((r) => {
-                const rPr = firstTag(r, 'rPr');
-                const tEl = firstTag(r, 't');
-                const txt = tEl ? tEl.textContent : '';
-                if (!txt) return '';
-                let rs = '';
-                if (rPr) {
-                  const sz = +rPr.getAttribute('sz');
-                  if (sz > 0) rs += `font-size:${Math.round(sz / 75)}px;`;
-                  if (rPr.getAttribute('b') === '1') rs += 'font-weight:700;';
-                  if (rPr.getAttribute('i') === '1') rs += 'font-style:italic;';
-                  if (rPr.getAttribute('u') && rPr.getAttribute('u') !== 'none') rs += 'text-decoration:underline;';
-                  const rc = readFillColor(rPr, themeMap);
-                  if (rc) rs += `color:${rc};`;
-                }
-                const hl = firstTag(rPr, 'hlinkClick');
-                const hlRel = hl && rl[hl.getAttribute('r:id')];
-                const span = rs ? `<span style="${rs}">${esc(txt)}</span>` : esc(txt);
-                return hlRel && /^https?:\/\//i.test(hlRel.t) ? `<a href="${esc(hlRel.t)}" target="_blank" rel="noopener noreferrer">${span}</a>` : span;
-              }).join('');
-              const plainT = runs || allTag(p, 't').map((t) => esc(t.textContent)).join('');
-              if (!plainT) return '';
-              const tag = /title/i.test(phType) ? (phType === 'ctrTitle' ? 'h1' : 'h2') : 'p';
-              return `<${tag} contenteditable="true" style="${algn ? 'text-align:' + algn + ';' : ''}margin:0 0 6px">${plainT}</${tag}>`;
-            }).filter(Boolean).join('');
-            if (paras || fillCss || borderCss || shapeCss) {
-              parts.push(`<div class="fx" style="${g.css}${fillCss}${borderCss}${shapeCss}padding:8px">${paras || '<p contenteditable="true"></p>'}</div>`);
-            }
-          } else if (ln === 'pic') {
-            const g = xfrmOf(el, fbTop);
-            const blip = firstTag(el, 'blip'), rel = blip && rl[blip.getAttribute('r:embed')];
-            if (rel && z.entries[rel.t]) {
-              const ext = ((rel.t.match(/\.(\w+)$/) || [])[1] || '').toLowerCase();
-              const mime = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', gif: 'gif', webp: 'webp', svg: 'svg+xml' }[ext];
-              if (!mime) {
-                warnings.push({ scope: `Slide ${i + 1}`, msg: `Unsupported embedded image format (.${ext}) skipped.` });
-              } else {
-                const bytes = await z.entries[rel.t]();
-                if (bytes.length > 3.5e6) {
-                  warnings.push({ scope: `Slide ${i + 1}`, msg: `Oversized image ${rel.t} (>3.5MB) skipped.` });
-                } else {
-                  const url = `data:image/${mime};base64,${u8ToB64(bytes)}`;
-                  parts.push(`<div class="fx" style="${g.css}width:${g.w}px;height:${g.h}px;padding:0;overflow:hidden"><img src="${url}" alt="Imported image" style="width:100%;height:100%;object-fit:contain;display:block"></div>`);
-                }
-              }
-            }
-          } else if (ln === 'graphicFrame') {
-            const g = xfrmOf(el, fbTop);
-            const gd = firstTag(el, 'graphicData');
-            const uri = (gd && gd.getAttribute('uri')) || '';
-            const tbl = firstTag(el, 'tbl');
-            if (tbl) {
-              const rowsHtml = allTag(tbl, 'tr').map((tr, ri) => {
-                const cells = allTag(tr, 'tc').map((tc) => {
-                  const txt = allTag(tc, 't').map((t) => t.textContent).join(' ').trim();
-                  const bg = readFillColor(firstTag(tc, 'tcPr'), themeMap);
-                  const cs = tc.getAttribute('gridSpan');
-                  const tag = ri === 0 ? 'th' : 'td';
-                  return `<${tag}${cs ? ` colspan="${cs}"` : ''} contenteditable="true" style="${bg ? `background:${bg};` : ''}">${esc(txt || '')}</${tag}>`;
-                }).join('');
-                return `<tr>${cells}</tr>`;
-              }).join('');
-              parts.push(`<div class="fx" style="${g.css}width:${g.w}px"><table class="tbl" data-t6s="ac" data-t6o="hr">${rowsHtml}</table></div>`);
-            } else if (/chart/.test(uri) || firstTag(el, 'chart')) {
-              const cRef = firstTag(el, 'chart');
-              const cRel = cRef && rl[cRef.getAttribute('r:id')];
-              const cXml = cRel ? await z.getText(cRel.t) : null;
-              const chartBox = cXml ? parseChartXml(cXml, themeMap, g.css + `width:${g.w}px;height:${g.h}px;`) : null;
-              if (chartBox) parts.push(chartBox);
-              else warnings.push({ scope: `Slide ${i + 1}`, msg: 'Complex or unsupported OOXML chart could not be converted.' });
-            } else if (/diagram/.test(uri)) {
-              warnings.push({ scope: `Slide ${i + 1}`, msg: 'PowerPoint SmartArt diagram could not be converted to native SmartArt XML; inspect layout.' });
-            } else {
-              warnings.push({ scope: `Slide ${i + 1}`, msg: `Embedded OLE/graphic object (${uri.split('/').pop() || 'unknown'}) skipped.` });
-            }
-          } else if (ln === 'grpSp') {
-            warnings.push({ scope: `Slide ${i + 1}`, msg: 'Grouped shape (<p:grpSp>) flattened: consider ungrouping before export for full fidelity.' });
-            const subTxt = allTag(el, 't').map((t) => t.textContent).join(' ').trim();
-            if (subTxt) parts.push(`<div class="fx" style="left:80px;top:${fbTop}px;width:720px"><p contenteditable="true">${esc(subTxt)}</p></div>`);
-          }
-        }
-
-        let notes = '';
-        const nr = Object.values(rl).find((r) => /notesSlide$/.test(r.y));
-        if (nr) {
-          const nt = await z.getText(nr.t);
-          if (nt) {
-            notes = allTag(parseXml(nt), 'sp').filter((s) => {
-              const ph = firstTag(s, 'ph');
-              return ph && ph.getAttribute('type') === 'body';
-            }).map((s) => allTag(s, 'p').map((p) => allTag(p, 't').map((t) => t.textContent).join('')).join('\n')).join('\n').trim();
-          }
-        }
-
-        const cleanHtml = typeof sfClean === 'function' ? sfClean(parts.join('')) : parts.join('');
-        const slideObj = { h: cleanHtml || '<div class="fx" style="left:60px;top:60px;width:840px"><p contenteditable="true"></p></div>', n: notes };
-        if (bgCss) slideObj.bg = bgCss.replace(/background:/, 'background:');
-        if (trCode) slideObj.tr = trCode;
-        outSlides.push(slideObj);
-      }
-
-      if (!outSlides.length) throw new Error('No slides could be extracted.');
-      try { if (typeof hpush === 'function') hpush(); } catch (_) {}
-      const fresh = deck.name === 'Untitled presentation';
-      deck.slides.splice(cur + 1, 0, ...outSlides);
-      if (fresh) deck.name = file.name.replace(/\.(pptx|potx|ppsx)$/i, '');
-      if (window.sfDoc && sfDoc.ensureIds) sfDoc.ensureIds(deck);
-      go(cur + 1);
-      save();
-      lastWarnings = warnings;
-      toast(`Imported ${outSlides.length} editable slide(s) from ${file.name}` + (warnings.length ? ` (${warnings.length} compatibility notice${warnings.length > 1 ? 's' : ''})` : ''));
-      if (warnings.length) setTimeout(() => openCompatReport(warnings), 120);
-      return { slides: outSlides.length, warnings };
+      const r = await sfImport.pptx(file, { unzip: safeUnzip, xml: parseXml, chart: parseChartXml, theme: parseThemeColors('') });
+      lastWarnings = r.warnings;
+      if (r.warnings.length) setTimeout(() => openCompatReport(r.warnings), 120);
+      return r;
     }
 
     // ---- ODP (OpenDocument Presentation) IMPORT & EXPORT ----
-    const cmToPx = (val) => {
-      const s = String(val || '').trim();
-      const num = parseFloat(s);
-      if (!isFinite(num)) return 60;
-      if (/cm$/i.test(s)) return Math.round(num * (96 / 2.54) * (960 / 1058));
-      if (/in$/i.test(s)) return Math.round(num * 96 * (960 / 1100));
-      return Math.round(num);
-    };
-
     async function importOdp(file) {
-      const z = await safeUnzip(await file.arrayBuffer());
-      const contentXml = await z.getText('content.xml');
-      if (!contentXml) throw new Error('Invalid .odp file: missing content.xml');
-      const doc = parseXml(contentXml);
-      const pages = allTag(doc, 'page');
-      if (!pages.length) throw new Error('No draw:page slides found inside .odp');
-      const outSlides = [];
-      const warnings = [];
-      for (let i = 0; i < pages.length; i++) {
-        const pg = pages[i], parts = [];
-        let fbTop = 50;
-        for (const el of allTag(pg, '*')) {
-          if (el.localName === 'frame' && el.parentElement === pg) {
-            const x = cmToPx(el.getAttribute('svg:x') || '2cm');
-            const y = el.hasAttribute('svg:y') ? cmToPx(el.getAttribute('svg:y')) : (fbTop += 70);
-            const w = cmToPx(el.getAttribute('svg:width') || '22cm');
-            const h = cmToPx(el.getAttribute('svg:height') || '3cm');
-            const tb = firstTag(el, 'text-box');
-            const im = firstTag(el, 'image');
-            const tbl = firstTag(el, 'table');
-            if (tb) {
-              const pClass = (el.getAttribute('presentation:class') || '').toLowerCase();
-              const tag = /title/.test(pClass) ? 'h2' : 'p';
-              const ps = allTag(tb, 'p').map((p) => `<${tag} contenteditable="true">${esc(p.textContent.trim())}</${tag}>`).filter((x) => !/<\/(h2|p)>$/.test(x) || x.length > 9).join('');
-              if (ps) parts.push(`<div class="fx" style="left:${x}px;top:${y}px;width:${Math.max(100, w)}px">${ps}</div>`);
-            } else if (tbl) {
-              const rows = allTag(tbl, 'table-row').map((tr, ri) => '<tr>' + allTag(tr, 'table-cell').map((tc) => `<${ri ? 'td' : 'th'} contenteditable="true">${esc(tc.textContent.trim())}</${ri ? 'td' : 'th'}>`).join('') + '</tr>').join('');
-              parts.push(`<div class="fx" style="left:${x}px;top:${y}px;width:${Math.max(160, w)}px"><table class="tbl" data-t6s="ac" data-t6o="hr">${rows}</table></div>`);
-            } else if (im) {
-              const href = im.getAttribute('xlink:href') || '';
-              const entry = z.entries[href] || z.entries[href.replace(/^\//, '')];
-              if (entry) {
-                const bytes = await entry();
-                const ext = ((href.match(/\.(\w+)$/) || [])[1] || 'png').toLowerCase();
-                const mt = ext === 'jpg' ? 'jpeg' : ext;
-                parts.push(`<div class="fx" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:0"><img src="data:image/${mt};base64,${u8ToB64(bytes)}" alt="ODP image" style="width:100%;height:100%;object-fit:contain"></div>`);
-              }
-            }
-          }
-        }
-        let notes = '';
-        const np = firstTag(pg, 'notes');
-        if (np) notes = allTag(np, 'p').map((p) => p.textContent.trim()).filter(Boolean).join('\n');
-        const cleanHtml = typeof sfClean === 'function' ? sfClean(parts.join('')) : parts.join('');
-        outSlides.push({ h: cleanHtml || '<div class="fx" style="left:60px;top:60px;width:840px"><p contenteditable="true"></p></div>', n: notes });
-      }
+      const got = await sfOdp.read(await safeUnzip(await file.arrayBuffer()), {
+        xml: parseXml, b64: u8ToB64, clean: (h) => (typeof sfClean === 'function' ? sfClean(h) : h),
+        background: (h, v) => `<div class="s" data-lock="" data-nm="Background" style="position:absolute;inset:0;padding:0;background:${v}"></div>${h}`
+      });
+      const outSlides = got.slides, warnings = got.warnings;
       try { if (typeof hpush === 'function') hpush(); } catch (_) {}
       deck.slides.splice(cur + 1, 0, ...outSlides);
       if (deck.name === 'Untitled presentation') deck.name = file.name.replace(/\.odp$/i, '');
@@ -541,61 +254,7 @@
 
     async function exportOdp(only) {
       try { if (typeof commit === 'function') commit(); } catch (_) {}
-      const SL = Array.isArray(only) ? only : (deck && deck.slides) || [];
-      const enc = new TextEncoder();
-      const pxToCm = (px) => ((+px || 0) * (28 / 960)).toFixed(2) + 'cm';
-      const files = [];
-      const mediaList = [];
-      let imgIdx = 0;
-
-      const pagesXml = SL.map((s, si) => {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = typeof plain === 'function' ? plain(s.h || '') : (s.h || '');
-        const frames = [];
-        const boxes = tmp.querySelectorAll('.fx, h1, h2, p, ul, table, img');
-        const seen = new Set();
-        boxes.forEach((el) => {
-          if (seen.has(el) || (el.closest('.fx') && el !== el.closest('.fx'))) return;
-          seen.add(el);
-          const x = pxToCm(parseFloat(el.style.left) || 40);
-          const y = pxToCm(parseFloat(el.style.top) || 40);
-          const w = pxToCm(parseFloat(el.style.width) || 820);
-          const h = pxToCm(parseFloat(el.style.height) || 100);
-          const im = el.tagName === 'IMG' ? el : el.querySelector('img');
-          const tbl = el.tagName === 'TABLE' ? el : el.querySelector('table');
-          if (tbl) {
-            const rows = [].map.call(tbl.rows, (tr) => '<table:table-row>' + [].map.call(tr.cells, (td) => `<table:table-cell office:value-type="string"><text:p>${esc(td.textContent.trim())}</text:p></table:table-cell>`).join('') + '</table:table-row>').join('');
-            frames.push(`<draw:frame svg:x="${x}" svg:y="${y}" svg:width="${w}" svg:height="${h}"><table:table>${rows}</table:table></draw:frame>`);
-          } else if (im && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(im.getAttribute('src') || '')) {
-            const src = im.getAttribute('src');
-            const ext = (src.match(/^data:image\/(\w+)/i) || [])[1] || 'png';
-            const fn = `Pictures/img${++imgIdx}.${ext === 'jpeg' ? 'jpg' : ext}`;
-            const bin = atob(src.split(',')[1]);
-            const u8 = new Uint8Array(bin.length);
-            for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
-            mediaList.push([fn, u8, ext === 'jpeg' ? 'image/jpeg' : 'image/' + ext]);
-            frames.push(`<draw:frame svg:x="${x}" svg:y="${y}" svg:width="${w}" svg:height="${h}"><draw:image xlink:href="${fn}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`);
-          } else {
-            const paras = el.querySelectorAll('h1,h2,h3,p,li');
-            const lines = paras.length ? [].map.call(paras, (p) => `<text:p>${esc(p.textContent.trim())}</text:p>`).join('') : `<text:p>${esc((el.textContent || '').trim())}</text:p>`;
-            frames.push(`<draw:frame svg:x="${x}" svg:y="${y}" svg:width="${w}" svg:height="${h}"><draw:text-box>${lines}</draw:text-box></draw:frame>`);
-          }
-        });
-        const notesXml = s.n ? `<presentation:notes><draw:frame svg:x="2cm" svg:y="15cm" svg:width="17cm" svg:height="8cm"><draw:text-box><text:p>${esc(s.n)}</text:p></draw:text-box></draw:frame></presentation:notes>` : '';
-        return `<draw:page draw:name="page${si + 1}" draw:master-page-name="Default">${frames.join('')}${notesXml}</draw:page>`;
-      }).join('');
-
-      const stylesXml = `<?xml version="1.0" encoding="UTF-8"?><office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"><office:styles/><office:automatic-styles><style:page-layout style:name="PM1"><style:page-layout-properties fo:page-width="28cm" fo:page-height="15.75cm" style:print-orientation="landscape"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles></office:document-styles>`;
-      const contentXml = `<?xml version="1.0" encoding="UTF-8"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.2"><office:body><office:presentation>${pagesXml}</office:presentation></office:body></office:document-content>`;
-      const metaXml = `<?xml version="1.0" encoding="UTF-8"?><office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><office:meta><dc:title>${esc((deck && deck.name) || 'Presentation')}</dc:title></office:meta></office:document-meta>`;
-      const manifestXml = `<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.presentation"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>${mediaList.map(([p, , mt]) => `<manifest:file-entry manifest:full-path="${p}" manifest:media-type="${mt}"/>`).join('')}</manifest:manifest>`;
-
-      files.push(['mimetype', enc.encode('application/vnd.oasis.opendocument.presentation')]);
-      files.push(['META-INF/manifest.xml', enc.encode(manifestXml)]);
-      files.push(['styles.xml', enc.encode(stylesXml)]);
-      files.push(['content.xml', enc.encode(contentXml)]);
-      files.push(['meta.xml', enc.encode(metaXml)]);
-      mediaList.forEach(([p, u8]) => files.push([p, u8]));
+      const files = await sfOdp.build(Array.isArray(only) ? only : (deck && deck.slides) || [], { plain });
       const blob = buildStoreZip(files);
       dlBlob(blob, safeName() + '.odp');
       toast('Exported OpenDocument (.odp)');
@@ -617,57 +276,85 @@
       return blob;
     }
 
-    function exportVectorSvg(slideIdx) {
-      const idx = typeof slideIdx === 'number' ? slideIdx : (typeof cur === 'number' ? cur : 0);
-      const s = deck && deck.slides && deck.slides[idx];
-      if (!s) return null;
-      const host = document.createElement('div');
-      host.style.cssText = 'position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';
-      const el = document.createElement('div');
-      el.className = 'slide';
-      el.dataset.th = s.th || deck.theme || '';
-      if (s.bg) el.style.cssText = s.bg;
-      el.innerHTML = typeof plain === 'function' ? plain(s.h || '') : (s.h || '');
-      host.appendChild(el);
-      document.body.appendChild(host);
-      let svgBody = '';
+    /* Draws the slide as real shapes and text lines, so it can be edited in Illustrator, Figma, Inkscape or PowerPoint. */
+    function slideSvg(idx) {
+      const s = deck.slides[idx], W = window.SFW || 960, H = window.SFH || 540;
+      const host = document.createElement('div'), el = document.createElement('div');
+      host.style.cssText = `position:fixed;left:-99999px;top:0;width:${W}px;height:${H}px;pointer-events:none`;
+      el.className = 'slide'; if (s.th) el.dataset.th = s.th;
+      el.innerHTML = plain(s.h || '') + (typeof ft === 'function' ? ft(idx) : '');
+      host.appendChild(el); document.body.appendChild(host);
+      const defs = [], out = [], n = (v) => +(+v).toFixed(2);
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const paint = (c) => { /* any CSS colour, including color-mix(), as hex + opacity */
+        cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1);
+        const d = cv.getImageData(0, 0, 1, 1).data; return { hex: '#' + [d[0], d[1], d[2]].map((x) => x.toString(16).padStart(2, '0')).join(''), a: n(d[3] / 255) };
+      };
+      const split = (t) => { const r = []; let d = 0, k = ''; for (const ch of t) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { r.push(k.trim()); k = ''; } else k += ch; } r.push(k.trim()); return r; };
+      const fillOf = (c) => { const p = paint(c); return p.a ? `fill="${p.hex}"${p.a < 1 ? ` fill-opacity="${p.a}"` : ''}` : ''; };
+      const gradient = (img, x, y, w, h) => {
+        const m = /^(repeating-)?(linear|radial)-gradient\(([\s\S]*)\)$/.exec(img); if (!m || m[1]) return '';
+        const a = split(m[3]), id = 'g' + (defs.length + 1); let ang = 180;
+        if (m[2] === 'linear') { const g = /^(-?[\d.]+)deg$/.exec(a[0]), side = { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270, 'to right bottom': 135, 'to bottom right': 135, 'to top right': 45, 'to right top': 45, 'to bottom left': 225, 'to top left': 315 }; if (g) { ang = +g[1]; a.shift(); } else if (a[0] in side) { ang = side[a[0]]; a.shift(); } }
+        else if (!/^(#|rgb|hsl|color|[a-z]+(\s+[\d.]+(%|px))?$)/i.test(a[0]) || /\bat\b|circle|ellipse/.test(a[0])) a.shift();
+        const R = ang * Math.PI / 180, len = Math.abs(w * Math.sin(R)) + Math.abs(h * Math.cos(R)), cx = x + w / 2, cy = y + h / 2, dx = Math.sin(R) * len / 2, dy = -Math.cos(R) * len / 2;
+        const stops = a.map((t, i) => { const q = /^([\s\S]*?)(?:\s+(-?[\d.]+)(%|px))?$/.exec(t), p = paint(q[1]), at = q[2] == null ? i / Math.max(1, a.length - 1) * 100 : q[3] === 'px' ? q[2] / len * 100 : +q[2]; return `<stop offset="${n(at)}%" stop-color="${p.hex}"${p.a < 1 ? ` stop-opacity="${p.a}"` : ''}/>`; }).join('');
+        defs.push(m[2] === 'linear' ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(cx - dx)}" y1="${n(cy - dy)}" x2="${n(cx + dx)}" y2="${n(cy + dy)}">${stops}</linearGradient>` : `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy)}" r="${n(Math.hypot(w, h) / 2)}">${stops}</radialGradient>`);
+        return `fill="url(#${id})"`;
+      };
       try {
-        const R0 = el.getBoundingClientRect();
-        const scs = getComputedStyle(el);
-        const bgCol = scs.backgroundColor && !/rgba\(.*,\s*0\)/.test(scs.backgroundColor) ? scs.backgroundColor : '#ffffff';
-        svgBody += `<rect width="960" height="540" fill="${esc(bgCol)}"/>`;
-        el.querySelectorAll('.fx, h1, h2, h3, p, ul, img, .chart').forEach((node) => {
-          if (node.closest('.chart') && !node.classList.contains('chart')) return;
-          const r = node.getBoundingClientRect();
-          if (r.width < 2 || r.height < 2) return;
-          const x = Math.round(r.left - R0.left), y = Math.round(r.top - R0.top), w = Math.round(r.width), h = Math.round(r.height);
-          const cs = getComputedStyle(node);
-          if (node.classList.contains('chart') && node.querySelector('svg')) {
-            const csvg = node.querySelector('svg');
-            svgBody += `<g transform="translate(${x},${y}) scale(${(w / 480).toFixed(3)},${(h / 280).toFixed(3)})" color="${esc(cs.color)}">${csvg.innerHTML}</g>`;
-          } else if (node.tagName === 'IMG' && node.getAttribute('src')) {
-            svgBody += `<image href="${esc(node.getAttribute('src'))}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
-          } else if (node.classList.contains('fx')) {
-            const bg = cs.backgroundColor;
-            if (bg && !/rgba\(.*,\s*0\)/.test(bg) && bg !== 'transparent') {
-              const rx = parseFloat(cs.borderRadius) || 0;
-              svgBody += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${esc(bg)}"/>`;
-            }
-          } else {
-            const text = (node.innerText || node.textContent || '').trim();
-            if (text) {
-              const fs = parseFloat(cs.fontSize) || 18;
-              svgBody += `<text x="${x + 4}" y="${y + Math.round(fs * 0.9)}" fill="${esc(cs.color || '#111')}" font-family="system-ui, sans-serif" font-size="${fs}" font-weight="${cs.fontWeight}">${esc(text.slice(0, 220))}</text>`;
-            }
+        const O = el.getBoundingClientRect(), font = (cs) => `font-family="${esc(cs.fontFamily)}" font-size="${n(parseFloat(cs.fontSize))}"${+cs.fontWeight >= 500 ? ` font-weight="${cs.fontWeight}"` : ''}${cs.fontStyle === 'italic' ? ' font-style="italic"' : ''}${cs.letterSpacing !== 'normal' ? ` letter-spacing="${n(parseFloat(cs.letterSpacing))}"` : ''}`;
+        const line = (t, r, cs) => {
+          if (!t.trim()) return; const p = paint(cs.webkitTextFillColor || cs.color), fs = parseFloat(cs.fontSize); if (!p.a) return;
+          cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cv.measureText('x'), up = m.fontBoundingBoxAscent || fs * .9, dn = m.fontBoundingBoxDescent || fs * .25;
+          const deco = cs.textDecorationLine !== 'none' ? ` text-decoration="${cs.textDecorationLine}"` : '';
+          out.push(`<text x="${n(r.left - O.left)}" y="${n(r.top - O.top + (r.height - up - dn) / 2 + up)}" ${font(cs)} fill="${p.hex}"${p.a < 1 ? ` fill-opacity="${p.a}"` : ''}${deco} xml:space="preserve">${esc(cs.textTransform === 'uppercase' ? t.toUpperCase() : t)}</text>`);
+        };
+        const text = (node, cs) => { /* one <text> per line as the browser wrapped it */
+          const v = node.nodeValue, rg = document.createRange(); let from = 0, top = null, box = null;
+          for (let i = 0; i < v.length; i++) { rg.setStart(node, i); rg.setEnd(node, i + 1); const r = rg.getClientRects()[0]; if (!r || !r.width) continue; if (top !== null && Math.abs(r.top - top) > r.height * .6) { line(v.slice(from, i).replace(/\s+/g, ' ').trimEnd(), box, cs); from = i; box = null; } top = r.top; if (!box) box = r; }
+          if (box) line(v.slice(from).replace(/\s+/g, ' '), box, cs);
+        };
+        /* the part of a picture its frame or crop lets you see */
+        const seen = (e, x, y, w, h) => { const f = e.closest('.fx'), q = f && getComputedStyle(f); if (q && /hidden|clip/.test(q.overflow)) { const r = f.getBoundingClientRect(), a = r.left - O.left, b = r.top - O.top, X = Math.max(x, a), Y = Math.max(y, b); return { x: X, y: Y, w: Math.max(0, Math.min(x + w, a + r.width) - X), h: Math.max(0, Math.min(y + h, b + r.height) - Y) }; } return { x, y, w, h }; };
+        const walk = (e) => {
+          const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.tagName === 'STYLE') return;
+          const op = +cs.opacity, tf = e !== el && cs.transform !== 'none' ? cs.transform : '', keep = e.style.transform; let close = '';
+          if (tf) { e.style.transform = 'none'; }
+          const r = e.getBoundingClientRect(), x = r.left - O.left, y = r.top - O.top, w = r.width, h = r.height;
+          if (tf || op < 1) { const o = cs.transformOrigin.split(' ').map(parseFloat), a = x + o[0], b = y + o[1], mx = new DOMMatrix(tf || undefined); out.push(`<g${op < 1 ? ` opacity="${n(op)}"` : ''}${tf ? ` transform="translate(${n(a)} ${n(b)}) matrix(${[mx.a, mx.b, mx.c, mx.d, mx.e, mx.f].map((z) => +z.toFixed(4)).join(' ')}) translate(${n(-a)} ${n(-b)})"` : ''}>`); close = '</g>'; }
+          if (w > .5 && h > .5) {
+            const rx = Math.min(cs.borderTopLeftRadius.includes('%') ? parseFloat(cs.borderTopLeftRadius) / 100 * Math.min(w, h) : parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2), shape = (f) => cs.borderTopLeftRadius === '50%' ? `<ellipse cx="${n(x + w / 2)}" cy="${n(y + h / 2)}" rx="${n(w / 2)}" ry="${n(h / 2)}" ${f}/>` : `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"${rx ? ` rx="${n(rx)}"` : ''} ${f}/>`;
+            const clip = /^text$/.test(cs.webkitBackgroundClip || ''), solid = !clip && fillOf(cs.backgroundColor); if (solid) out.push(shape(solid));
+            if (!clip && cs.backgroundImage !== 'none') split(cs.backgroundImage).reverse().forEach((im) => { const u = /^url\("?(.*?)"?\)$/.exec(im); if (u) out.push(`<image href="${esc(u[1])}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="xMidYMid ${cs.backgroundSize === 'contain' ? 'meet' : 'slice'}"/>`); else { const g = gradient(im, x, y, w, h); if (g) out.push(shape(g)); } });
+            const bs = ['Top', 'Right', 'Bottom', 'Left'].map((k) => ({ w: parseFloat(cs[`border${k}Width`]), c: cs[`border${k}Color`], s: cs[`border${k}Style`] })), on = bs.map((b) => b.w && b.s !== 'none');
+            if (on.every(Boolean) && bs.every((b) => b.c === bs[0].c && b.w === bs[0].w)) { const p = paint(bs[0].c), b = bs[0].w; if (p.a) out.push(cs.borderTopLeftRadius === '50%' ? `<ellipse cx="${n(x + w / 2)}" cy="${n(y + h / 2)}" rx="${n(w / 2 - b / 2)}" ry="${n(h / 2 - b / 2)}" fill="none" stroke="${p.hex}" stroke-opacity="${p.a}" stroke-width="${b}"/>` : `<rect x="${n(x + b / 2)}" y="${n(y + b / 2)}" width="${n(w - b)}" height="${n(h - b)}" rx="${n(rx)}" fill="none" stroke="${p.hex}" stroke-opacity="${p.a}" stroke-width="${b}"${bs[0].s === 'dashed' ? ` stroke-dasharray="${b * 3} ${b * 2}"` : ''}/>`); }
+            else bs.forEach((b, i) => { if (!on[i]) return; const p = paint(b.c); if (!p.a) return; const q = [[x, y + b.w / 2, x + w, y + b.w / 2], [x + w - b.w / 2, y, x + w - b.w / 2, y + h], [x, y + h - b.w / 2, x + w, y + h - b.w / 2], [x + b.w / 2, y, x + b.w / 2, y + h]][i]; out.push(`<line x1="${n(q[0])}" y1="${n(q[1])}" x2="${n(q[2])}" y2="${n(q[3])}" stroke="${p.hex}" stroke-opacity="${p.a}" stroke-width="${b.w}"/>`); });
           }
-        });
-      } finally {
-        host.remove();
-      }
-      const out = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">\n${svgBody}\n</svg>`;
-      const blob = new Blob([out], { type: 'image/svg+xml' });
+          if (e.tagName === 'IMG') { const src = e.getAttribute('src'); if (src) { const id = 'c' + (defs.length + 1), rr = parseFloat(getComputedStyle(e.parentElement).borderTopLeftRadius) || parseFloat(cs.borderTopLeftRadius) || 0; const c = seen(e, x, y, w, h); defs.push(`<clipPath id="${id}"><rect x="${n(c.x)}" y="${n(c.y)}" width="${n(c.w)}" height="${n(c.h)}" rx="${n(rr)}"/></clipPath>`); out.push(`<image href="${esc(src)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="${cs.objectFit === 'fill' ? 'none' : 'xMidYMid ' + (cs.objectFit === 'cover' ? 'slice' : 'meet')}" clip-path="url(#${id})"/>`); } }
+          else if (e.tagName === 'svg' || e.tagName === 'SVG') {
+            const c = e.cloneNode(true), A = [e, ...e.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')];
+            A.forEach((a, i) => { const q = getComputedStyle(a), b = B[i]; if (i && a.tagName !== 'g') ['fill', 'stroke'].forEach((k) => { if (/^(none|url)/.test(q[k])) b.style[k] = q[k]; else { const p = paint(q[k]); b.style[k] = p.hex; if (p.a < 1) b.style[k + 'Opacity'] = p.a; } }); if (a.tagName === 'text' || a.tagName === 'tspan') { b.style.fontFamily = q.fontFamily; b.style.fontSize = q.fontSize; b.style.fontWeight = q.fontWeight; } });
+            c.removeAttribute('style'); c.setAttribute('x', n(x)); c.setAttribute('y', n(y)); c.setAttribute('width', n(w)); c.setAttribute('height', n(h)); c.setAttribute('color', paint(cs.color).hex); out.push(new XMLSerializer().serializeToString(c).replace(' xmlns="http://www.w3.org/2000/svg"', ''));
+          } else {
+            if (e.tagName === 'LI' && cs.listStyleType !== 'none') { const ol = e.parentElement.tagName === 'OL', fs = parseFloat(cs.fontSize), mk = getComputedStyle(e, '::marker').color, p = paint(mk), lh = parseFloat(cs.lineHeight) || fs * 1.4; out.push(ol ? `<text x="${n(x - fs * .4)}" y="${n(y + lh / 2 + fs * .35)}" text-anchor="end" ${font(cs)} fill="${p.hex}">${[...e.parentElement.children].indexOf(e) + (e.parentElement.start || 1)}.</text>` : `<circle cx="${n(x - fs * .6)}" cy="${n(y + lh / 2)}" r="${n(fs * .15)}" fill="${p.hex}"/>`); }
+            e.childNodes.forEach((c) => { if (c.nodeType === 3) { if (c.nodeValue.trim()) text(c, cs); } else if (c.nodeType === 1) walk(c); });
+          }
+          if (tf) e.style.transform = keep; if (close) out.push(close);
+        };
+        walk(el);
+      } finally { host.remove(); }
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs.join('')}</defs>${out.join('\n')}</svg>`;
+    }
+
+    function exportVectorSvg(slideIdx) {
+      const idx = typeof slideIdx === 'number' ? slideIdx : cur;
+      if (!deck.slides[idx]) return null;
+      try { commit(); } catch (_) {}
+      const svg = slideSvg(idx);
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
       dlBlob(blob, `${safeName()}-slide-${idx + 1}.svg`);
-      toast(`Exported vector SVG for Slide ${idx + 1}`);
+      toast(`Saved slide ${idx + 1} as SVG`);
       return blob;
     }
 
@@ -677,31 +364,56 @@
         throw new Error('MediaRecorder/captureStream video encoding is unsupported in this browser environment.');
       }
       if (typeof sfShot !== 'function') throw new Error('sfShot unavailable');
-      const secPerSlide = Math.max(0.3, Math.min(10, +opts.secPerSlide || 0.6));
-      const SL = (deck && deck.slides) || [];
+      const SL = ((deck && deck.slides) || []).filter((x) => !x.hide);
+      if (!SL.length) throw new Error('There are no visible slides to record.');
+      const W = Math.round(opts.width || 1920), Hh = Math.round(W * (window.SFH || 540) / (window.SFW || 960) / 2) * 2;
+      const secs = (s) => Math.max(0.3, Math.min(120, +opts.secPerSlide || (deck.useT && +s.dur) || +deck.auto || 5));
       const cv = document.createElement('canvas');
-      cv.width = 960; cv.height = 540;
-      const cx = cv.getContext('2d');
-      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-      const stream = cv.captureStream(24);
-      const chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1800000 });
-      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      const done = new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: mime })); });
-      rec.start(200);
-      for (let i = 0; i < SL.length; i++) {
-        const res = await sfShot(SL[i].h, SL[i].th || deck.theme, i, true, true);
-        const url = URL.createObjectURL(new Blob([res.png], { type: 'image/jpeg' }));
+      cv.width = W; cv.height = Hh;
+      const cx = cv.getContext('2d', { alpha: false });
+      cx.imageSmoothingQuality = 'high';
+      const mime = [W > 1920 ? 'video/mp4;codecs=avc1.640033' : 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const ext = /mp4/.test(mime) ? '.mp4' : '.webm';
+      const load = async (i) => {
+        const r = await sfShot(SL[i].h, SL[i].th || deck.theme, deck.slides.indexOf(SL[i]), true, true);
+        const url = URL.createObjectURL(new Blob([r.png], { type: 'image/jpeg' }));
         const img = new Image();
-        await new Promise((r) => { img.onload = r; img.onerror = r; img.src = url; });
-        cx.drawImage(img, 0, 0, 960, 540);
-        URL.revokeObjectURL(url);
-        await new Promise((r) => setTimeout(r, Math.round(secPerSlide * 1000)));
+        img.src = url;
+        try { await img.decode(); } finally { URL.revokeObjectURL(url); }
+        return img;
+      };
+      let img = await load(0);
+      cx.drawImage(img, 0, 0, W, Hh);
+      const chunks = [];
+      const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: W > 1920 ? 28000000 : 8000000 });
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: mime.split(';')[0] })); });
+      const total = SL.reduce((n, s) => n + secs(s), 0), fade = 0.35;
+      rec.start(500);
+      toast('Recording ' + SL.length + ' slides, about ' + Math.ceil(total) + ' s. Keep this window open.');
+      for (let i = 0; i < SL.length; i++) {
+        const next = i + 1 < SL.length ? load(i + 1) : null, len = secs(SL[i]), t0 = performance.now();
+        for (;;) { // redraw so the recorder always gets frames, even on a still slide
+          const t = (performance.now() - t0) / 1000;
+          if (t >= len) break;
+          cx.globalAlpha = 1; cx.drawImage(img, 0, 0, W, Hh);
+          await new Promise((r) => setTimeout(r, 33));
+        }
+        if (next) {
+          const to = await next, f0 = performance.now();
+          for (let k = 0; k < 1;) {
+            k = Math.min(1, (performance.now() - f0) / 1000 / fade);
+            cx.globalAlpha = 1; cx.drawImage(img, 0, 0, W, Hh);
+            cx.globalAlpha = k; cx.drawImage(to, 0, 0, W, Hh);
+            await new Promise((r) => setTimeout(r, 16));
+          }
+          img = to;
+        }
       }
       rec.stop();
       const blob = await done;
-      dlBlob(blob, safeName() + '.webm');
-      toast('Exported presentation video (.webm)');
+      dlBlob(blob, safeName() + ext);
+      toast('Exported presentation video (' + ext + ', ' + W + '\u00d7' + Hh + ')');
       return blob;
     }
 
@@ -720,7 +432,7 @@
         return { slides: 0, warnings: lastWarnings };
       }
       if (/\.odp$/i.test(name)) return importOdp(file);
-      if (/\.(pptx|potx|ppsx)$/i.test(name)) return importPptxExternal(file);
+      if (/\.(pptx|potx|ppsx|pptm)$/i.test(name)) return importPptxExternal(file);
       if (/\.(png|jpe?g|webp|gif|svg)$/i.test(name)) {
         const reader = new FileReader();
         return new Promise((res) => {
@@ -739,7 +451,7 @@
     // Upgrade file inputs (#pimf, #sf_fi_pptx_import) & capture external office files before flat legacy importer
     ['#pimf', '#sf_fi_pptx_import'].forEach((sel) => {
       const inp = q(sel);
-      if (inp) inp.accept = '.pptx,.potx,.ppsx,.odp,.ppt,.png,.jpg,.jpeg,.svg,.webp';
+      if (inp) inp.accept = '.pptx,.potx,.ppsx,.pptm,.odp,.ppt,.png,.jpg,.jpeg,.svg,.webp';
     });
 
     async function hasSlideBetaCustomXml(file) {
@@ -753,7 +465,7 @@
       const t = e.target;
       if (!t || t.tagName !== 'INPUT' || t.type !== 'file') return;
       const f = t.files && t.files[0];
-      if (!f || !/\.(pptx|potx|ppsx|odp|ppt)$/i.test(f.name)) return;
+      if (!f || !/\.(pptx|potx|ppsx|pptm|odp|ppt)$/i.test(f.name)) return;
       if (/\.pptx$/i.test(f.name) && await hasSlideBetaCustomXml(f)) return; // Hand off to lossless SlideBeta round-trip
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -762,7 +474,7 @@
     }, true);
 
     addEventListener('drop', async (e) => {
-      const f = [...(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [])].find((x) => /\.(pptx|potx|ppsx|odp|ppt)$/i.test(x.name));
+      const f = [...(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [])].find((x) => /\.(pptx|potx|ppsx|pptm|odp|ppt)$/i.test(x.name));
       if (!f) return;
       if (/\.pptx$/i.test(f.name) && await hasSlideBetaCustomXml(f)) return;
       e.preventDefault();
@@ -777,8 +489,8 @@
         ['sf_exp_odp', 'ODP (.odp)', () => exportOdp()],
         ['sf_exp_jpg', 'JPEG (.jpg)', () => exportJpgZip()],
         ['sf_exp_svg', 'Vector SVG (.svg)', () => exportVectorSvg()],
-        ['sf_exp_vid', 'Video (.webm)', () => exportWebmVideo().catch((e) => toast(e.message))],
-        ['sf_cmp_btn', '⚠ Compat report', () => openCompatReport()]
+        ['sf_exp_vid', 'Video (1080p)', () => exportWebmVideo().catch((e) => toast(e.message))],
+        ['sf_cmp_btn', 'Compat report', () => openCompatReport()]
       ].forEach(([id, txt, fn]) => {
         if (q('#' + id)) return;
         const b = document.createElement('button');
@@ -804,6 +516,7 @@
       exportOdp,
       exportJpgZip,
       exportVectorSvg,
+      slideSvg,
       exportWebmVideo,
       openCompatReport,
       getWarnings: () => lastWarnings.slice(),

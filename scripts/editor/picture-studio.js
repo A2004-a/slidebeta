@@ -111,13 +111,13 @@ async function put(img,fx,preview){var t=++busy;try{var pv=preview&&!(fx.bg||fx.
   return true}catch(e){return e}}
 /* ---------- panel ---------- */
 var CLIP=null;
-var ui=sfPlan.add('sf_s7','🎨 Picture effects','Corrections, recolour, duotone, artistic effects and transparency for the selected picture',function(p,close){
+var ui=sfPlan.add('sf_s7','Picture effects','Corrections, recolour, duotone, artistic effects and transparency for the selected picture',function(p,close){
  p.classList.add('sfp-pt');var img=null,fx={},thumbBase=null;
  function undoPt(){try{_fc()}catch(e){}}
  function done(m){try{commit()}catch(e){}try{lt=0;hpush()}catch(e){}if(m){say(m);var c=$('#sf_s7_msg',p);if(c)c.textContent=m}}
  function sl(id,l,mn,mx,st,u,v){return '<div class="sl"><label for="'+id+'">'+l+'</label><input type="range" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+(v||0)+'"><output id="'+id+'o" data-u="'+(u||'')+'"></output></div>'}
  p.insertAdjacentHTML('beforeend','<h4>Picture effects</h4><div class="ctx" id="sf_s7_msg" role="status" aria-live="polite"></div><fieldset id="sf_s7_fs">'+
-  '<h5>Corrections</h5><div class="rw"><button type="button" id="sf_s7_ae">✨ Auto-enhance</button></div>'+sl('sf_s7_sh','Sharpen / soften',-100,100,1,'')+sl('sf_s7_hi','Highlights',-100,100,1,'')+sl('sf_s7_sd','Shadows',-100,100,1,'')+
+  '<h5>Corrections</h5><div class="rw"><button type="button" id="sf_s7_ae">Auto-enhance</button></div>'+sl('sf_s7_sh','Sharpen / soften',-100,100,1,'')+sl('sf_s7_hi','Highlights',-100,100,1,'')+sl('sf_s7_sd','Shadows',-100,100,1,'')+
   '<h5>Colour tone</h5>'+sl('sf_s7_tp','Temperature',-100,100,1,'')+sl('sf_s7_tn','Tint',-100,100,1,'')+
   '<h5>Recolour</h5><div class="gr" id="sf_s7_rc"></div>'+
   '<h5>Duotone</h5><div class="gr" id="sf_s7_du"></div><div class="rw"><label for="sf_s7_da">Shadows</label><input type="color" id="sf_s7_da" value="#2b1055"><label for="sf_s7_db">Highlights</label><input type="color" id="sf_s7_db" value="#ff9a3c"></div>'+sl('sf_s7_dn','Strength',0,100,1,'%',100)+

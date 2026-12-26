@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deckJson } from '../live/json.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_BIN_PATH = path.resolve(__dirname, '..', 'bin.js');
@@ -52,17 +53,17 @@ export function buildClaudeCodeConfig(opts = {}) {
     stdioConfig,
     httpConfig,
     cliCommands: {
-      addStdio: `claude mcp add -s project ${serverName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client claude-code`,
-      addHttp: `claude mcp add -s project --transport http ${serverName} ${httpUrl} --header "Authorization: Bearer %SLIDEBETA_MCP_TOKEN%"`,
+      addStdio: `claude mcp add -s user ${serverName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client claude-code`,
+      addHttp: `claude mcp add -s user --transport http ${serverName} ${httpUrl} --header 'Authorization: Bearer \${SLIDEBETA_MCP_TOKEN}'`,
       list: 'claude mcp list',
       get: `claude mcp get ${serverName}`,
-      remove: `claude mcp remove -s project ${serverName}`
+      remove: `claude mcp remove -s user ${serverName}`
     }
   };
 }
 
 export function mergeClaudeMcpJson(existingRaw, transport = 'stdio', opts = {}) {
-  const existing = existingRaw && existingRaw.trim() ? JSON.parse(existingRaw) : {};
+  const existing = readSettings(existingRaw);
   const next = { ...existing, mcpServers: { ...(existing.mcpServers || {}) } };
   const built = buildClaudeCodeConfig(opts);
   const key = opts.serverName || 'presentation-app';
@@ -84,7 +85,7 @@ export function buildCodexConfig(opts = {}) {
   const stdioToml =
     `[mcp_servers.${sectionName}]\n` +
     `command = "${tomlEscape(execPath)}"\n` +
-    `args = ["${tomlEscape(binPath)}", "--stdio", "--client", "codex"]\n`;
+    `args = ["${tomlEscape(binPath)}", "--stdio", "--client", "codex", "--tools", "core"]\n`;
 
   const httpToml =
     `[mcp_servers.${sectionName}]\n` +
@@ -94,11 +95,11 @@ export function buildCodexConfig(opts = {}) {
   return {
     agent: 'codex',
     displayName: 'OpenAI Codex',
-    configPath: path.join(os.homedir(), '.codex', 'config.toml'),
+    configPath: path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml'),
     stdioToml,
     httpToml,
     cliCommands: {
-      addStdio: `codex mcp add ${sectionName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client codex`,
+      addStdio: `codex mcp add ${sectionName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client codex --tools core`,
       addHttp: `codex mcp add ${sectionName} --url ${httpUrl} --bearer-token-env-var SLIDEBETA_MCP_TOKEN`,
       list: 'codex mcp list',
       get: `codex mcp get ${sectionName}`,
@@ -169,7 +170,7 @@ export function buildOpenCodeConfig(opts = {}) {
     mcp: {
       [key]: {
         type: 'local',
-        command: [execPath, binPath, '--stdio', '--client', 'opencode'],
+        command: [execPath, binPath, '--stdio', '--client', 'opencode', '--tools', 'core'],
         enabled: true
       }
     }
@@ -203,7 +204,7 @@ export function buildOpenCodeConfig(opts = {}) {
 }
 
 export function mergeOpenCodeJson(existingRaw, transport = 'stdio', opts = {}) {
-  const existing = existingRaw && existingRaw.trim() ? JSON.parse(existingRaw) : {};
+  const existing = readSettings(existingRaw);
   const built = buildOpenCodeConfig(opts);
   const key = opts.serverName || 'presentation-app';
   const entry = transport === 'http' ? built.remoteConfig.mcp[key] : built.localConfig.mcp[key];
@@ -247,10 +248,41 @@ export function buildAllIntegrationConfigs(opts = {}) {
   };
 }
 
+/* Where each agent reads its settings: for every project ("user") or for one folder ("project"). */
+export function configTarget(agentId, scope, folder) {
+  const user = scope === 'user', dir = folder && path.isAbsolute(folder) ? folder : path.resolve(DEFAULT_BIN_PATH, '..', '..', '..');
+  if (agentId === 'claude-code') return { path: user ? path.join(os.homedir(), '.claude.json') : path.join(dir, '.mcp.json'), merge: mergeClaudeMcpJson };
+  if (agentId === 'codex') return { path: user ? buildCodexConfig().configPath : path.join(dir, '.codex', 'config.toml'), merge: mergeCodexToml };
+  if (agentId === 'opencode') {
+    const base = user ? path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'opencode') : dir;
+    const jsonc = path.join(base, 'opencode.jsonc');
+    return { path: fs.existsSync(jsonc) ? jsonc : path.join(base, 'opencode.json'), merge: mergeOpenCodeJson };
+  }
+  return null;
+}
+
+/* Agent settings are the user's own file: a damaged or commented one is never rewritten. */
+function readSettings(raw) {
+  if (!raw || !raw.trim()) return {};
+  const r = deckJson.parse(raw);
+  if (!r.ok) throw new Error(`The settings file is not valid JSON (line ${r.error.line}: ${r.error.message}), so it was left alone`);
+  if (r.relaxed) throw new Error('The settings file has comments that would be lost, so it was left alone. Copy the settings in by hand');
+  return r.value;
+}
+
+/* Keeps a copy of the previous file beside it, and its permissions. */
 export function safeWriteMergedConfigFile(targetPath, contentStr) {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  const tmp = `${targetPath}.tmp`;
-  fs.writeFileSync(tmp, contentStr, 'utf8');
-  fs.renameSync(tmp, targetPath);
-  return { written: true, path: targetPath, bytes: Buffer.byteLength(contentStr) };
+  const real = fs.existsSync(targetPath) ? fs.realpathSync(targetPath) : targetPath;
+  let mode = 0o600, backup = null;
+  if (fs.existsSync(real)) {
+    mode = fs.statSync(real).mode & 0o777;
+    if (fs.readFileSync(real, 'utf8') === contentStr) return { written: false, unchanged: true, path: targetPath, bytes: Buffer.byteLength(contentStr) };
+    backup = `${real}.before-slidebeta`;
+    if (!fs.existsSync(backup)) fs.copyFileSync(real, backup);
+  }
+  const tmp = `${real}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, contentStr, { encoding: 'utf8', mode });
+  fs.renameSync(tmp, real);
+  return { written: true, path: targetPath, backup, bytes: Buffer.byteLength(contentStr) };
 }

@@ -18,7 +18,7 @@ function mk(label,ids,before){
  t.addEventListener('click',e=>{e.stopPropagation();pop.classList.contains('on')?close():open()});
  pop.addEventListener('click',()=>setTimeout(close,0));
  wrap._close=close;return wrap}
-const all=[mk('File',['sv','opn','sf_save_tpl_btn','sf_manage_tpl_btn'],'cbt'),mk('Export',['png','web','pptx','pdf'],'cbt'),mk('View',['srb','gdb','aub','dsb','hlb'],'cbt')];
+const all=[mk('File',['sv','opn','sf_save_tpl_btn','sf_manage_tpl_btn'],'dsb'),mk('Export',['png','web','pptx','pdf'],'dsb'),mk('View',['srb','gdb','aub','dsb','hlb'],'dsb')];
 document.addEventListener('click',()=>all.forEach(w=>w._close()));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')all.forEach(w=>w._close())},true);
 addEventListener('resize',()=>all.forEach(w=>w._close()));

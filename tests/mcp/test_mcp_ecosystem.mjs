@@ -100,9 +100,9 @@ test('2. STDIO Transport: Claude Code 15-slide Quantum Computing Workflow + Reso
 
   await client.connect(transport);
 
-  // Discover all 101 tools, resources, and 9 prompts
+  // Discover all tools, resources, and 9 prompts
   const toolsList = await client.listTools();
-  assert.equal(toolsList.tools.length, 101, `Expected 101 tools, got ${toolsList.tools.length}`);
+  assert.equal(toolsList.tools.length, 141, `Expected 141 tools, got ${toolsList.tools.length}`);
   const resList = await client.listResources();
   assert.ok(resList.resources.length >= 9);
   const tmplList = await client.listResourceTemplates();
@@ -313,7 +313,7 @@ test('3. Streamable HTTP Gateway + Security (Auth, Origin, RBAC, Destructive Pol
         body: JSON.stringify({ agent, transport: 'http' })
       })).json();
       assert.equal(tRes.ok, true, `${agent} HTTP test failed`);
-      assert.equal(tRes.toolsCount, 101);
+      assert.equal(tRes.toolsCount, 141);
     }
 
     await roClient.close();

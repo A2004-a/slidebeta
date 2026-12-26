@@ -14,7 +14,9 @@ export const PERMISSIONS = {
 export const TOOL_PERMISSIONS = {
   // A. Presentation
   create_presentation: PERMISSIONS.CREATE,
-  open_presentation: PERMISSIONS.READ,
+  open_presentation: PERMISSIONS.EDIT,
+  delete_presentation: PERMISSIONS.DELETE,
+  set_presentation_properties: PERMISSIONS.EDIT,
   save_presentation: PERMISSIONS.EDIT,
   close_presentation: PERMISSIONS.EDIT,
   get_presentation_info: PERMISSIONS.READ,
@@ -35,6 +37,10 @@ export const TOOL_PERMISSIONS = {
   set_slide_background: PERMISSIONS.EDIT,
   add_slide_section: PERMISSIONS.CREATE,
   get_slide_sections: PERMISSIONS.READ,
+  update_slide_section: PERMISSIONS.EDIT,
+  add_comment: PERMISSIONS.CREATE,
+  list_comments: PERMISSIONS.READ,
+  update_comment: PERMISSIONS.EDIT,
   // C. Text
   add_text_box: PERMISSIONS.CREATE,
   update_text: PERMISSIONS.EDIT,
@@ -50,6 +56,14 @@ export const TOOL_PERMISSIONS = {
   // D. Objects & Shapes
   add_shape: PERMISSIONS.CREATE,
   update_shape: PERMISSIONS.EDIT,
+  list_shapes: PERMISSIONS.READ,
+  style_object: PERMISSIONS.EDIT,
+  add_connector: PERMISSIONS.CREATE,
+  style_connector: PERMISSIONS.EDIT,
+  list_icons: PERMISSIONS.READ,
+  insert_icon: PERMISSIONS.CREATE,
+  insert_media_file: PERMISSIONS.CREATE,
+  insert_diagram: PERMISSIONS.CREATE,
   delete_object: PERMISSIONS.DELETE,
   move_object: PERMISSIONS.EDIT,
   resize_object: PERMISSIONS.EDIT,
@@ -67,6 +81,7 @@ export const TOOL_PERMISSIONS = {
   insert_image: PERMISSIONS.CREATE,
   replace_image: PERMISSIONS.EDIT,
   crop_image: PERMISSIONS.EDIT,
+  adjust_image: PERMISSIONS.EDIT,
   resize_image: PERMISSIONS.EDIT,
   move_image: PERMISSIONS.EDIT,
   delete_image: PERMISSIONS.DELETE,
@@ -107,6 +122,7 @@ export const TOOL_PERMISSIONS = {
   add_transition: PERMISSIONS.EDIT,
   update_transition: PERMISSIONS.EDIT,
   preview_animation: PERMISSIONS.READ,
+  list_effects: PERMISSIONS.READ,
   get_animation_sequence: PERMISSIONS.READ,
   // J. Export & Validation
   export_to_pptx: PERMISSIONS.EXPORT,
@@ -123,7 +139,33 @@ export const TOOL_PERMISSIONS = {
   undo_last_change: PERMISSIONS.EDIT,
   redo_last_change: PERMISSIONS.EDIT,
   get_change_history: PERMISSIONS.READ,
-  clone_object_to_slide: PERMISSIONS.CREATE
+  clone_object_to_slide: PERMISSIONS.CREATE,
+  find_tools: PERMISSIONS.READ,
+  // L. JSON
+  get_presentation_json: PERMISSIONS.READ,
+  validate_presentation_json: PERMISSIONS.READ,
+  get_json_schema: PERMISSIONS.READ,
+  create_slides_from_json: PERMISSIONS.CREATE,
+  set_presentation_json: PERMISSIONS.EDIT,
+  patch_presentation_json: PERMISSIONS.EDIT,
+  // M. The open window and files
+  get_editor_status: PERMISSIONS.READ,
+  open_editor: PERMISSIONS.EDIT,
+  show_slide: PERMISSIONS.READ,
+  capture_slides: PERMISSIONS.READ,
+  control_slideshow: PERMISSIONS.EDIT,
+  undo_in_editor: PERMISSIONS.EDIT,
+  list_editor_commands: PERMISSIONS.READ,
+  run_editor_command: PERMISSIONS.EDIT,
+  read_editor_window: PERMISSIONS.READ,
+  fill_editor_dialog: PERMISSIONS.EDIT,
+  list_editor_actions: PERMISSIONS.READ,
+  run_editor_action: PERMISSIONS.EDIT,
+  search_media: PERMISSIONS.READ,
+  insert_media: PERMISSIONS.CREATE,
+  export_from_editor: PERMISSIONS.EXPORT,
+  open_presentation_file: PERMISSIONS.EDIT,
+  save_presentation_file: PERMISSIONS.EXPORT
 };
 
 export function hashSecret(raw) {
@@ -137,7 +179,7 @@ export class SecurityGateway {
     this.policyPath = path.join(stateDir, 'security-policy.json');
     this.auditPath = path.join(stateDir, 'audit.jsonl');
     this.rateBuckets = new Map();
-    this.maxRequestBytes = opts.maxRequestBytes || 10 * 1024 * 1024;
+    this.maxRequestBytes = opts.maxRequestBytes || 64 * 1024 * 1024;
     this.policy = this.loadOrInitPolicy();
   }
 
@@ -152,10 +194,10 @@ export class SecurityGateway {
     }
     const fresh = this.normalizePolicy({
       destructivePolicy: 'confirm_param', // 'confirm_param' | 'allow' | 'deny'
-      rateLimitPerMinute: 180,
+      rateLimitPerMinute: 600,
       requireHttpAuth: true,
-      allowNullFileOrigin: true,
-      allowedOrigins: ['http://127.0.0.1', 'http://localhost', 'null'],
+      allowNullFileOrigin: false,
+      allowedOrigins: ['http://127.0.0.1', 'http://localhost'],
       tokens: []
     });
     this.persistPolicy(fresh);
@@ -165,10 +207,10 @@ export class SecurityGateway {
   normalizePolicy(p) {
     return {
       destructivePolicy: ['confirm_param', 'allow', 'deny'].includes(p.destructivePolicy) ? p.destructivePolicy : 'confirm_param',
-      rateLimitPerMinute: Math.max(10, Math.min(2000, Number(p.rateLimitPerMinute) || 180)),
+      rateLimitPerMinute: Math.max(10, Math.min(2000, Number(p.rateLimitPerMinute) || 600)),
       requireHttpAuth: p.requireHttpAuth !== false,
-      allowNullFileOrigin: p.allowNullFileOrigin !== false,
-      allowedOrigins: Array.isArray(p.allowedOrigins) ? p.allowedOrigins : ['http://127.0.0.1', 'http://localhost', 'null'],
+      allowNullFileOrigin: p.allowNullFileOrigin === true,
+      allowedOrigins: Array.isArray(p.allowedOrigins) ? p.allowedOrigins : ['http://127.0.0.1', 'http://localhost'],
       tokens: Array.isArray(p.tokens) ? p.tokens : []
     };
   }
@@ -266,7 +308,8 @@ export class SecurityGateway {
 
   validateHttpOrigin(origin) {
     if (!origin) return true; // Non-browser CLI HTTP clients omit Origin
-    if (origin === 'null') return !!this.policy.allowNullFileOrigin; // SlideBeta opened via file://
+    if (origin === 'null') return !!this.policy.allowNullFileOrigin; // any sandboxed web page can also send "null", so this is off unless the policy file turns it on
+    if (origin === 'slidebeta://app') return true; // SlideBeta for Mac (its page is only ever the bundled app)
     try {
       const u = new URL(origin);
       const base = `${u.protocol}//${u.hostname}`;
@@ -274,6 +317,11 @@ export class SecurityGateway {
     } catch {
       return false;
     }
+  }
+
+  /* Stops a web site that points its own name at 127.0.0.1 from talking to the gateway. */
+  validateHost(host) {
+    return /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(String(host || ''));
   }
 
   checkRateLimit(key = 'global') {

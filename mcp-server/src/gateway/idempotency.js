@@ -37,11 +37,14 @@ export class TransactionCoordinator {
     }
 
     const rollbackSnap = service.captureSnapshot();
+    service.beginStep();
     try {
       const result = await fn();
+      service.endStep();
       if (operationId) this.setCached(operationId, result);
       return result;
     } catch (err) {
+      service.endStep(true);
       service.restoreSnapshot(rollbackSnap);
       throw err;
     }

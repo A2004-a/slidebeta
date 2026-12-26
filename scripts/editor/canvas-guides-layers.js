@@ -149,14 +149,14 @@
   var sp=ev.target.closest&&ev.target.closest('.r > span');var r=sp&&sp.closest('.r');if(!r){lastC.i=-1;return}
   var i=+r.dataset.i,now=Date.now();
   if(lastC.i===i&&now-lastC.t<500){lastC.i=-1;
-   setTimeout(function(){var e=items()[i];if(!e)return;var cur=e.dataset.name||(P.querySelectorAll('.r')[i]&&P.querySelectorAll('.r')[i].querySelector('span').textContent)||'';
-    var v=prompt('Name this object',cur);if(v===null)return;v=v.trim();if(v)e.dataset.name=v;else delete e.dataset.name;commitSafe();
+   setTimeout(async function(){var e=items()[i];if(!e)return;var cur=e.dataset.name||(P.querySelectorAll('.r')[i]&&P.querySelectorAll('.r')[i].querySelector('span').textContent)||'';
+    var v=(await sfPrompt('Name this object',cur));if(v===null)return;v=v.trim();if(v)e.dataset.name=v;else delete e.dataset.name;commitSafe();
     q('.r .sfx25',P).forEach(function(x){x.remove()});q('.r',P).forEach(function(rr){var ee=items()[+rr.dataset.i],s2=rr.querySelector('span');if(ee&&ee.dataset.name&&s2){s2.textContent=ee.dataset.name;s2.setAttribute('data-nm','1')}});aug()},0);
   }else{lastC.i=i;lastC.t=now}
  },true);
  /* visible entry point */
  var tools=document.getElementById('tools'),mt=document.getElementById('mtb');
- if(tools){var b=document.createElement('button');b.className='btn';b.id='sf_layers_btn';b.type='button';b.textContent='☰ Layers';b.title='Layers: list, lock, rename, hide and reorder every object (Alt+F10)';
+ if(tools){var b=document.createElement('button');b.className='btn';b.id='sf_layers_btn';b.type='button';b.textContent='Layers';b.title='Layers: list, lock, rename, hide and reorder every object (Alt+F10)';
   b.onclick=function(){var t=q('#t2 button').filter(function(x){return x.textContent.trim()==='Selection pane'})[0];if(t)t.click()};
   tools.insertBefore(b,mt||tools.children[1]||null)}
  window.sfLayers={aug:aug};

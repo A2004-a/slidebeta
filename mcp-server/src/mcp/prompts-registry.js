@@ -154,9 +154,9 @@ export const PROMPT_DEFINITIONS = [
     description: 'Convert a markdown or bullet outline into a cohesive multi-slide SlideBeta deck using atomic batch_execute calls.',
     argsSchema: {
       outline: z.string().min(1).describe('Markdown headings (# Slide) and bullet points'),
-      theme: z.string().optional().describe('Optional theme (ocean, paper, dusk, midnight, etc.)')
+      theme: z.string().optional().describe('Optional theme (white, ocean, paper, dusk, midnight, etc.)')
     },
-    buildMessages: ({ outline, theme = 'ocean' }) => [
+    buildMessages: ({ outline, theme = 'white' }) => [
       {
         role: 'user',
         content: {

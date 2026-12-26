@@ -16,9 +16,9 @@ dialog.sf-powers-modal[open] {
   max-width: 1060px;
   max-height: 88vh;
   border-radius: 18px;
-  border: 1px solid rgba(255,255,255,0.18);
-  background: #161a26 !important;
-  color: #eef1f6 !important;
+  border: 1px solid var(--ul);
+  background: var(--ub) !important;
+  color: var(--uf) !important;
   box-shadow: 0 24px 64px rgba(0,0,0,0.75), 0 0 1px 1px rgba(255,255,255,0.15);
   padding: 0;
   overflow: hidden;
@@ -33,17 +33,11 @@ dialog.sf-powers-modal[open] {
   justify-content: space-between;
   align-items: center;
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.04);
+  border-bottom: 0;
 }
 .sf-pm-badge {
-  background: linear-gradient(135deg,#6366f1,#ec4899);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  padding: 3px 8px;
-  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
 }
 .sf-pm-pill {
   font-size: 11px;
@@ -53,10 +47,10 @@ dialog.sf-powers-modal[open] {
   color: rgba(255,255,255,0.75);
 }
 .sf-close-btn {
-  background: rgba(255,255,255,0.12) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255,255,255,0.25) !important;
-  border-radius: 50% !important;
+  background: none !important;
+  color: var(--uf) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
   width: 32px !important;
   height: 32px !important;
   font-size: 16px !important;
@@ -70,10 +64,7 @@ dialog.sf-powers-modal[open] {
   line-height: 1 !important;
 }
 .sf-close-btn:hover {
-  background: #ef4444 !important;
-  color: #ffffff !important;
-  transform: scale(1.08) !important;
-  border-color: #ef4444 !important;
+  background: var(--ui) !important;
 }
 
 /* Tabs without ugly scrollbar */
@@ -82,15 +73,14 @@ dialog.sf-powers-modal[open] {
   flex-wrap: wrap;
   gap: 6px;
   padding: 8px 16px;
-  background: rgba(0,0,0,0.25);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid var(--ul);
 }
 .sf-tab-btn {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: rgba(255,255,255,0.7);
-  padding: 8px 12px;
+  color: var(--uf);
+  padding: 6px 12px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -98,14 +88,11 @@ dialog.sf-powers-modal[open] {
   transition: all .15s ease;
 }
 .sf-tab-btn:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.06);
+  background: var(--ui);
 }
 .sf-tab-btn.active {
   color: #fff;
-  background: #8b5cf6;
-  border-color: rgba(255,255,255,0.2);
-  box-shadow: 0 2px 8px rgba(139,92,246,0.4);
+  background: #254bdb;
 }
 .sf-pm-content {
   padding: 20px;
@@ -124,8 +111,8 @@ dialog.sf-powers-modal[open] {
   gap: 16px;
 }
 .sf-card {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: none;
+  border: 1px solid var(--ul);
   border-radius: 12px;
   padding: 16px;
   display: flex;
@@ -134,8 +121,7 @@ dialog.sf-powers-modal[open] {
   transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 .sf-card:hover {
-  border-color: rgba(139,92,246,0.4);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  border-color: var(--up);
 }
 .sf-card-head {
   display: flex;
@@ -155,7 +141,7 @@ dialog.sf-powers-modal[open] {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.45;
-  color: rgba(255,255,255,0.75);
+  color: color-mix(in srgb, var(--uf) 78%, transparent);
 }
 .sf-card-actions {
   display: flex;
@@ -170,10 +156,10 @@ dialog.sf-powers-modal[open] {
   opacity: .75;
 }
 .sf-kbd-tag b {
-  background: rgba(255,255,255,0.12);
+  background: var(--ui);
   padding: 1px 5px;
   border-radius: 3px;
-  border: 1px solid rgba(255,255,255,0.2);
+  border: 1px solid var(--ul);
 }
 .sf-toggle-label {
   display: flex;
@@ -185,7 +171,7 @@ dialog.sf-powers-modal[open] {
 
 /* High-Contrast Custom Buttons (Never White-on-White) */
 .sf-btn-primary {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+  background: #254bdb !important;
   color: #ffffff !important;
   font-weight: 600 !important;
   font-size: 12.5px !important;
@@ -196,7 +182,6 @@ dialog.sf-powers-modal[open] {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  box-shadow: 0 2px 8px rgba(99,102,241,0.3) !important;
   transition: transform .1s ease, filter .15s ease !important;
 }
 .sf-btn-primary:hover {
@@ -204,13 +189,13 @@ dialog.sf-powers-modal[open] {
   transform: translateY(-1px) !important;
 }
 .sf-btn-secondary {
-  background: rgba(255,255,255,0.1) !important;
-  color: #ffffff !important;
+  background: var(--ub) !important;
+  color: var(--uf) !important;
   font-weight: 500 !important;
   font-size: 12.5px !important;
   padding: 6px 12px !important;
   border-radius: 8px !important;
-  border: 1px solid rgba(255,255,255,0.2) !important;
+  border: 1px solid var(--ul) !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -218,16 +203,16 @@ dialog.sf-powers-modal[open] {
   transition: background .15s ease !important;
 }
 .sf-btn-secondary:hover {
-  background: rgba(255,255,255,0.2) !important;
+  background: var(--ui) !important;
 }
 .sf-btn-reaction {
-  background: rgba(255,255,255,0.12) !important;
-  color: #ffffff !important;
+  background: var(--ub) !important;
+  color: var(--uf) !important;
   font-weight: 600 !important;
   font-size: 12px !important;
   padding: 6px 12px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(255,255,255,0.2) !important;
+  border: 1px solid var(--ul) !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -235,7 +220,7 @@ dialog.sf-powers-modal[open] {
   transition: transform .1s ease, background .15s ease !important;
 }
 .sf-btn-reaction:hover {
-  background: rgba(255,255,255,0.25) !important;
+  background: var(--ui) !important;
   transform: scale(1.08) !important;
 }
 
@@ -246,16 +231,15 @@ dialog.sf-powers-modal[open] {
 }
 .sf-hud-table td {
   padding: 5px 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--ul);
 }
 .sf-hud-table kbd {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.2);
+  background: var(--ui);
+  border: 1px solid var(--ul);
   border-radius: 4px;
   padding: 2px 6px;
   font-family: monospace;
   font-size: 11px;
-  color: #fff;
 }
 
 /* ======================================================== */
@@ -328,7 +312,7 @@ dialog.sf-powers-modal[open] {
   max-height: 240px;
   background: rgba(15, 18, 28, 0.92);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.18);
+  border: 1px solid var(--ul);
   border-radius: 14px;
   color: #fff;
   z-index: 99998;
@@ -382,7 +366,7 @@ dialog.sf-powers-modal[open] {
   transform: translateX(-50%);
   background: rgba(16, 20, 32, 0.88);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.18);
+  border: 1px solid var(--ul);
   border-radius: 999px;
   padding: 6px 14px;
   display: flex;
@@ -791,11 +775,11 @@ body.sf-isometric-exploded .fx {
   margin: 10px 0;
 }
 .sf-sfx-btn {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: var(--ub);
+  border: 1px solid var(--ul);
   border-radius: 10px;
   padding: 10px;
-  color: #fff;
+  color: var(--uf);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -806,10 +790,8 @@ body.sf-isometric-exploded .fx {
   transition: all 0.15s ease;
 }
 .sf-sfx-btn:hover {
-  background: rgba(139,92,246,0.3);
-  border-color: #a78bfa;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(139,92,246,0.4);
+  background: var(--ui);
+  border-color: var(--up);
 }
 .sf-sfx-btn:active {
   transform: scale(0.96);

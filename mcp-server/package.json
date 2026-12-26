@@ -1,6 +1,6 @@
 {
   "name": "slidebeta-mcp-server",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Official Model Context Protocol (MCP) STDIO and Streamable HTTP Server & Gateway for SlideBeta Presentation Studio",
   "type": "module",
   "main": "./src/bin.js",
@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "zod-to-json-schema": "^3.25.0"
   },
   "engines": {
     "node": ">=20"

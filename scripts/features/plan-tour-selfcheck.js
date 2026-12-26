@@ -10,8 +10,8 @@ function lum(c){var v=c.map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow
 function rat(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 function hex(c){return'#'+c.map(function(x){return('0'+Math.round(x).toString(16)).slice(-2)}).join('')}
 function dd(a){var s={},o=[];a.forEach(function(c){var k=c.map(Math.round).join();if(!s[k]){s[k]=1;o.push(c)}});return o.slice(0,12)}
-function host(s,i){var cs=getComputedStyle(document.body),v=['--bg','--fg','--ac','--ac2','--cd'].map(function(k){return k+':'+cs.getPropertyValue(k)}).join(';'),el=document.createElement('div');el.className='slide';if(s.th)el.setAttribute('data-th',String(s.th).replace(/[^\w-]/g,''));el.innerHTML=plain(s.h)+(typeof ft==='function'?ft(i):'');
- var h=document.createElement('div');h.style.cssText='position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';h.appendChild(el);document.body.appendChild(h);var c=getComputedStyle(el);el.setAttribute('style',['--bg','--fg','--ac','--ac2','--cd'].map(function(k){return k+':'+c.getPropertyValue(k)}).join(';'));return{h:h,el:el}}
+function host(s,i){var cs=getComputedStyle(document.body),v=['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'].map(function(k){return k+':'+cs.getPropertyValue(k)}).join(';'),el=document.createElement('div');el.className='slide';if(s.th)el.setAttribute('data-th',String(s.th).replace(/[^\w-]/g,''));el.innerHTML=plain(s.h)+(typeof ft==='function'?ft(i):'');
+ var h=document.createElement('div');h.style.cssText='position:fixed;left:-99999px;top:0;width:960px;height:540px;pointer-events:none';h.appendChild(el);document.body.appendChild(h);var c=getComputedStyle(el);el.setAttribute('style',['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'].map(function(k){return k+':'+c.getPropertyValue(k)}).join(';'));return{h:h,el:el}}
 function path(el,root){var p=[];while(el&&el!==root){var k=0,n=el;while(n.previousElementSibling){n=n.previousElementSibling;k++}p.unshift(k);el=el.parentElement}return p}
 function at(root,p){var e=root;for(var i=0;i<p.length&&e;i++)e=e.children[p[i]];return e}
 function own(e){return Array.prototype.some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})}
@@ -48,7 +48,7 @@ function moveBlock(s,ix,dir){var B=blocks(s),a=B.k[ix],b=B.k[ix+dir];if(!a||!b)r
 var RES=null;
 async function run(scopeCur,prog){var idx=scopeCur?[cur]:deck.slides.map(function(s,i){return i}),R={c:[],o:[],m:[],n:idx.length};for(var k=0;k<idx.length;k++){if(prog&&k%4===0){prog(k+1,idx.length);await new Promise(function(r){setTimeout(r)})}var a=analyse(deck.slides[idx[k]],idx[k]);R.c=R.c.concat(a.c);R.o=R.o.concat(a.o);R.m=R.m.concat(a.m)}return R}
 function after(m){render();try{save()}catch(e){}say(m)}
-sfPlan.add('sf_p17','♿ Check','Contrast and reading-order check with one-click fixes',function(p,close){p.classList.add('sf17p');
+sfPlan.add('sf_p17','Check','Contrast and reading-order check with one-click fixes',function(p,close){p.classList.add('sf17p');
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
  function btn(t,f,tt){var b=el('button','btn',t);b.type='button';b.onclick=f;if(tt)b.title=tt;return b}
  function draw(busy){p.textContent='';p.appendChild(el('h4',0,'Contrast and reading order'));
@@ -101,12 +101,16 @@ var G=[
  ['PageUp / PageDown','Previous / next slide'],['Alt+← / Alt+→','Back / forward through the slides you visited'],['Ctrl+G','Go to slide number',1],['Ctrl+J','Find a slide by title or word']]],
 ['Arrange items',[
  ['Alt+G','Show or hide the alignment grid'],['Alt+Shift+1 … 6','Align left, centre, right, top, middle, bottom'],['Alt+Shift+7 / 8','Spread evenly across / down'],['Alt+Shift+9','Select all items on the slide']]],
+['Text, objects and proofing',[
+ ['Ctrl+L / Ctrl+E / Ctrl+R / Ctrl+J','Align left, centre, right, justify (while typing)'],['Ctrl+] / Ctrl+[','Bigger / smaller text'],['Shift+F3','Change case'],['Ctrl+Shift+=','Superscript (Ctrl+=: subscript)'],['Ctrl+T','Font options'],
+ ['Tab / Shift+Tab','Select the next / previous object'],['F2 or Enter','Edit the text of the selected object'],['Ctrl+1','Format shape'],['Ctrl+Shift+C / Ctrl+Shift+V','Copy / paste style'],['Ctrl+Shift+M','New slide at once'],
+ ['F7','Spelling (Shift+F7: thesaurus)'],['Shift+F9','Grid (Alt+F9: guides)'],['Ctrl+F1','Hide or show the ribbon'],['F6','Move between panes']]],
 ['Panels and help',[
- ['Ctrl+K','Search every command (try “help”, “fonts”, “icons”)'],['Alt+T','Open Design Studio'],['Alt+A','Show or hide the Assistant'],['Shift+P','Open Power Studio'],['? or F1','This shortcut sheet']]],
+ ['Ctrl+K','Search every command (try “help”, “fonts”, “icons”)'],['Alt+T','Open Design Studio'],['Shift+P','Open Power Studio'],['? or F1','This shortcut sheet']]],
 ['Presenting',[
  ['Alt+P','Start presenting'],['F5','Present from the first slide (Shift+F5: from this slide)'],['→ / ↓ / Space','Next slide or animation'],['← / ↑','Previous slide'],['Home / End','First / last slide'],
  ['3 then Enter','Jump to slide 3 (any number)'],['N','Speaker notes'],['B or .','Black screen'],['W','White screen'],['L','Laser pointer'],['P / H / E','Pen / highlighter / erase ink'],['C','Next ink colour'],
- ['Z','Magnifier around the pointer'],['O','Overview of all slides'],['T','Talk clock (Shift+T: teleprompter)'],['Esc','Stop presenting']]]
+ ['+ / −','Zoom in and out, drag to move'],['A','Hide or show the pointer'],['S','Stop or restart timings'],['Alt+End / Alt+Home','Next / previous media bookmark'],['F1','All keys while presenting'],['Z','Magnifier around the pointer'],['O','Overview of all slides'],['T','Talk clock (Shift+T: teleprompter)'],['Esc','Stop presenting']]]
 ];
 function keysOf(s,ctrlOnly){ /* "Alt+Shift+1 … 6" -> array of key-cap labels per alternative */
  return s.split(/ \/ | or /).map(function(a){return a.split('+').map(function(k){k=k.trim();
@@ -115,7 +119,7 @@ function plainKeys(s,c){return keysOf(s,c).map(function(a){return a.join(mac?' '
 
 /* ---------- the sheet ---------- */
 var dlg=el('dialog');dlg.id='sf_ks';dlg.setAttribute('aria-labelledby','sf_ks_t');
-dlg.innerHTML='<div class="kh"><b id="sf_ks_t">Keyboard shortcuts</b><button type="button" class="kbtn" id="sf_ks_tour">🧭 Take the tour</button><button type="button" class="kbtn" id="sf_ks_x">Close</button></div>'
+dlg.innerHTML='<div class="kh"><b id="sf_ks_t">Keyboard shortcuts</b><button type="button" class="kbtn" id="sf_ks_tour">Take the tour</button><button type="button" class="kbtn" id="sf_ks_x">Close</button></div>'
 +'<div class="kt"><input type="search" id="sf_ks_q" placeholder="Search: save, slide, laser, Alt…" aria-label="Search shortcuts" autocomplete="off"><button type="button" class="kbtn" id="sf_ks_find" aria-pressed="false" title="Press any key combination to see what it does">⌨ Press keys to find</button></div>'
 +'<div class="kb" id="sf_ks_b" aria-live="polite"></div>'
 +'<div class="kt" style="border-top:1px solid var(--ul,#8885);border-bottom:0"><button type="button" class="kbtn" id="sf_ks_copy">Copy as text</button><button type="button" class="kbtn" id="sf_ks_print">Print / save as PDF</button><button type="button" class="kbtn" id="sf_ks_help">More help and tips</button></div>'
@@ -176,7 +180,6 @@ var STEPS=[
  {t:'#tools',h:'The tool row',x:'Add shapes, charts, icons, links and more. It scrolls sideways, so swipe or scroll to see every tool.'},
  {t:'#dsb',soft:1,h:'Design Studio',x:'Themes, colours, fonts and layouts for the whole deck. Press <kbd>Alt</kbd>+<kbd>T</kbd>, or find “Design” in the top bar (under ⋯ More on a narrow window).'},
  {t:'#sf_p17_btn',soft:1,h:'Accessibility check',x:'Open “More tools ▾”, then “♿ Check”. It finds low-contrast text, wrong reading order, missing titles and pictures without alt text, and fixes most of them in one click.'},
- {t:'#cbt',h:'Assistant',x:'Ask for slides, rewrites or fixes in plain words. Shortcut: <kbd>Alt</kbd>+<kbd>A</kbd>.'},
  {t:null,h:'Find any command',x:'Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Mac) and type what you want, such as “fonts”, “export” or “present”.'},
  {t:'#play',h:'Present',x:'Start the show with this button, <kbd>Alt</kbd>+<kbd>P</kbd> or <kbd>F5</kbd>. While presenting, <kbd>N</kbd> shows notes, <kbd>L</kbd> is a laser and <kbd>B</kbd> blanks the screen.'},
  {t:'#sf_p18_btn',soft:1,h:'Help is one key away',x:'Press <kbd>?</kbd> any time for the searchable shortcut sheet. You can print it or copy it as text.',last:1}
@@ -217,7 +220,6 @@ function onkey(e){if(!running)return;
 function start(manual){if(running||inPres())return;try{sfPlan.closeAll()}catch(e){}
  var o=Q('sf18_nudge');if(o)o.remove();if(dlg.open)dlg.close();
  doc.querySelectorAll('dialog[open]').forEach(function(d){try{d.close()}catch(e){}});
- var bar=Q('cbt');
  live=STEPS.filter(function(s){return!s.t||s.soft||target(s)});ix=0;if(!live.length)return;running=true;prevFocus=doc.activeElement;
  shield=el('div');shield.id='sf18_shield';hole=el('div');hole.id='sf18_hole';card=el('div');card.id='sf18_card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
  var lv=el('div');lv.id='sf18_live';lv.setAttribute('aria-live','polite');lv.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
@@ -230,7 +232,7 @@ function stop(mark){if(!running)return;running=false;removeEventListener('keydow
 /* ---------- toolbar button (also found by Ctrl+K) ---------- */
 try{sfPlan.add('sf_p18','? Help','Tour and keyboard shortcuts',function(p,close){
  p.insertAdjacentHTML('beforeend','<h4>Help</h4>');
- [['🧭 Take the 1-minute tour',function(){close();setTimeout(function(){start(true)},60)}],['⌨ Keyboard shortcuts  (?)',function(){close();openSheet()}],['📖 More help and tips',function(){close();var h=Q('hlp');if(h)h.showModal()}]].forEach(function(x){
+ [['Take the 1-minute tour',function(){close();setTimeout(function(){start(true)},60)}],['⌨ Keyboard shortcuts  (?)',function(){close();openSheet()}],['More help and tips',function(){close();var h=Q('hlp');if(h)h.showModal()}]].forEach(function(x){
   var b=el('button','sfp-i',x[0]);b.type='button';b.onclick=x[1];p.appendChild(b)})})}catch(e){}
 
 /* ---------- offering the tour once ---------- */
@@ -248,7 +250,7 @@ window.sfKeys={open:openSheet,list:G,text:asText};
 }catch(e){try{console.error('plan18',e)}catch(_){}}})();
 ;
 /* JS#292 id=sf-p18-help (L31309-31309) */
-(()=>{try{const hp=document.querySelector('#hlp');if(hp&&!hp.querySelector('[data-p18]'))hp.insertAdjacentHTML('beforeend','<table data-p18><tr><td>First-run tour and shortcut sheet</td><td>New decks start with a one-minute spotlight tour of the real controls (slides, canvas, Format, tool row, Design Studio, accessibility check, Assistant, Ctrl/⌘+K, Present). Existing users are offered it once. Replay it from “? Help”. Press ? or F1 for a searchable shortcut sheet that adapts to Mac or Windows, can find a shortcut by pressing the keys, and can be copied or printed as a one-page PDF.</td></tr></table>')}catch(e){}})();
+(()=>{try{const hp=document.querySelector('#hlp');if(hp&&!hp.querySelector('[data-p18]'))hp.insertAdjacentHTML('beforeend','<table data-p18><tr><td>First-run tour and shortcut sheet</td><td>New decks start with a one-minute spotlight tour of the real controls (slides, canvas, Format, tool row, Design Studio, accessibility check, Ctrl/⌘+K, Present). Existing users are offered it once. Replay it from “? Help”. Press ? or F1 for a searchable shortcut sheet that adapts to Mac or Windows, can find a shortcut by pressing the keys, and can be copied or printed as a one-page PDF.</td></tr></table>')}catch(e){}})();
 ;
 /* JS#293 id=sf_p19_js (L31339-31383) */
 /* Plan step 19 · UI themes (light, dark, follow system, midnight, sepia, two high-contrast sets), interface scale 100/115/130 %, stronger focus rings, reduced motion.
@@ -290,7 +292,7 @@ function build(p,close){p.textContent='';
  [['f','Strong focus rings (clear keyboard outline)'],['m','Reduce motion in the editor']].forEach(function(x){var l=document.createElement('label');l.className='sf19t';var c=document.createElement('input');c.type='checkbox';c.checked=!!st[x[0]];
   c.onchange=function(){st[x[0]]=c.checked?1:0;save();apply()};l.append(c,document.createTextNode(x[1]));p.appendChild(l)});
  var r=document.createElement('button');r.type='button';r.className='sfp-i';r.textContent='↺ Reset display settings';r.onclick=function(){st={t:'',s:'100',f:0,m:rmSys?1:0};S={t:''};try{localStorage.removeItem(KEY);localStorage.removeItem('slidebeta-ui')}catch(e){}R.removeAttribute('data-uit');R.removeAttribute('data-theme');var b=document.getElementById('mode');if(b)b.textContent=matchMedia('(prefers-color-scheme:dark)').matches?'Light UI':'Dark UI';apply();say('Display settings reset');build(p,close)};p.appendChild(r)}
-sfPlan.add('sf_p19','🎨 Display','Themes, interface size and high contrast',function(p,close){build(p,close)});
+sfPlan.add('sf_p19','Display','Themes, interface size and high contrast',function(p,close){build(p,close)});
 apply();
 window.sfUI={state:function(){return JSON.parse(JSON.stringify(st))},set:function(o){for(var k in o)st[k]=o[k];save();apply()},themes:THEMES};
 }catch(e){try{console.error('plan19',e)}catch(_){}}})();

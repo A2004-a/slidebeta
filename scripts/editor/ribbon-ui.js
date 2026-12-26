@@ -39,9 +39,9 @@
   for(var i=0;i<bs.length;i++){var b=bs[i];if(rb.contains(b))continue;if(norm(b.textContent)===txt||norm(b.title)===txt)return{el:b,lab:lab}}
   return null}
  var TABS={
- File:[['Project',['Save project','Open project','Import .pptx','New deck','Backups','Restore points','🕘 Versions','Snapshots']],
-       ['Export',['PowerPoint (.pptx)','Print / PDF','PNG images (.zip)','Web page (.html)','Notes & handouts','Outline (.md)','Markdown (.md)','Slide → PNG','⬇ Export+','Open PowerPoint']],
-       ['Templates',['⭐ Save as template...','📚 My saved templates']]],
+ File:[['Project',['Save project','Open project','Import .pptx','New deck','Backups','Restore points','Versions','Snapshots']],
+       ['Export',['PowerPoint (.pptx)','Print / PDF','PNG images (.zip)','Web page (.html)','Notes & handouts','Outline (.md)','Markdown (.md)','Slide → PNG','Export+','Open PowerPoint']],
+       ['Templates',['Save as template...','My saved templates']]],
  Home:[['Slides',['+ New slide','Blank','Duplicate','Delete','Change layout','Reset layout','Free layout','Hide / show slide','Move up','Move down']],
        ['Font',[['B','B','#fmt'],['I','I','#fmt'],['U','U','#fmt'],'A−','A+','Aa Case','Clear format','Text glow',['Shadow','Shadow','#fmt']]],
        ['Paragraph',[['Left','⇤','#fmt'],['Center','↔','#fmt'],['Right','⇥','#fmt'],['• List','• List','#fmt'],['1. List','1. List','#fmt'],'• ⇄ 1.',['Line +','Line +','#fmt'],['Line −','Line −','#fmt'],['Space +','Space +','#fmt'],['Space −','Space −','#fmt']]],
@@ -49,37 +49,38 @@
        ['Arrange',['⇤ Left','↔ Centre','⇥ Right','⤒ Top','↕ Middle','⤓ Bottom','Spread ↔','Spread ↕','Same size','Centre on slide','Tidy to grid']],
        ['Clipboard',['Copy item','Paste item','Format painter','Copy style','Paste style','Copy size','Paste size']],
        ['Editing',['Find & replace','Select all','Selection pane','Eyedropper','Fix spelling']]],
- Insert:[['Slides',['+ New slide','Blank','+ Agenda slide','Reuse slides from file…','🖼 Image slides','⚡ From a sentence']],
-       ['Images',['+ Image','🖼 Add photos','🖼 AI picture','#sfwebbtn','#sfwikibtn','#sfaiimgbtn','Logo','🎨 Theme from picture']],
+ Insert:[['Slides',['+ New slide','Blank','+ Agenda slide','Reuse slides from file…','Image slides','From a sentence']],
+       ['Images',['+ Image','Add photos','#sfwebbtn','#sfwikibtn','Logo','Theme from picture']],
        ['Picture format',[]],
-       ['Illustrations',['+ Box','+ Circle','+ Line','+ More shapes','✦ SmartArt','◇ Icons','+ Symbol','+ Diagram','+ QR code']],
-       ['Tables & charts',[['+ Table','+ Table','#fmt'],'+ Chart','+ Line chart',['+ Pie','+ Pie','#fmt'],['+ Bars','+ Bars','#fmt'],['+ Donut','+ Donut','#fmt'],['+ Gauge','+ Gauge','#fmt'],['+ Radar','+ Radar','#fmt'],['+ Area','+ Area','#fmt'],'Paste as table','Table → graph','📊 Graph data','▦ Data grid']],
-       ['Text',['+ Text','✦ WordArt','+ Equation','+ Code block','+ Date','+ Sticky note','Footer / numbers','+ Word cloud','+ Countdown']],
-       ['Links',['🔗 Link','↪ Slide link','🎯 Hotspot','🔗 Links','🔗 Live data']],
-       ['Media',['+ Video / audio','🎙 Record narration','📷 Camera bubble']]],
- Design:[['Themes',['🎨 Theme gallery','🎨 Colours','Aa Fonts','🎨 Display']],
+       ['Illustrations',['+ Box','+ Circle','+ Line','+ More shapes','SmartArt','◇ Icons','+ Symbol','+ Diagram','+ QR code']],
+       ['Tables & charts',[['+ Table','+ Table','#fmt'],'+ Chart','+ Line chart',['+ Pie','+ Pie','#fmt'],['+ Bars','+ Bars','#fmt'],['+ Donut','+ Donut','#fmt'],['+ Gauge','+ Gauge','#fmt'],['+ Radar','+ Radar','#fmt'],['+ Area','+ Area','#fmt'],'Paste as table','Table → graph','Graph data','▦ Data grid']],
+       ['Text',['+ Text','WordArt','+ Equation','+ Code block','+ Date','+ Sticky note','Footer / numbers','+ Word cloud','+ Countdown']],
+       ['Links',['Link','↪ Slide link','Hotspot','Links','Live data']],
+       ['Media',['+ Video / audio','Record narration','Camera bubble']]],
+ Draw:[],
+ Design:[['Themes',['Theme gallery','Colours','Aa Fonts','Display']],
        ['Background',['Background image','Background → all slides','Random background','Remove background']],
        ['Customize',['▭ Slide size','▦ Layout','#sfM','▦ Grid','Guides']],
-       ['Designer',['✨ Fix my slide','#sfdpbtn','Contrast check','#sfbk','🎨 Brand kit']]],
+       ['Designer',['Fix my slide','#sfdpbtn','Contrast check','#sfbk','Brand kit']]],
  Transitions:[['Transition',[]],
        ['Timing',['Use timings: off','Rehearse timings','⏺ Time each slide','#aub','Loop show: off']],
        ['Morph',['⇄ Morph']]],
  Animations:[['Animation',[['Animate slide','Animate slide','#fmt'],['Preview','Preview animations','#fmt'],['Clear','Clear animations','#fmt']]],
        ['Advanced',['Animation pane','Selection pane']]],
  'Slide Show':[['Start',['▶ From start','#play','#sfpv','▶ Custom show…','Loop show: off','Talk length: off','Focus mode']],
-       ['Set up',['Use timings: off','🎙 Record narration','Hide / show slide','Go to next labelled','● Label slide']],
-       ['Presenter aids',['#sfcam','#sfcoach','#sftp','🔊 Read notes: off','🎤 Speaker coach: off']]],
+       ['Set up',['Use timings: off','Record narration','Hide / show slide','Go to next labelled','● Label slide']],
+       ['Presenter aids',['#sfcam','#sfcoach','#sftp','Read notes: off','Speaker coach: off']]],
  Review:[['Proofing',['Fix spelling','Spellcheck','Stats','Contrast check']],
-       ['Comments',['💬 Comments','👁 Review','Insights']],
-       ['Accessibility',['♿ Check','♿ Accessibility','Alt text','Picture descriptions','#sfalt','#sfA']],
-       ['AI review',['#sfdoc','#sfcsbtn','#sftb-qa','#sftb-rc','#sftr','#sfrw','#sfsn']],
+       ['Comments',['Comments','Review','Insights']],
+       ['Accessibility',['Check','Accessibility','Alt text','Picture descriptions','#sfalt','#sfA']],
        ['Deck',['Deck check','#sfchk','Compress pictures']]],
- View:[['Views',['#srb','#sfM','Focus mode','🕘 Versions']],
+ View:[['Views',['#srb','#sfM','Focus mode','Versions']],
        ['Show',['#gdb','Guides','Selection pane']],
-       ['Window',['#mode','🎨 Display','#sf_p18_btn','? Help','Toolbar: Comfortable','Reset toolbar']],
-       ['Tools',['#cmb','#sfstudiobtn','#sf_powers_btn','#sfprobtn']]]
+       ['Window',['#mode','Display','#sf_p18_btn','? Help','Toolbar: Comfortable','Reset toolbar']],
+       ['Tools',['#cmb','#sf_powers_btn']]],
+ Record:[]
  };
- var ORDER=['File','Home','Insert','Design','Transitions','Animations','Slide Show','Review','View'];
+ var ORDER=['File','Home','Insert','Draw','Design','Transitions','Animations','Slide Show','Record','Review','View'];
  var tabs=document.createElement('div');tabs.className='rt';tabs.setAttribute('role','tablist');
  var bodyWrap=document.createElement('div');bodyWrap.className='rb-wrap';
  var arrL=document.createElement('button');arrL.type='button';arrL.className='rb-arr l';arrL.setAttribute('aria-label','Scroll ribbon left');arrL.textContent='‹';
@@ -110,7 +111,7 @@
  q('↶','Undo (Ctrl+Z)',function(){var f=find('#un');f&&f.el.click()});
  var uh=q('▾','Undo history steps',function(ev){ev.stopPropagation();if(window.sfStudioV4&&window.sfStudioV4.toggleUndoMenu)window.sfStudioV4.toggleUndoMenu(uh)});uh.id='sf_undo_hist';uh.style.padding='2px 5px';
  q('↷','Redo (Ctrl+Y)',function(){var f=find('#re');f&&f.el.click()});
- q('🔍 Find','Find a command',function(){var f=find('#cmb');f&&f.el.click()});
+ q('Find','Find a command',function(){var f=find('#cmb');f&&f.el.click()});
  q('Classic','Switch between the ribbon and the classic toolbar',function(){st.classic=!st.classic;save();apply()});
  function transSel(){var ss=document.querySelectorAll('header select');for(var i=0;i<ss.length;i++){var o=ss[i].options;for(var j=0;j<o.length;j++)if(/^no trans/i.test(o[j].text))return ss[i]}return null}
  function render(){

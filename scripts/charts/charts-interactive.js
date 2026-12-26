@@ -8,10 +8,10 @@ const S={c:null,i:-1,s:0,tab:'p'};let drag=null,T=0;
 const fam=t=>t==='bar'||t==='hbar'||t==='waterfall'||t==='histogram'||t==='combo'?'b':t==='line'||t==='area'||t==='scatter'||t==='bubble'?'l':'p';
 const rj=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
 const pad=(a,n)=>Array.from({length:n},(_,k)=>a[k]==null?'':a[k]);
-const getData=c=>{const L=(c.dataset.l||'').split('|'),V=(c.dataset.v||'').split('|').map(Number),n=V.length;return{L,V,C:pad((c.dataset.c||'').split('|'),n),W:pad((c.dataset.pw||'').split('|'),n),S2:c.dataset.s2!=null?pad((c.dataset.s2||'').split('|'),n):null,S3:c.dataset.s3!=null?pad((c.dataset.s3||'').split('|'),n):null}};
-const KS=d=>['L','V','C','W','S2','S3'].filter(k=>d[k]);
-const ns=c=>c.dataset.s3!=null?3:c.dataset.s2!=null?2:1;
-const vs=d=>S.s===1&&d.S2?d.S2:S.s===2&&d.S3?d.S3:d.V;
+const getData=c=>{const L=(c.dataset.l||'').split('|'),V=(c.dataset.v||'').split('|').map(Number),n=V.length;return{L,V,C:pad((c.dataset.c||'').split('|'),n),W:pad((c.dataset.pw||'').split('|'),n),...sfXS(c,k=>pad((c.dataset[k]||'').split('|'),n))}};
+const KS=d=>['L','V','C','W',...sfSK.map(k=>k.toUpperCase())].filter(k=>d[k]);
+const ns=sfSN;
+const vs=d=>S.s>0&&d['S'+(S.s+1)]||d.V;
 const names=c=>{const a=(c.dataset.sn||'').split('|');return[0,1,2].map(k=>(a[k]||'').trim()||('Series '+(k+1)))};
 const scol=c=>pad((c.dataset.sc||'').split('|'),3);
 const later=()=>{clearTimeout(T);T=setTimeout(()=>{T=0;try{commit()}catch(e){}},160)};
@@ -23,7 +23,7 @@ window.sfChartDraw=c=>{const g=window.__sfDrag,L=(c.dataset.l||'').split('|'),V=
 const put=(c,d)=>{c.dataset.l=d.L.join('|');c.dataset.v=d.V.join('|');
  const cc=d.C.join('|');cc.replace(/\|/g,'')?c.dataset.c=cc:c.removeAttribute('data-c');
  const pp=d.W.join('|');pp.replace(/\|/g,'')?c.dataset.pw=pp:c.removeAttribute('data-pw');
- if(d.S2)c.dataset.s2=d.S2.join('|');else c.removeAttribute('data-s2');if(d.S3)c.dataset.s3=d.S3.join('|');else c.removeAttribute('data-s3');
+ sfSK.forEach(k=>{const a=d[k.toUpperCase()];if(a)c.dataset[k]=a.join('|');else c.removeAttribute('data-'+k)});
  sfChartDraw(c);hl();later()};
 const setY=(c,k,v)=>{const Y=rj(c.dataset.y)||{};if(v==null)delete Y[k];else Y[k]=v;Object.keys(Y).length?c.dataset.y=JSON.stringify(Y):c.removeAttribute('data-y');sfChartDraw(c);hl();later()};
 const hex=col=>{const m=String(col).match(/[\d.]+/g)||[0,0,0];return'#'+m.slice(0,3).map(n=>(Math.round(+n)).toString(16).padStart(2,'0')).join('')};
@@ -105,7 +105,7 @@ const pick=dl=>{const c=S.c;if(!c)return;const n=getData(c).V.length;S.i=((S.i<0
 q('#s10pp').onclick=()=>pick(-1);q('#s10pn').onclick=()=>pick(1);
 const mv=dl=>{const x=cur();if(!x)return;const j=x.i+dl,n=x.d.V.length;if(j<0||j>=n)return;KS(x.d).forEach(k=>{const a=x.d[k];[a[x.i],a[j]]=[a[j],a[x.i]]});S.i=j;put(x.c,x.d);fill()};
 q('#s10mp').onclick=()=>mv(-1);q('#s10mn').onclick=()=>mv(1);
-q('#s10ad').onclick=()=>{const x=cur();if(!x)return;if(x.d.V.length>=12)return st('A graph can have up to 12 portions');KS(x.d).forEach(k=>x.d[k].splice(x.i+1,0,k==='L'?'New':(k==='V'||k==='S2'||k==='S3')?x.d[k][x.i]:''));S.i=x.i+1;put(x.c,x.d);fill();st('Portion added: change its label and value in the panel')};
+q('#s10ad').onclick=()=>{const x=cur();if(!x)return;if(x.d.V.length>=40)return st('A graph can have up to 40 portions');KS(x.d).forEach(k=>x.d[k].splice(x.i+1,0,k==='L'?'New':(k==='V'||/^S\d/.test(k))?x.d[k][x.i]:''));S.i=x.i+1;put(x.c,x.d);fill();st('Portion added: change its label and value in the panel')};
 q('#s10dl').onclick=()=>{const x=cur();if(!x)return;if(x.d.V.length<=2)return st('A graph needs at least two portions');KS(x.d).forEach(k=>x.d[k].splice(x.i,1));S.i=Math.min(x.i,x.d.V.length-1);put(x.c,x.d);fill()};
 /* ---- whole graph ---- */
 const on=(el,f)=>{el.oninput=f};
@@ -134,11 +134,11 @@ new MutationObserver(()=>{if(!P.hidden&&(!S.c||!S.c.isConnected))close()}).obser
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&!document.querySelector('dialog[open]')&&!(e.target.closest&&e.target.closest('#sf10p input[type=text]')))close()});
 /* quick button next to 📊 Graph data */
 const tl=q('#tools'),gdq=q('#gdq');
-if(tl&&gdq&&!q('#gsq')){const b=document.createElement('button');b.className='btn';b.id='gsq';b.textContent='🎛 Edit graph';b.title='Edit one bar, slice or dot, or the whole graph: size, colours, width, text';b.hidden=gdq.hidden;
+if(tl&&gdq&&!q('#gsq')){const b=document.createElement('button');b.className='btn';b.id='gsq';b.textContent='Edit graph';b.title='Edit one bar, slice or dot, or the whole graph: size, colours, width, text';b.hidden=gdq.hidden;
  b.onmousedown=e=>e.preventDefault();
  b.onclick=()=>{const s=(typeof sel!=='undefined'&&sel&&sel.isConnected)?sel:null,c=(s&&(s.closest('.chart')||(s.querySelector&&s.querySelector('.chart'))))||fr.querySelector('.slide .chart');if(!c)return st('This slide has no graph yet');open(c,-1,'g')};
  gdq.after(b);new MutationObserver(()=>{b.hidden=!fr.querySelector('.chart')}).observe(fr,{childList:true,subtree:true});b.hidden=!fr.querySelector('.chart')}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Edit any part of a graph</h4><table><tr><td>Tap a bar, slice or dot</td><td>Opens the editor for that part: label, value (with slider), colour, width / thickness / pull-out, move, add, delete. Use ‹ Pick › when a part is too small to tap</td></tr><tr><td>Drag a bar or a line dot up or down</td><td>Changes its height directly (hbar: drag sideways)</td></tr><tr><td>🎛 Edit graph → Whole graph</td><td>Type, width and height in pixels, bar width, corners, donut hole, line and dot size, text size and colour, background, reset</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Edit any part of a graph</h4><table><tr><td>Tap a bar, slice or dot</td><td>Opens the editor for that part: label, value (with slider), colour, width / thickness / pull-out, move, add, delete. Use ‹ Pick › when a part is too small to tap</td></tr><tr><td>Drag a bar or a line dot up or down</td><td>Changes its height directly (hbar: drag sideways)</td></tr><tr><td>Edit graph → Whole graph</td><td>Type, width and height in pixels, bar width, corners, donut hole, line and dot size, text size and colour, background, reset</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 10',err)}})();
 ;
 /* JS#136 (L20260-20367) */
@@ -200,41 +200,38 @@ window.sfChartDraw=c=>{if(isMulti(c))c.querySelector('svg').innerHTML=multi(c);e
 const ch=window.sfCh10,P=q('#sf10p'),rc=q('#s10rc');
 if(ch&&P&&rc){
  const w=document.createElement('div');w.id='s11';w.style.cssText='display:grid;gap:7px;border-top:1px solid var(--ul);padding-top:7px';
- w.innerHTML='<div class="r"><label><span>Series</span><select id="s11n" aria-label="How many data series"><option value="1">1 (single)</option><option value="2">2 series</option><option value="3">3 series</option></select></label><label id="s11ml"><span style="min-width:0">Layout</span><select id="s11m" aria-label="Side by side or stacked"><option value="group">Side by side</option><option value="stack">Stacked</option></select></label></div>'
- +[0,1,2].map(k=>'<div class="r s11r" data-k="'+k+'"><label class="g"><span>Name '+(k+1)+'</span><input type="text" maxlength="16" data-n="'+k+'" aria-label="Name of series '+(k+1)+'"></label><label><span style="min-width:0">Colour</span><input type="color" data-c="'+k+'" aria-label="Colour of series '+(k+1)+'"></label></div>').join('')
- +'<details id="s11d"><summary style="cursor:pointer">Edit all series as a table</summary><textarea id="s11ta" rows="5" spellcheck="false" aria-label="All series as a table" style="width:100%;margin-top:6px;background:var(--ui);color:inherit;border:1px solid var(--ul);border-radius:7px;padding:6px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea><div class="r"><button type="button" id="s11ap">Apply table</button><span class="hint">One line per point: Label, then 1–3 numbers. Pasting from Excel works.</span></div></details>';
+ w.innerHTML='<div class="r"><label><span>Series</span><select id="s11n" aria-label="How many data series"><option value="1">1 (single)</option>'+sfSK.map((_,k)=>'<option value="'+(k+2)+'">'+(k+2)+' series</option>').join('')+'</select></label><label id="s11ml"><span style="min-width:0">Layout</span><select id="s11m" aria-label="Side by side or stacked"><option value="group">Side by side</option><option value="stack">Stacked</option><option value="pct">100% stacked</option></select></label></div>'
+ +[0].concat(sfSK).map((_,k)=>'<div class="r s11r" data-k="'+k+'"><label class="g"><span>Name '+(k+1)+'</span><input type="text" maxlength="16" data-n="'+k+'" aria-label="Name of series '+(k+1)+'"></label><label><span style="min-width:0">Colour</span><input type="color" data-c="'+k+'" aria-label="Colour of series '+(k+1)+'"></label></div>').join('')
+ +'<details id="s11d"><summary style="cursor:pointer">Edit all series as a table</summary><textarea id="s11ta" rows="5" spellcheck="false" aria-label="All series as a table" style="width:100%;margin-top:6px;background:var(--ui);color:inherit;border:1px solid var(--ul);border-radius:7px;padding:6px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea><div class="r"><button type="button" id="s11ap">Apply table</button><span class="hint">One line per point: Label, then 1 to 12 numbers. Pasting from Excel works.</span></div></details>';
  rc.parentElement.before(w);
- const C=()=>ch.S.c,ns=c=>c.dataset.s3!=null?3:c.dataset.s2!=null?2:1;
- const pad3=a=>[0,1,2].map(k=>a[k]||'');
+ const C=()=>ch.S.c,ns=sfSN;
+ const pad3=a=>Array.from({length:12},(_,k)=>a[k]||'');
  const redraw=c=>{sfChartDraw(c);ch.fill();ch.later()};
  const rY=c=>rj(c.dataset.y)||{};
  const hexOf=(c,k)=>{const el=c.querySelector('[data-ps="'+k+'"]');if(!el)return'#2d5bff';const m=(getComputedStyle(el).fill||'').match(/[\d.]+/g)||[0,0,0];return'#'+m.slice(0,3).map(n=>Math.round(+n).toString(16).padStart(2,'0')).join('')};
  ch.onFill=(c,skip)=>{const n=ns(c),t=c.dataset.ct,Y=rY(c);
   q('#s11n').value=String(n);
-  q('#s11ml').classList.toggle('hid',n<2||!(t==='bar'||t==='area'));q('#s11m').value=Y.mode==='stack'?'stack':'group';
+  q('#s11ml').classList.toggle('hid',n<2||!/^(bar|hbar|area)$/.test(t));q('#s11m').value=/^(stack|pct)$/.test(Y.mode)?Y.mode:'group';
   const sn=pad3((c.dataset.sn||'').split('|')),sc=pad3((c.dataset.sc||'').split('|'));
   w.querySelectorAll('.s11r').forEach(r=>{const k=+r.dataset.k;r.classList.toggle('hid',k>=n);const ti=r.querySelector('[data-n]'),ci=r.querySelector('[data-c]');if(document.activeElement!==ti)ti.value=sn[k];if(skip!==ci)ci.value=sc[k]||hexOf(c,k)});
-  const ta=q('#s11ta');if(document.activeElement!==ta){const L=(c.dataset.l||'').split('|'),a=[(c.dataset.v||'').split('|'),n>1?(c.dataset.s2||'').split('|'):null,n>2?(c.dataset.s3||'').split('|'):null].filter(Boolean);ta.value=L.map((l,i)=>[l].concat(a.map(x=>x[i]||0)).join(', ')).join('\n')}};
+  const ta=q('#s11ta');if(document.activeElement!==ta){const L=(c.dataset.l||'').split('|'),a=['v',...sfSK].slice(0,n).map(k=>(c.dataset[k]||'').split('|'));ta.value=L.map((l,i)=>[l].concat(a.map(x=>x[i]||0)).join(', ')).join('\n')}};
  q('#s11n').onchange=()=>{const c=C();if(!c)return;const n=+q('#s11n').value,V=(c.dataset.v||'').split('|').map(Number);
-  if(n>=2&&c.dataset.s2==null)c.dataset.s2=V.map(v=>r1((v||0)*.7)).join('|');
-  if(n>=3&&c.dataset.s3==null)c.dataset.s3=V.map(v=>r1((v||0)*.5)).join('|');
-  if(n<3)c.removeAttribute('data-s3');if(n<2)c.removeAttribute('data-s2');
-  if(n>1&&!MULTI.test(c.dataset.ct)){c.dataset.ct='bar';c.removeAttribute('data-pw')}
-  if(ch.S.s>=n)ch.S.s=0;redraw(c);if(n>1)st(n+' series: tap a bar or dot, then pick the series with the 1 / 2 / 3 buttons')};
- q('#s11m').onchange=()=>{const c=C();if(!c)return;const Y=rY(c);if(q('#s11m').value==='stack')Y.mode='stack';else delete Y.mode;Object.keys(Y).length?c.dataset.y=JSON.stringify(Y):c.removeAttribute('data-y');redraw(c)};
+  sfSK.forEach((k,i)=>{if(i+2>n)c.removeAttribute('data-'+k);else if(c.dataset[k]==null)c.dataset[k]=V.map(v=>r1((v||0)*[.7,.5,.85,.35,.6,.95,.45,.75,.3,.9,.55][i])).join('|')});
+  if(n>1&&!MULTI.test(c.dataset.ct)&&c.dataset.ct!=='hbar'){c.dataset.ct='bar';c.removeAttribute('data-pw')}
+  if(ch.S.s>=n)ch.S.s=0;redraw(c);if(n>1)st(n+' series: tap a bar or dot, then pick the series with the series buttons')};
+ q('#s11m').onchange=()=>{const c=C();if(!c)return;const Y=rY(c);if(q('#s11m').value!=='group')Y.mode=q('#s11m').value;else delete Y.mode;Object.keys(Y).length?c.dataset.y=JSON.stringify(Y):c.removeAttribute('data-y');redraw(c)};
  w.addEventListener('input',e=>{const c=C();if(!c)return;const tg=e.target;
   if(tg.dataset&&tg.dataset.n!=null){const a=pad3((c.dataset.sn||'').split('|'));a[+tg.dataset.n]=tg.value.replace(/\|/g,'/').trim();const j=a.join('|');j.replace(/\|/g,'')?c.dataset.sn=j:c.removeAttribute('data-sn');sfChartDraw(c);ch.hl();ch.later()}
   else if(tg.dataset&&tg.dataset.c!=null){const a=pad3((c.dataset.sc||'').split('|'));a[+tg.dataset.c]=tg.value;c.dataset.sc=a.join('|');sfChartDraw(c);ch.hl();ch.later()}});
  q('#s11ap').onclick=()=>{const c=C();if(!c)return;const rows=[];
   q('#s11ta').value.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const p=l.includes('\t')?l.split('\t'):l.includes(';')&&!l.includes(',')?l.split(';'):l.split(',');if(p.length<2)return;
-   const lab=p[0].trim().replace(/\|/g,'/').slice(0,24),v=p.slice(1,4).map(x=>{const f=parseFloat(String(x).replace(/[^0-9.\-]/g,''));return isFinite(f)&&f>=0?f:0});if(lab)rows.push([lab,v])});
+   const lab=p[0].trim().replace(/\|/g,'/').slice(0,24),v=p.slice(1,13).map(x=>{const f=parseFloat(String(x).replace(/[^0-9.\-]/g,''));return isFinite(f)?f:0});if(lab)rows.push([lab,v])});
   if(rows.length<2)return st('Need at least two lines, like  Q1, 10, 7');
-  const R=rows.slice(0,12),k=Math.max(...R.map(r=>r[1].length));
+  const R=rows.slice(0,40),k=Math.max(...R.map(r=>r[1].length));
   c.dataset.l=R.map(r=>r[0]).join('|');c.dataset.v=R.map(r=>r[1][0]).join('|');
-  if(k>=2)c.dataset.s2=R.map(r=>r[1][1]||0).join('|');else c.removeAttribute('data-s2');
-  if(k>=3)c.dataset.s3=R.map(r=>r[1][2]||0).join('|');else c.removeAttribute('data-s3');
+  sfSK.forEach((q,i)=>{if(k>=i+2)c.dataset[q]=R.map(r=>r[1][i+1]||0).join('|');else c.removeAttribute('data-'+q)});
   c.removeAttribute('data-c');c.removeAttribute('data-pw');
-  if(k>=2&&!MULTI.test(c.dataset.ct))c.dataset.ct='bar';
+  if(k>=2&&!MULTI.test(c.dataset.ct)&&c.dataset.ct!=='hbar')c.dataset.ct='bar';
   if(ch.S.i>=R.length)ch.S.i=R.length-1;if(ch.S.s>=k)ch.S.s=0;redraw(c);st('Table applied: '+R.length+' points, '+k+' series')};
 }
 /* ---- insert buttons ---- */
@@ -246,7 +243,7 @@ if(ab&&!q('#acmp')){const mk=(id,label,f)=>{const b=document.createElement('butt
  const b1=mk('acmp','+ Compare bars',()=>{add('bar',['Q1','Q2','Q3','Q4'],[20,35,50,70],[14,28,36,52],'This year|Last year');st('2-series bars added: 🎛 Edit graph → Whole graph changes series, layout, names and colours')});
  const b2=mk('acml','+ Compare lines',()=>{add('line',['Jan','Feb','Mar','Apr','May','Jun'],[20,35,30,55,48,70],[12,22,28,34,40,46],'Actual|Target');st('2-series lines added: 🎛 Edit graph → Whole graph changes series, names and colours')});
  const anchor=q('#ahbar')||ab;anchor.after(b1);b1.after(b2)}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graphs with several series</h4><table><tr><td>+ Compare bars / + Compare lines</td><td>Adds a graph with two data series, a legend, and one colour per series</td></tr><tr><td>🎛 Edit graph → Whole graph → Series</td><td>Choose 1, 2 or 3 series, side by side or stacked, name and colour each series, or paste a whole table. Works for columns, lines and areas</td></tr><tr><td>Tap a bar or dot, then 1 / 2 / 3</td><td>Edits that series’ value for that point; drag it to change its height</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graphs with several series</h4><table><tr><td>+ Compare bars / + Compare lines</td><td>Adds a graph with two data series, a legend, and one colour per series</td></tr><tr><td>Edit graph → Whole graph → Series</td><td>Choose 1, 2 or 3 series, side by side or stacked, name and colour each series, or paste a whole table. Works for columns, lines and areas</td></tr><tr><td>Tap a bar or dot, then 1 / 2 / 3</td><td>Edits that series’ value for that point; drag it to change its height</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 11',err)}})();
 ;
 /* JS#137 (L20370-20401) */
@@ -271,14 +268,14 @@ const name=c=>((c.dataset.tt||c.dataset.ct||'graph').replace(/[^\w\- ]+/g,'').tr
 const save=(blob,fn)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 function png(c){return new Promise((ok,no)=>{const s=build(c,true),im=new Image();im.onload=()=>{const k=document.createElement('canvas');k.width=im.naturalWidth||1440;k.height=840;k.getContext('2d').drawImage(im,0,0,k.width,840);k.toBlob(b=>b?ok(b):no(new Error('Could not make the picture')),'image/png')};im.onerror=()=>no(new Error('Could not draw the graph'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
 const row=document.createElement('div');row.className='r';row.id='s12';
-row.innerHTML='<b style="font-size:12.5px">Export</b><button type="button" id="s12p" title="Save this graph as a PNG picture">⬇ PNG</button><button type="button" id="s12s" title="Save this graph as an SVG (sharp at any size, opens in Word, Illustrator, Inkscape…)">⬇ SVG</button><button type="button" id="s12c" title="Copy this graph as a picture, ready to paste">⧉ Copy image</button><span class="hint">Colours are exactly as on the slide</span>';
+row.innerHTML='<b style="font-size:12.5px">Export</b><button type="button" id="s12p" title="Save this graph as a PNG picture">PNG</button><button type="button" id="s12s" title="Save this graph as an SVG (sharp at any size, opens in Word, Illustrator, Inkscape…)">SVG</button><button type="button" id="s12c" title="Copy this graph as a picture, ready to paste">⧉ Copy image</button><span class="hint">Colours are exactly as on the slide</span>';
 rc.parentElement.after(row);
 const cur=()=>{const c=ch.S.c;return c&&c.isConnected?c:null};
 q('#s12p').onclick=async()=>{const c=cur();if(!c)return;try{save(await png(c),name(c)+'.png');toast('PNG saved: '+name(c)+'.png')}catch(e){toast('Export failed: '+e.message)}};
 q('#s12s').onclick=()=>{const c=cur();if(!c)return;try{save(new Blob([build(c,false)],{type:'image/svg+xml'}),name(c)+'.svg');toast('SVG saved: '+name(c)+'.svg')}catch(e){toast('Export failed: '+e.message)}};
 q('#s12c').onclick=async()=>{const c=cur();if(!c)return;try{if(!navigator.clipboard||!window.ClipboardItem)throw new Error('this browser cannot copy pictures, use ⬇ PNG instead');const b=await png(c);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Graph copied: paste it into a document, chat or email')}catch(e){toast('Copy failed: '+(e.message||e)+'. Use ⬇ PNG instead.')}};
 window.sfChartExport={svg:c=>build(c,false),png};
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Export a graph</h4><table><tr><td>🎛 Edit graph → Whole graph → Export</td><td>⬇ PNG (high resolution, solid background), ⬇ SVG (sharp at any size) or ⧉ Copy image, for any single graph</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Export a graph</h4><table><tr><td>Edit graph → Whole graph → Export</td><td>PNG (high resolution, solid background), ⬇ SVG (sharp at any size) or ⧉ Copy image, for any single graph</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 12',err)}})();
 ;
 /* JS#138 (L20405-20448) */
@@ -323,7 +320,7 @@ q('#s13d').onclick=()=>{const c=cur();if(!c)return;const a=q('#s13a').value,s=q(
  st((a?'Animation “'+(a==='grow'?'grow / draw in':'fade in')+'” set':'Animation removed')+' on '+n+' graph'+(n===1?'':'s')+' in the deck')};
 const cur_=()=>{try{return cur0()}catch(e){return window.cur}};
 function cur0(){return Function('return cur')()}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph animation</h4><table><tr><td>🎛 Edit graph → Whole graph → Animate</td><td>Bars grow, lines draw in, slices pop in, or the graph fades in when you present (also in the web export). ▶ Preview plays it in the editor; “All graphs” applies the choice to the whole deck</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph animation</h4><table><tr><td>Edit graph → Whole graph → Animate</td><td>Bars grow, lines draw in, slices pop in, or the graph fades in when you present (also in the web export). ▶ Preview plays it in the editor; “All graphs” applies the choice to the whole deck</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 13',err)}})();
 ;
 /* JS#139 (L20451-20482) */
@@ -355,7 +352,7 @@ q('#s14a').onclick=()=>{const P=P_();if(!P)return;const each=q('#s14e').checked;
  const ci=Function('return cur')();
  deck.slides.forEach((sl,i)=>{if(i===ci||typeof sl.h!=='string'||sl.h.indexOf('class="chart"')<0)return;const t=document.createElement('template');t.innerHTML=sl.h;t.content.querySelectorAll('.chart').forEach(c=>{apply(c,P,each);draw(c);n++});sl.h=t.innerHTML});
  try{side();save()}catch(e){}ch.fill();st('Colour theme applied to '+n+' graph'+(n===1?'':'s')+' in the deck. Undo with “Slide theme colours”.')};
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph colour themes</h4><table><tr><td>🎛 Edit graph → Whole graph → Colour theme</td><td>Pick Vivid, Pastel, Warm, Cool, Earth, Neon, one-colour shades, or back to the slide theme. “This graph” or “All graphs” (the whole deck). Pie / donut slices and multi-series graphs get a colour each; tick “Bar per colour” to colour every bar</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph colour themes</h4><table><tr><td>Edit graph → Whole graph → Colour theme</td><td>Pick Vivid, Pastel, Warm, Cool, Earth, Neon, one-colour shades, or back to the slide theme. “This graph” or “All graphs” (the whole deck). Pie / donut slices and multi-series graphs get a colour each; tick “Bar per colour” to colour every bar</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 14',err)}})();
 ;
 /* JS#140 (L20485-20547) */
@@ -418,7 +415,7 @@ q('#s15hi').onclick=()=>{const c=cur();if(!c)return;if(ch.S.i<0)return st('Tap a
 q('#s15hc').onclick=()=>{const c=cur();if(c){setZ(c,z=>{delete z.hi});ch.fill()}};
 /* redraw existing graphs that already carry these options (after load) */
 try{document.querySelectorAll('#frame .chart[data-z]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph reading aids</h4><table><tr><td>🎛 Edit graph → Whole graph → More options</td><td>Dashed average line, a red target line with your own label (the scale grows to include it), axis numbers, thousands separators and fixed decimals on the value labels, and “Highlight selected portion” which dims the others</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph reading aids</h4><table><tr><td>Edit graph → Whole graph → More options</td><td>Dashed average line, a red target line with your own label (the scale grows to include it), axis numbers, thousands separators and fixed decimals on the value labels, and “Highlight selected portion” which dims the others</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 15',err)}})();
 ;
 /* JS#141 (L20550-20604) */
@@ -473,7 +470,7 @@ q('#s16cl').oninput=()=>{const c=cur();if(c)setK(c,k=>{const v=q('#s16cl').value
 q('#s16cl').onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete')q('#s16cl').dataset.e='1'};
 q('#s16r').onclick=()=>{const c=cur();if(c){c.removeAttribute('data-k');sfChartDraw(c);ch.fill();ch.later()}};
 try{document.querySelectorAll('#frame .chart[data-k]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph look</h4><table><tr><td>🎛 Edit graph → Whole graph → Look</td><td>Gradient fill and soft shadow on bars and areas, an outline colour and width on any graph, pie / donut slice labels (percent, value, both, none), hide the legend to centre the pie, and your own text in the middle of a donut (for example 78% / complete)</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph look</h4><table><tr><td>Edit graph → Whole graph → Look</td><td>Gradient fill and soft shadow on bars and areas, an outline colour and width on any graph, pie / donut slice labels (percent, value, both, none), hide the legend to centre the pie, and your own text in the middle of a donut (for example 78% / complete)</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 16',err)}})();
 ;
 /* JS#142 (L20607-20649) */
@@ -483,12 +480,12 @@ const q=s=>document.querySelector(s),ch=window.sfCh10,rc=q('#s10rc'),fr=q('#fram
 const st=m=>{if(window.sfToast)window.sfToast(m);else{const s=q('#stat');if(s)s.textContent=m}};
 const rj=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const KEYS=[['l'],['v'],['c'],['pw'],['s2'],['s3']];
+const KEYS=[['l'],['v'],['c'],['pw'],...sfSK.map(k=>[k])];
 const cur=()=>{const c=ch.S.c;return c&&c.isConnected?c:null};
 const arr=(c,k)=>c.dataset[k]!=null?c.dataset[k].split('|'):null;
 /* ---- sort ---- */
-function sort(mode){const c=cur();if(!c)return;const L=arr(c,'l'),n=L.length,V=arr(c,'v').map(Number),S2=arr(c,'s2'),S3=arr(c,'s3');
- const tot=i=>(V[i]||0)+(S2?+S2[i]||0:0)+(S3?+S3[i]||0:0);let idx=[...Array(n).keys()];
+function sort(mode){const c=cur();if(!c)return;const L=arr(c,'l'),n=L.length,V=arr(c,'v').map(Number),SX=sfSK.map(k=>arr(c,k)).filter(Boolean);
+ const tot=i=>SX.reduce((a,s)=>a+(+s[i]||0),V[i]||0);let idx=[...Array(n).keys()];
  if(mode==='d')idx.sort((a,b)=>tot(b)-tot(a));else if(mode==='a')idx.sort((a,b)=>tot(a)-tot(b));else if(mode==='z')idx.sort((a,b)=>L[a].localeCompare(L[b],undefined,{numeric:true}));else idx.reverse();
  const sel=ch.S.i>=0?idx.indexOf(ch.S.i):-1;
  KEYS.forEach(([k])=>{const a=arr(c,k);if(!a)return;const p=Array.from({length:n},(_,i)=>a[i]==null?'':a[i]);const out=idx.map(i=>p[i]);const j=out.join('|');if(k==='c'||k==='pw'){j.replace(/\|/g,'')?c.dataset[k]=j:c.removeAttribute('data-'+k)}else c.dataset[k]=j});
@@ -502,21 +499,21 @@ window.sfChartDraw=c=>{base(c);try{const k=K(c);if(!k.rl||!/^(bar|line|area)$/.t
  c.querySelectorAll('svg text').forEach(x=>{if(Math.abs(parseFloat(x.getAttribute('y'))-270)>.6)return;if(/font-weight:\s*(700|800)/.test(x.getAttribute('style')||''))return;
   const X=x.getAttribute('x');x.setAttribute('text-anchor','end');x.setAttribute('transform','rotate(-35 '+X+' 270)')})}catch(e){console.warn('rotate labels',e)}};
 /* ---- table from graph ---- */
-function toTable(){const c=cur();if(!c)return;const L=arr(c,'l'),S=[arr(c,'v')];if(c.dataset.s2!=null&&/^(bar|line|area)$/.test(c.dataset.ct)){S.push(arr(c,'s2'));if(c.dataset.s3!=null)S.push(arr(c,'s3'))}
+function toTable(){const c=cur();if(!c)return;const L=arr(c,'l'),S=[arr(c,'v')];if(/^(bar|hbar|line|area)$/.test(c.dataset.ct))sfSK.forEach(k=>{if(c.dataset[k]!=null)S.push(arr(c,k))});
  const sn=(c.dataset.sn||'').split('|'),head=['Item'].concat(S.map((_,k)=>S.length===1?'Value':((sn[k]||'').trim()||'Series '+(k+1))));
  const fs=L.length>8?15:L.length>5?18:22,pad=L.length>8?'4px 10px':'8px 12px';
  const h='<div class="fx" style="left:130px;top:100px;width:'+(S.length>2?680:560)+'px"><table class="tbl" style="width:100%;font-size:'+fs+'px"><tr>'+head.map(x=>'<th style="padding:'+pad+'">'+esc(x)+'</th>').join('')+'</tr>'+L.map((l,i)=>'<tr><td style="padding:'+pad+'">'+esc(l)+'</td>'+S.map(s=>'<td style="padding:'+pad+'">'+esc(s[i]||0)+'</td>').join('')+'</tr>').join('')+'</table></div>';
  addfx(h);st('Table added next to the graph: every cell is editable text')}
 /* ---- controls ---- */
 const w=document.createElement('div');w.className='r';w.id='s17';
-w.innerHTML='<b style="font-size:12.5px">Data</b><button type="button" data-m="d" title="Biggest first">Sort ↓</button><button type="button" data-m="a" title="Smallest first">Sort ↑</button><button type="button" data-m="z" title="Alphabetical / numeric by label">A–Z</button><button type="button" data-m="r" title="Reverse the order">⇅ Reverse</button><label class="s17r"><input type="checkbox" id="s17rl"> Slant labels</label><button type="button" id="s17t" title="Insert an editable table with this graph’s data">📋 Table from graph</button>';
+w.innerHTML='<b style="font-size:12.5px">Data</b><button type="button" data-m="d" title="Biggest first">Sort ↓</button><button type="button" data-m="a" title="Smallest first">Sort ↑</button><button type="button" data-m="z" title="Alphabetical / numeric by label">A–Z</button><button type="button" data-m="r" title="Reverse the order">⇅ Reverse</button><label class="s17r"><input type="checkbox" id="s17rl"> Slant labels</label><button type="button" id="s17t" title="Insert an editable table with this graph’s data">Table from graph</button>';
 rc.parentElement.before(w);
 w.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)sort(b.dataset.m)});
 q('#s17t').onclick=toTable;
 q('#s17rl').onchange=()=>{const c=cur();if(!c)return;const k=K(c);q('#s17rl').checked?k.rl=1:delete k.rl;Object.keys(k).length?c.dataset.k=JSON.stringify(k):c.removeAttribute('data-k');sfChartDraw(c);ch.hl();ch.later()};
 const prev=ch.onFill;ch.onFill=(c,s)=>{if(prev)prev(c,s);const t=c.dataset.ct;q('#s17rl').checked=!!K(c).rl;w.querySelector('.s17r').classList.toggle('hid',!/^(bar|line|area)$/.test(t))};
 try{document.querySelectorAll('#frame .chart[data-k]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph data tools</h4><table><tr><td>🎛 Edit graph → Whole graph → Data</td><td>Sort biggest first / smallest first / A–Z / reverse (all series stay together), slant long labels, or insert an editable table made from the graph’s data</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Graph data tools</h4><table><tr><td>Edit graph → Whole graph → Data</td><td>Sort biggest first / smallest first / A–Z / reverse (all series stay together), slant long labels, or insert an editable table made from the graph’s data</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 17',err)}})();
 ;
 /* JS#143 (L20651-20712) */
@@ -589,21 +586,21 @@ const q=s=>document.querySelector(s),ch=window.sfCh10,fr=q('#frame');if(!ch||!wi
 const P=q('#sf19'),HD=q('#s19h'),BD=q('#s19b'),SEL=q('#s19c');
 const st=m=>{if(window.sfToast)window.sfToast(m);else{const s=q('#stat');if(s)s.textContent=m}};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const MULTI=/^(bar|line|area)$/,KEYS=['l','v','c','pw','s2','s3','sn','sc','ct'],MAXR=12;
+const MULTI=/^(bar|line|area)$/,KEYS=['l','v','c','pw',...sfSK,'sn','sc','ct'],MAXR=40;
 let C=null,snap=null,T=0;
 const later=()=>{clearTimeout(T);T=setTimeout(()=>{T=0;try{commit()}catch(e){}},200)};
 const split=(c,k)=>c.dataset[k]!=null?c.dataset[k].split('|'):null;
 const pad=(a,n)=>Array.from({length:n},(_,i)=>a&&a[i]!=null?a[i]:'');
-const read=c=>{const L=split(c,'l')||[],n=L.length;return{L,V:pad(split(c,'v'),n),S2:c.dataset.s2!=null?pad(split(c,'s2'),n):null,S3:c.dataset.s3!=null?pad(split(c,'s3'),n):null,C:pad(split(c,'c'),n),W:pad(split(c,'pw'),n),sn:pad(split(c,'sn'),3),sc:pad(split(c,'sc'),3)}};
+const read=c=>{const L=split(c,'l')||[],n=L.length;return{L,V:pad(split(c,'v'),n),...sfXS(c,k=>pad(split(c,k),n)),C:pad(split(c,'c'),n),W:pad(split(c,'pw'),n),sn:pad(split(c,'sn'),12),sc:pad(split(c,'sc'),12)}};
 const opt=(c,k,a)=>{const j=a.join('|');j.replace(/\|/g,'')?c.dataset[k]=j:c.removeAttribute('data-'+k)};
 const write=(c,d)=>{c.dataset.l=d.L.join('|');c.dataset.v=d.V.join('|');opt(c,'c',d.C);opt(c,'pw',d.W);
- if(d.S2)c.dataset.s2=d.S2.join('|');else c.removeAttribute('data-s2');if(d.S3)c.dataset.s3=d.S3.join('|');else c.removeAttribute('data-s3');opt(c,'sn',d.sn);opt(c,'sc',d.sc)};
-const nser=d=>d.S3?3:d.S2?2:1;
+ sfSK.forEach(k=>{const a=d[k.toUpperCase()];if(a)c.dataset[k]=a.join('|');else c.removeAttribute('data-'+k)});opt(c,'sn',d.sn);opt(c,'sc',d.sc)};
+const SA=d=>[d.V,...sfSK.map(k=>d[k.toUpperCase()])].filter(Boolean),nser=d=>SA(d).length;
 const hex=s=>{const m=String(s).match(/[\d.]+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(n=>Math.round(+n).toString(16).padStart(2,'0')).join(''):'#2d5bff'};
 const eff=(c,i)=>{const el=c.querySelector('path[data-pi="'+i+'"],rect[data-pi="'+i+'"],circle[data-pi="'+i+'"]');return el?hex(getComputedStyle(el).fill):'#2d5bff'};
-const effS=(c,k)=>{const el=c.querySelector('[data-ps="'+k+'"]');return el?hex(getComputedStyle(el).fill):['#2d5bff','#f59e0b','#10b981'][k]};
+const effS=(c,k)=>{const el=c.querySelector('[data-ps="'+k+'"]');return el?hex(getComputedStyle(el).fill):['#2d5bff','#f59e0b','#10b981'][k%3]};
 const redraw=c=>{sfChartDraw(c);try{ch.hl();ch.fill()}catch(e){}later()};
-const num=v=>{const f=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(f)&&f>=0?f:null};
+const num=v=>{const f=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(f)&&(f>=0||C&&/^(bar|hbar|line|area)$/.test(C.dataset.ct))?f:null};
 /* ---- which graph ---- */
 const charts=()=>[...fr.querySelectorAll('.chart')];
 const pick=()=>{const a=charts();if(!a.length)return null;const s=ch.S.c&&ch.S.c.isConnected?ch.S.c:(window.sel&&sel.closest?sel.closest('.chart'):null);return s&&a.includes(s)?s:a[0]};
@@ -615,11 +612,11 @@ function head(d,c){const n=nser(d),multi=n>1,t=c.dataset.ct;
 function rows(d,c){const n=nser(d),multi=n>1;let h='';
  d.L.forEach((l,i)=>{h+='<tr data-i="'+i+'"><td class="n">'+(i+1)+'</td>'+(multi?'':'<td><input type="color" data-f="c" value="'+(d.C[i]&&/^#[0-9a-f]{6}$/i.test(d.C[i])?d.C[i]:eff(c,i))+'" aria-label="Colour of '+esc(l)+'"></td>')
   +'<td><input type="text" data-f="l" maxlength="24" value="'+esc(l)+'" aria-label="Label '+(i+1)+'"></td>'
-  +[d.V,d.S2,d.S3].slice(0,n).map((a,k)=>'<td><input type="text" class="v" inputmode="decimal" data-f="v'+k+'" value="'+esc(a[i])+'" aria-label="Value '+(i+1)+(multi?', series '+(k+1):'')+'"></td>').join('')
+  +SA(d).map((a,k)=>'<td><input type="text" class="v" inputmode="decimal" data-f="v'+k+'" value="'+esc(a[i])+'" aria-label="Value '+(i+1)+(multi?', series '+(k+1):'')+'"></td>').join('')
   +'<td class="o"><button type="button" data-a="up" aria-label="Move row up">↑</button><button type="button" data-a="dn" aria-label="Move row down">↓</button><button type="button" data-a="del" aria-label="Delete row">✕</button></td></tr>'});
  BD.innerHTML=h}
 function render(){if(!C||!C.isConnected)return close();const d=read(C);head(d,C);rows(d,C);
- q('#s19ar').disabled=d.L.length>=MAXR;q('#s19as').disabled=nser(d)>=3;q('#s19rs').disabled=nser(d)<=1;q('#s19rs').hidden=nser(d)<=1;
+ q('#s19ar').disabled=d.L.length>=MAXR;q('#s19as').disabled=nser(d)>=12;q('#s19rs').disabled=nser(d)<=1;q('#s19rs').hidden=nser(d)<=1;
  q('#s19rc').hidden=!(d.C.join('').length)}
 function fillSel(){const a=charts();SEL.innerHTML=a.map((c,i)=>'<option value="'+i+'">Graph '+(i+1)+': '+esc((c.dataset.l||'').split('|').slice(0,3).join(', '))+'…</option>').join('');SEL.value=String(Math.max(0,a.indexOf(C)));SEL.hidden=a.length<2}
 function open(c){c=c||pick();if(!c)return st('This slide has no graph yet: insert one from the Insert tab first');
@@ -630,22 +627,22 @@ window.sfDataGrid={open,close};
 /* ---- editing ---- */
 function setCell(i,f,val,quiet){const d=read(C);if(i>=d.L.length)return;
  if(f==='l')d.L[i]=String(val).replace(/\|/g,'/').slice(0,24);
- else if(/^v\d$/.test(f)){const k=+f[1],v=num(val),arr=k===0?d.V:k===1?d.S2:d.S3;if(!arr)return;arr[i]=v==null?0:v}
+ else if(/^v\d+$/.test(f)){const k=+f.slice(1),v=num(val),arr=SA(d)[k];if(!arr)return;arr[i]=v==null?0:v}
  else if(f==='c')d.C[i]=val;
  write(C,d);if(!quiet)redraw(C)}
 P.addEventListener('input',e=>{const t=e.target;if(!C||!t.dataset||!t.dataset.f)return;const f=t.dataset.f,tr=t.closest('tr'),i=tr&&tr.dataset.i!=null?+tr.dataset.i:-1;
  if(f==='sn'||f==='sc'){const d=read(C),k=+t.dataset.k;(f==='sn'?d.sn:d.sc)[k]=f==='sn'?t.value.replace(/\|/g,'/').trim():t.value;write(C,d);redraw(C);return}
  if(i<0)return;
- if(/^v\d$/.test(f)){const ok=t.value.trim()===''||num(t.value)!=null;t.classList.toggle('bad',!ok);if(!ok)return}
+ if(/^v\d+$/.test(f)){const ok=t.value.trim()===''||num(t.value)!=null;t.classList.toggle('bad',!ok);if(!ok)return}
  setCell(i,f,t.value)});
 P.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!C)return;const tr=b.closest('tr'),i=+tr.dataset.i,d=read(C),n=d.L.length,a=b.dataset.a;
- const arrs=()=>[d.L,d.V,d.C,d.W].concat(d.S2?[d.S2]:[]).concat(d.S3?[d.S3]:[]);
+ const arrs=()=>[d.L,d.C,d.W].concat(SA(d));
  if(a==='del'){if(n<=2)return st('A graph needs at least 2 points');arrs().forEach(x=>x.splice(i,1))}
  else{const j=a==='up'?i-1:i+1;if(j<0||j>=n)return;arrs().forEach(x=>{const t=x[i];x[i]=x[j];x[j]=t})}
  write(C,d);render();redraw(C)});
-q('#s19ar').onclick=()=>{if(!C)return;const d=read(C);if(d.L.length>=MAXR)return;d.L.push('Item '+(d.L.length+1));d.V.push(0);d.C.push('');d.W.push('');if(d.S2)d.S2.push(0);if(d.S3)d.S3.push(0);write(C,d);render();redraw(C);const r=BD.lastElementChild;if(r){const x=r.querySelector('[data-f="l"]');x.focus();x.select()}};
-q('#s19as').onclick=()=>{if(!C)return;const d=read(C),n=nser(d);if(n>=3)return;const base=d.V.map(v=>Math.round((+v||0)*(n===1?.7:.5)*10)/10);if(n===1)d.S2=base;else d.S3=base;write(C,d);if(!MULTI.test(C.dataset.ct)){C.dataset.ct='bar';C.removeAttribute('data-pw')}sfChartDraw(C);render();redraw(C);st('Series '+(n+1)+' added')};
-q('#s19rs').onclick=()=>{if(!C)return;const d=read(C),n=nser(d);if(n<=1)return;if(n===3)d.S3=null;else d.S2=null;d.sn[n-1]='';d.sc[n-1]='';write(C,d);sfChartDraw(C);render();redraw(C)};
+q('#s19ar').onclick=()=>{if(!C)return;const d=read(C);if(d.L.length>=MAXR)return;d.L.push('Item '+(d.L.length+1));SA(d).forEach(a=>a.push(0));d.C.push('');d.W.push('');write(C,d);render();redraw(C);const r=BD.lastElementChild;if(r){const x=r.querySelector('[data-f="l"]');x.focus();x.select()}};
+q('#s19as').onclick=()=>{if(!C)return;const d=read(C),n=nser(d);if(n>=12)return;d['S'+(n+1)]=d.V.map(v=>Math.round((+v||0)*[.7,.5,.85,.35,.6,.95,.45,.75,.3,.9,.55][n-1]*10)/10);write(C,d);if(!MULTI.test(C.dataset.ct)&&C.dataset.ct!=='hbar'){C.dataset.ct='bar';C.removeAttribute('data-pw')}sfChartDraw(C);render();redraw(C);st('Series '+(n+1)+' added')};
+q('#s19rs').onclick=()=>{if(!C)return;const d=read(C),n=nser(d);if(n<=1)return;d['S'+n]=null;d.sn[n-1]='';d.sc[n-1]='';write(C,d);sfChartDraw(C);render();redraw(C)};
 q('#s19rc').onclick=()=>{if(!C)return;C.removeAttribute('data-c');render();redraw(C)};
 q('#s19rv').onclick=()=>{if(!C||!snap)return;KEYS.forEach(k=>snap[k]==null?C.removeAttribute('data-'+k):C.dataset[k]=snap[k]);render();redraw(C);st('Graph restored to how it was when you opened the grid')};
 q('#s19ok').onclick=close;q('#s19x').onclick=close;
@@ -654,13 +651,13 @@ SEL.onchange=()=>{const a=charts(),c=a[+SEL.value];if(c){C=null;open(c)}};
 P.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.f||t.type==='color')return;const tr=t.closest('tr');if(!tr||tr.dataset.i==null)return;
  const mv=dir=>{const r=dir<0?tr.previousElementSibling:tr.nextElementSibling;if(r){const x=r.querySelector('[data-f="'+t.dataset.f+'"]');if(x){x.focus();x.select();e.preventDefault()}}};
  if(e.key==='Enter')mv(e.shiftKey?-1:1);else if(e.key==='ArrowDown')mv(1);else if(e.key==='ArrowUp')mv(-1);else if(e.key==='Escape'){close();e.stopPropagation()}});
-P.addEventListener('paste',e=>{const t=e.target;if(!C||!t.dataset||!t.dataset.f||!/^(l|v\d)$/.test(t.dataset.f))return;const tx=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(tx.trim()))return;
+P.addEventListener('paste',e=>{const t=e.target;if(!C||!t.dataset||!t.dataset.f||!/^(l|v\d+)$/.test(t.dataset.f))return;const tx=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(tx.trim()))return;
  e.preventDefault();e.stopPropagation();
  const lines=tx.replace(/\r/g,'').split('\n').filter(l=>l.trim()!==''),tr=t.closest('tr'),i0=+tr.dataset.i,d=read(C),n=nser(d);
- const cols=['l','v0','v1','v2'].slice(0,1+n),c0=cols.indexOf(t.dataset.f);let added=0;
+ const cols=['l',...SA(d).map((_,k)=>'v'+k)],c0=cols.indexOf(t.dataset.f);let added=0;
  lines.forEach((ln,r)=>{const cells=ln.split(/\t/);const i=i0+r;if(i>=MAXR)return;
-  while(d.L.length<=i){d.L.push('Item '+(d.L.length+1));d.V.push(0);d.C.push('');d.W.push('');if(d.S2)d.S2.push(0);if(d.S3)d.S3.push(0);added++}
-  cells.forEach((x,j)=>{const f=cols[c0+j];if(!f)return;if(f==='l')d.L[i]=x.trim().replace(/\|/g,'/').slice(0,24);else{const v=num(x);const a=f==='v0'?d.V:f==='v1'?d.S2:d.S3;if(a)a[i]=v==null?0:v}})});
+  while(d.L.length<=i){d.L.push('Item '+(d.L.length+1));SA(d).forEach(a=>a.push(0));d.C.push('');d.W.push('');added++}
+  cells.forEach((x,j)=>{const f=cols[c0+j];if(!f)return;if(f==='l')d.L[i]=x.trim().replace(/\|/g,'/').slice(0,24);else{const v=num(x);const a=SA(d)[+f.slice(1)];if(a)a[i]=v==null?0:v}})});
  write(C,d);render();redraw(C);st('Pasted '+lines.length+' row'+(lines.length===1?'':'s')+' into the grid')},true);
 /* ---- stay in step with the rest of the editor ---- */
 const prev=ch.onFill;ch.onFill=(c,s)=>{if(prev)prev(c,s);if(!P.hidden&&C===c&&!P.contains(document.activeElement))try{render()}catch(e){}};
@@ -669,7 +666,7 @@ new MutationObserver(()=>{if(!P.hidden&&(!C||!C.isConnected))close()}).observe(f
 const rowBtn=q('#s10gd');if(rowBtn){const b=document.createElement('button');b.type='button';b.id='s19o';b.textContent='▦ Data grid';b.title='Edit labels, values and colours in a table';rowBtn.after(b);b.onclick=()=>open(ch.S.c)}
 const gdq=q('#gdq');if(gdq){const b=document.createElement('button');b.className='btn';b.id='s19q';b.textContent='▦ Data grid';b.hidden=gdq.hidden;b.onclick=()=>open();gdq.after(b);
  new MutationObserver(()=>{b.hidden=gdq.hidden}).observe(gdq,{attributes:true,attributeFilter:['hidden']})}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Data grid</h4><table><tr><td>▦ Data grid</td><td>A table for the selected graph: type labels and values (up to 3 series), pick each point’s colour, move or delete rows, name the series. Paste cells copied from Excel or Sheets into any cell. Revert undoes everything you did since opening it</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Data grid</h4><table><tr><td>▦ Data grid</td><td>A table for the selected graph: type labels and values (up to 12 series and 40 rows), pick each point’s colour, move or delete rows, name the series. Paste cells copied from Excel or Sheets into any cell. Revert undoes everything you did since opening it</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 19',err)}})();
 ;
 /* JS#145 (L20837-20890) */
@@ -723,7 +720,7 @@ q('#s20g').onclick=()=>{const c=cur();if(!c)return;const th=Math.max(1,Math.min(
  c.removeAttribute('data-z');ch.S.i=-1;sfChartDraw(c);ch.fill();ch.later();st(small.length+' small slices grouped into “Other”')};
 q('#s20x').onclick=()=>{const c=cur();if(!c)return;setK(c,k=>{delete k.sa;delete k.rv;delete k.pd});c.removeAttribute('data-pw');sfChartDraw(c);ch.fill();ch.later()};
 try{document.querySelectorAll('#frame .chart[data-k]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Pie options</h4><table><tr><td>🎛 Edit graph → Whole graph → Pie options</td><td>Turn the pie to start at any angle, draw it counter-clockwise, pull every slice apart, show percentages with 1–2 decimals, and merge slices under a chosen % into one “Other” slice</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Pie options</h4><table><tr><td>Edit graph → Whole graph → Pie options</td><td>Turn the pie to start at any angle, draw it counter-clockwise, pull every slice apart, show percentages with 1–2 decimals, and merge slices under a chosen % into one “Other” slice</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 20',err)}})();
 ;
 /* JS#146 (L20893-20956) */
@@ -787,7 +784,7 @@ q('#s21c').onchange=()=>{const c=cur();if(c)setK(c,k=>{const v=q('#s21c').value;
 q('#s21o').onchange=()=>{const c=cur();if(c)setK(c,k=>{q('#s21o').checked?k.op=1:delete k.op})};
 q('#s21m').onchange=()=>{const c=cur();if(c)setK(c,k=>{q('#s21m').checked?delete k.ml:k.ml=0})};
 try{document.querySelectorAll('#frame .chart[data-k]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Legend and labels</h4><table><tr><td>🎛 Edit graph → Whole graph → Legend &amp; labels</td><td>Pie / donut: legend on the right, below or hidden, choose what the legend says, or put the names outside the pie on leader lines. Multi-series graphs: show or hide the series names</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Legend and labels</h4><table><tr><td>Edit graph → Whole graph → Legend &amp; labels</td><td>Pie / donut: legend on the right, below or hidden, choose what the legend says, or put the names outside the pie on leader lines. Multi-series graphs: show or hide the series names</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 21',err)}})();
 ;
 /* JS#147 (L20959-21007) */
@@ -799,7 +796,7 @@ const rj=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
 const K=c=>rj(c.dataset.k)||{};
 const AX=/^(bar|hbar|line|area|waterfall|combo)$/;
 const nums=s=>(s||'').split('|').map(x=>{const v=parseFloat(x);return isFinite(v)?v:0});
-const natMax=c=>{const S=[nums(c.dataset.v)];if(c.dataset.s2!=null)S.push(nums(c.dataset.s2));if(c.dataset.s3!=null)S.push(nums(c.dataset.s3));const Y=rj(c.dataset.y)||{};
+const natMax=c=>{const S=[nums(c.dataset.v)];sfSK.forEach(k=>{if(c.dataset[k]!=null)S.push(nums(c.dataset[k]))});const Y=rj(c.dataset.y)||{};
  if(Y.mode==='stack'&&S.length>1){return Math.max(0,...S[0].map((_,i)=>S.reduce((a,s)=>a+(s[i]||0),0)))}return Math.max(0,...S.flat())};
 const NS='http://www.w3.org/2000/svg';
 const T=(x,y,s,rot)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('text-anchor','middle');if(rot)t.setAttribute('transform','rotate(-90 '+x+' '+y+')');t.setAttribute('style','fill:currentColor;font:600 11px system-ui;opacity:.8');t.textContent=s;return t};
@@ -836,7 +833,7 @@ q('#s22b').onclick=()=>{const c=cur();if(!c)return;const nm=natMax(c)||1,p=Math.
 q('#s22v').oninput=()=>{const c=cur();if(c)setK(c,k=>{const v=q('#s22v').value.trim();v?k.yt=v:delete k.yt})};
 q('#s22c').oninput=()=>{const c=cur();if(c)setK(c,k=>{const v=q('#s22c').value.trim();v?k.xt=v:delete k.xt})};
 try{document.querySelectorAll('#frame .chart[data-k]').forEach(c=>sfChartDraw(c))}catch(e){}
-const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Axes</h4><table><tr><td>🎛 Edit graph → Whole graph → Axes</td><td>Fix the top of the value axis so several graphs share one scale (or round it up to a tidy number), and add a title to each axis (units, categories)</td></tr></table>');
+const hp=q('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Axes</h4><table><tr><td>Edit graph → Whole graph → Axes</td><td>Fix the top of the value axis so several graphs share one scale (or round it up to a tidy number), and add a title to each axis (units, categories)</td></tr></table>');
 }catch(err){console.warn('SlideBeta charts step 22',err)}})();
 ;
 /* JS#148 (L21010-21075) */
@@ -892,7 +889,7 @@ const opts='<option value="gauge">Gauge (half donut)</option><option value="rada
 const ch=window.sfCh10;
 if(ch){const prev=ch.onFill;ch.onFill=(c,s)=>{if(prev)prev(c,s);const t=c.dataset.ct,P=q('#sf10p');if(!P)return;
  P.querySelectorAll('.fp').forEach(e=>{if(t==='radar'||t==='funnel')e.classList.add('hid')});
- if(NEW.test(t)){const sr=q('#s11n');if(sr&&t==='radar'&&c.dataset.s2!=null){c.removeAttribute('data-s2');c.removeAttribute('data-s3')}}}}
+ if(NEW.test(t)){const sr=q('#s11n');if(sr&&t==='radar'&&c.dataset.s2!=null){sfSK.forEach(k=>c.removeAttribute('data-'+k))}}}}
 /* insert buttons */
 const D={gauge:[['Reached','Remaining'],[72,28]],radar:[['Speed','Power','Range','Comfort','Safety','Price'],[80,65,50,90,70,45]],funnel:[['Visitors','Sign-ups','Trials','Customers'],[1000,420,180,64]]};
 const add=(t,l,tp,w,h,msg)=>{try{addfx(`<div class="fx" style="left:${l}px;top:${tp}px;width:${w}px;height:${h}px">${sfChart(t,D[t][0],D[t][1],'width:100%;height:100%')}</div>`);const s=q('#stat');if(s)s.textContent=msg}catch(e){console.warn(e)}};

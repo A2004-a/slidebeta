@@ -135,6 +135,4 @@ const SIG={add_blank_slide:'after optional',add_text_slide:'title,bullets:[..],a
 const oh=X.has,or=X.run,own=t=>Object.prototype.hasOwnProperty.call(A,t);
 X.has=t=>own(t)||oh(t);X.run=a=>own(a.type)?(()=>{try{return A[a.type](a)}catch(e){return'Could not run '+a.type+': '+e.message}})():or(a);
 X.names=X.names.concat(Object.keys(A));X.doc+=' '+Object.keys(A).map(k=>`- ${k}{${SIG[k]}}`).join(' ');
-const dlg=document.querySelector('#sfxdlg');
-if(dlg)new MutationObserver(()=>{const h=dlg.querySelector('h3');if(!h||!/Assistant actions/.test(h.textContent)||dlg.querySelector('#sfx4'))return;const r=[...dlg.querySelectorAll('.rw')].pop(),d=document.createElement('div');d.id='sfx4';d.innerHTML='<h4 style="margin:12px 0 4px;font-size:12px;opacity:.6;text-transform:uppercase">Create · style · audit</h4><div class="rw">'+Object.keys(A).map(n=>`<button class="btn" data-a="${n}">${n.replace(/_/g,' ')}</button>`).join('')+'</div>';r.before(d)}).observe(dlg,{childList:true});
 })();

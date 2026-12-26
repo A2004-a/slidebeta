@@ -1,6 +1,6 @@
 ;
 /* JS#279 id=sf_p12_js (L30651-30752) */
-/* Step 12 · comments and review mode: pin a comment to a spot on the slide, reply in threads, resolve, step through comments one by one in review mode (editing paused), see the assistant's comments too, and export everything as text */
+/* Step 12 · comments and review mode: pin a comment to a spot on the slide, reply in threads, resolve, step through comments one by one in review mode (editing paused), and export everything as text */
 (function(){try{
  if(window.sfReview||!window.sfPlan)return;
  var KA='slidebeta-author',KP='sf_cm_pins',review=false,placing=false,filter='open',active=null,sig='',pend=false,armDel=null;
@@ -14,7 +14,7 @@
  function nm(){return (window.deck&&(deck.name||deck.title))||'SlideBeta deck'}
  function curI(){try{return typeof cur==='number'?cur:0}catch(e){return 0}}
  function all(){var o=[];if(!window.deck||!deck.slides)return o;deck.slides.forEach(function(s,i){['cm','cmt'].forEach(function(k){(s[k]||[]).forEach(function(c){if(c&&typeof c==='object')o.push({i:i,k:k,c:c})})})});return o}
- function aut(it){return it.c.a||(it.k==='cmt'?'Assistant':'Someone')}
+ function aut(it){return it.c.a||(it.k==='cmt'?'Note':'Someone')}
  function list(){return all().filter(function(it){return filter==='all'||(filter==='open'?!it.c.done:!!it.c.done)})}
  function counts(){var a=all(),o=0;a.forEach(function(it){if(!it.c.done)o++});return{open:o,done:a.length-o,slides:new Set(a.map(function(x){return x.i})).size}}
  function pinned(i){return all().filter(function(it){return it.i===i&&typeof it.c.x==='number'&&typeof it.c.y==='number'}).sort(function(a,b){return (a.c.ts||0)-(b.c.ts||0)})}
@@ -56,7 +56,7 @@
  function refresh(force){if(pend&&!force)return;pend=true;requestAnimationFrame(function(){pend=false;try{paint(force)}catch(e){}})}
  function paint(force){
   var i=curI(),P=pinned(i),c=counts();
-  try{var _bt=(review?'👁 Reviewing':'👁 Review')+(c.open?' ('+c.open+')':'');if(ui.btn.textContent!==_bt)ui.btn.textContent=_bt}catch(e){}
+  try{var _bt=(review?'Reviewing':'Review')+(c.open?' ('+c.open+')':'');if(ui.btn.textContent!==_bt)ui.btn.textContent=_bt}catch(e){}
   var presOn=presenting(),needPins=!presOn&&(review||placing||(showPins()&&P.length>0));
   if(!needPins){if(ov.firstChild){ov.textContent='';sig=''}return}
   var r=slideRect();
@@ -96,10 +96,10 @@
  ['paste','drop','cut'].forEach(function(n){document.addEventListener(n,function(e){if(!review)return;var t=e.target;if(t&&t.closest&&t.closest('#sf_rv,#sf_cm_pop'))return;e.preventDefault();e.stopImmediatePropagation()},true)});
  document.addEventListener('pointerdown',function(e){var t=e.target;if(pop.classList.contains('on')&&t&&t.closest&&!t.closest('#sf_cm_pop')&&!t.closest('.pin')&&!t.closest('#sf_rv'))closePop()},true);
  /* ---------- launcher ---------- */
- var ui=sfPlan.add('sf_p12','👁 Review','Comments and review mode: pin comments on a slide, reply, resolve, step through them',function(p,close){
+ var ui=sfPlan.add('sf_p12','Review','Comments and review mode: pin comments on a slide, reply, resolve, step through them',function(p,close){
   p.classList.add('sfcm');var c=counts();p.appendChild(el('h4','Comments and review'));
   p.appendChild(el('div',c.open+' open · '+c.done+' resolved · on '+c.slides+' slide'+(c.slides===1?'':'s'),'none'));
-  var rw=el('div',null,'rw'),b1=el('button',review?'Exit review mode':'▶ Start review mode','pri'),b2=el('button','📌 Pin a comment on the slide');b1.type=b2.type='button';
+  var rw=el('div',null,'rw'),b1=el('button',review?'Exit review mode':'▶ Start review mode','pri'),b2=el('button','Pin a comment on the slide');b1.type=b2.type='button';
   b1.onclick=function(){close();setReview(!review)};b2.onclick=function(){close();if(review){say('Tap the slide to add a comment');return}placing=true;refresh(true);say('Tap the slide where the comment belongs')};rw.append(b1,b2);p.appendChild(rw);
   var lb=el('label'),cb=el('input');cb.type='checkbox';cb.checked=showPins();cb.onchange=function(){try{localStorage.setItem(KP,cb.checked?'1':'0')}catch(e){}refresh(true)};lb.append(cb,document.createTextNode('Show comment pins on the slide'));p.appendChild(lb);
   var r2=el('div',null,'rw'),c1=el('button','Copy all comments'),c2=el('button','Download (.md)'),c3=el('button','Resolve all on this slide');c1.type=c2.type=c3.type='button';c1.onclick=copyAll;c2.onclick=dl;
@@ -110,7 +110,7 @@
 }catch(e){try{console.error('plan12',e)}catch(_){}}})();
 ;
 /* JS#280 id=sf-p12-help (L30753-30753) */
-(()=>{try{const hp=document.querySelector('#hlp');if(hp&&!hp.querySelector('[data-p12]'))hp.insertAdjacentHTML('beforeend','<table data-p12><tr><td>Comments and review mode</td><td>The “👁 Review” button starts review mode: editing is paused, you tap the slide to pin a comment exactly where it belongs, reply in a thread, resolve it, and step through every open comment with Prev and Next. You can also pin a single comment without review mode, hide the pins, resolve everything on a slide, and copy or download all comments as text. Comments the assistant added show up here too. Pins and replies are saved with the file and never appear in the presentation or the PowerPoint download</td></tr></table>')}catch(e){}})();
+(()=>{try{const hp=document.querySelector('#hlp');if(hp&&!hp.querySelector('[data-p12]'))hp.insertAdjacentHTML('beforeend','<table data-p12><tr><td>Comments and review mode</td><td>The “👁 Review” button starts review mode: editing is paused, you tap the slide to pin a comment exactly where it belongs, reply in a thread, resolve it, and step through every open comment with Prev and Next. You can also pin a single comment without review mode, hide the pins, resolve everything on a slide, and copy or download all comments as text. Comments added through MCP show up here too. Pins and replies are saved with the file and never appear in the presentation or the PowerPoint download</td></tr></table>')}catch(e){}})();
 ;
 /* JS#281 id=sf_p13_js (L30755-30836) */
 /* Plan step 13 · slide sections: coloured collapsible headers in the slide list, sections that follow their slides when you move/delete/copy them, a manager panel (rename, colour, reorder, copy, remove, present, skip) and PowerPoint section export */
@@ -128,6 +128,8 @@ function secs(){var S=deck.slides,o=[];S.forEach(function(s,i){if(s.sec)o.push({
 function norm(){var S=deck.slides,ch=0,seen={};
  S.forEach(function(s){if(!s.sec)return;if(!s.secid)s.secid=uid(),ch=1;else if(seen[s.secid]){K.forEach(function(k){delete s[k]});ch=1;return}seen[s.secid]=1});
  if(prev){var inD=new Set(S),known=new Set(prev.order);if(prev.order.some(function(x){return inD.has(x)}))prev.secs.forEach(function(P){
+  /* the same slide with new contents (an edit from outside, undo, reopening) still carries its own marker */
+  if(S.some(function(s){return s!==P.m&&s.sec&&s.secid===P.id}))return;
   var oth=P.mem.filter(function(x){return x!==P.m&&inD.has(x)});if(!oth.length)return;
   var i=S.indexOf(P.m),ok=i>=0&&P.m.secid===P.id;
   if(ok&&(oth.indexOf(S[i+1])>=0||(S[i+1]&&!known.has(S[i+1])))&&oth.every(function(x){return S.indexOf(x)>i}))return;
@@ -148,15 +150,15 @@ function reveal(){var sd=sideEl();if(!sd)return;var L=secs(),it=sd.querySelector
 function redo(){prev=null;render();try{save()}catch(e){}}
 function reorder(L,a,b){var S=deck.slides,parts=L.map(function(s){return S.slice(s.from,s.to+1)}),x=parts.splice(a,1)[0],cs=S[cur];parts.splice(b,0,x);deck.slides=[].concat.apply([],parts);cur=Math.max(0,deck.slides.indexOf(cs));redo()}
 function move(k,d){var L=secs(),b=k+d,lo=L[0]&&L[0].def?1:0;if(b<lo||b>=L.length||L[k].def)return say('Cannot move it further');reorder(L,k,b)}
-function addHere(){var S=deck.slides,s=S[cur];if(!s)return;if(s.sec){return rename(secs().filter(function(x){return x.from===cur})[0])}
- var n=secs().filter(function(x){return!x.def}).length,v=prompt('Name for the new section, starting at slide '+(cur+1),'Section '+(n+1));if(!v||!v.trim())return;
+async function addHere(){var S=deck.slides,s=S[cur];if(!s)return;if(s.sec){return rename(secs().filter(function(x){return x.from===cur})[0])}
+ var n=secs().filter(function(x){return!x.def}).length,v=(await sfPrompt('Name for the new section, starting at slide '+(cur+1),'Section '+(n+1)));if(!v||!v.trim())return;
  s.sec=v.trim().slice(0,40);s.secid=uid();s.secc=n%COL.length;redo();say('Section “'+s.sec+'” starts at slide '+(cur+1))}
-function rename(s){if(!s||!s.m)return;var v=prompt('Rename section',s.n);if(v&&v.trim()){s.m.sec=v.trim().slice(0,40);redo()}}
+async function rename(s){if(!s||!s.m)return;var v=(await sfPrompt('Rename section',s.n));if(v&&v.trim()){s.m.sec=v.trim().slice(0,40);redo()}}
 function recolor(s){if(!s||!s.m)return;s.m.secc=((s.m.secc|0)+1)%COL.length;redo()}
 function dup(s){var S=deck.slides,c=S.slice(s.from,s.to+1).map(function(x){return JSON.parse(JSON.stringify(x))});K.forEach(function(k){delete c[0][k]});
  c[0].sec=(s.def?'Default section':s.n)+' copy';c[0].secid=uid();c[0].secc=s.def?0:s.c;S.splice.apply(S,[s.to+1,0].concat(c));cur=s.to+1;redo();say('Section copied')}
-function remove(s,withSlides){var S=deck.slides;if(s.def&&!withSlides)return say('Slides before the first section stay in the default section');
- if(withSlides){if(s.to-s.from+1>=S.length)return say('A deck needs at least one slide');if(!confirm('Delete section “'+s.n+'” and its '+(s.to-s.from+1)+' slide(s)?'))return;S.splice(s.from,s.to-s.from+1);cur=Math.max(0,Math.min(cur,S.length-1));CO.delete(s.id)}
+async function remove(s,withSlides){var S=deck.slides;if(s.def&&!withSlides)return say('Slides before the first section stay in the default section');
+ if(withSlides){if(s.to-s.from+1>=S.length)return say('A deck needs at least one slide');if(!(await sfConfirm('Delete section “'+s.n+'” and its '+(s.to-s.from+1)+' slide(s)?')))return;S.splice(s.from,s.to-s.from+1);cur=Math.max(0,Math.min(cur,S.length-1));CO.delete(s.id)}
  else K.forEach(function(k){delete s.m[k]});redo()}
 function skip(s){var S=deck.slides.slice(s.from,s.to+1),all=S.every(function(x){return x.hide});S.forEach(function(x){if(all)delete x.hide;else x.hide=1});redo();say(all?'Slides will be shown again':'Slides will be skipped in the show')}
 function present(s){var b=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(x){return/Custom show/.test(x.textContent)})[0];if(!b)return say('Presenting needs the Custom show button');
@@ -181,13 +183,13 @@ function btn(t,tt,f){var b=document.createElement('button');b.type='button';b.te
 sfPlan.add('sf_p13','§ Sections','Sections: group slides, colour, fold, reorder, copy, present',function(p){p.classList.add('sf13p');
  (function draw(){p.textContent='';var h=document.createElement('h4');h.textContent='Sections';p.appendChild(h);var L=secs();
   if(!L.length){var e=document.createElement('div');e.className='none';e.textContent='No sections yet. Go to the slide where a group begins and add one. It runs until the next section.';p.appendChild(e)}
-  L.forEach(function(s,k){var r=document.createElement('div'),a=function(f){return function(){f();draw()}};r.className='r';var d=document.createElement('button');d.type='button';d.className='sw';d.style.background=COL[s.c];d.title=s.def?'':'Change colour';d.onclick=a(function(){recolor(s)});
+  L.forEach(function(s,k){var r=document.createElement('div'),a=function(f){return function(){var v=f();draw();if(v&&v.then)v.then(draw)}};r.className='r';var d=document.createElement('button');d.type='button';d.className='sw';d.style.background=COL[s.c];d.title=s.def?'':'Change colour';d.onclick=a(function(){recolor(s)});
    var nm=document.createElement('span');nm.className='nm';var b=document.createElement('b');b.textContent=s.n;var sm=document.createElement('small');sm.textContent='Slides '+(s.from+1)+(s.to>s.from?'–'+(s.to+1):'')+' · '+(s.to-s.from+1);nm.append(b,sm);
    r.append(d,nm,btn('Go','Go to the first slide',function(){go(s.from)}),btn(CO.has(s.id)?'▸':'▾','Fold or unfold in the slide list',a(function(){fold(s)})));
-   if(!s.def)r.append(btn('✎','Rename',a(function(){rename(s)})),btn('▲','Move section up',a(function(){move(k,-1)})),btn('▼','Move section down',a(function(){move(k,1)})));
+   if(!s.def)r.append(btn('✎','Rename',a(function(){return rename(s)})),btn('▲','Move section up',a(function(){move(k,-1)})),btn('▼','Move section down',a(function(){move(k,1)})));
    r.append(btn('▶','Present only this section',function(){p.classList.remove('on');present(s)}),btn('⧉','Copy section',a(function(){dup(s)})),btn('⊘','Skip or show its slides in the show',a(function(){skip(s)})));
-   if(!s.def)r.append(btn('✕','Remove the section, keep its slides',a(function(){remove(s)})));r.append(btn('🗑','Delete section and its slides',a(function(){remove(s,1)})));p.appendChild(r)});
-  var f=document.createElement('div');f.className='rw';f.append(btn('＋ Section at slide '+(cur+1),'Start a new section at the current slide',function(){addHere();draw()}),btn('Fold all','Fold every section',function(){all(1);draw()}),btn('Unfold all','Unfold every section',function(){all(0);draw()}));p.appendChild(f);
+   if(!s.def)r.append(btn('✕','Remove the section, keep its slides',a(function(){return remove(s)})));r.append(btn('🗑','Delete section and its slides',a(function(){remove(s,1)})));p.appendChild(r)});
+  var f=document.createElement('div');f.className='rw';f.append(btn('＋ Section at slide '+(cur+1),'Start a new section at the current slide',function(){addHere().then(draw)}),btn('Fold all','Fold every section',function(){all(1);draw()}),btn('Unfold all','Unfold every section',function(){all(0);draw()}));p.appendChild(f);
   var n=document.createElement('div');n.className='none';n.textContent='Sections follow their slides when you move, copy or delete them. They are saved in the file and exported to PowerPoint.';p.appendChild(n)})()});
 var st=document.createElement('style');st.textContent='#side .sf13h{display:flex;align-items:center;gap:6px;flex:none;margin:8px 2px 3px;padding:5px 8px;border-left:5px solid var(--c);background:rgba(127,127,127,.14);border-radius:6px;font:12px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden}#side .sf13h b{overflow:hidden;text-overflow:ellipsis;flex:1}#side .sf13h small{opacity:.65}#side .sf13h .t{width:12px;color:var(--c)}#side .sf13h.shut{opacity:.8}#side .sf13h:focus-visible{outline:2px solid var(--c)}#side .item.sf13x{display:none}#side .item .pxs{display:none}.sf13p{width:min(520px,94vw);max-height:70vh;overflow:auto}.sf13p h4{margin:0 0 8px}.sf13p .r{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid rgba(127,127,127,.25)}.sf13p .nm{flex:1 1 120px;min-width:90px}.sf13p .nm b,.sf13p .nm small{display:block}.sf13p .nm small{opacity:.65}.sf13p .sw{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7);padding:0;cursor:pointer}.sf13p .r button{padding:3px 7px}.sf13p .rw{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.sf13p .none{opacity:.7;font-size:12px;margin-top:8px}';document.head.appendChild(st);
 window.sfSections={list:secs,add:addHere,rename:rename,move:move,copy:dup,remove:remove,fold:fold,foldAll:all,present:present,norm:norm};
@@ -198,7 +200,7 @@ try{side()}catch(e){}
 (()=>{try{const hp=document.querySelector('#hlp');if(hp&&!hp.querySelector('[data-p13]'))hp.insertAdjacentHTML('beforeend','<table data-p13><tr><td>Slide sections</td><td>The “§ Sections” button manages sections: add one at the current slide, rename, colour, copy, move up or down, present only that section, skip its slides, or remove it. In the slide list, click a section bar to fold it, double-click to rename, drag it to move the whole section. Sections follow their slides when you move, copy or delete them, are saved with the file and are written into the PowerPoint export.</td></tr></table>')}catch(e){}})();
 ;
 /* JS#283 id=sf_p14_js (L30838-30885) */
-/* Plan step 14 · bulk actions on selected slides: Ctrl/⌘-click or Shift-click in the slide list (or "☑ Select" mode on touch screens), then duplicate, delete, skip, move, transition, theme, section, present or export just those slides */
+/* Plan step 14 · bulk actions on selected slides: Ctrl/⌘-click or Shift-click in the slide list (or "Select" mode on touch screens), then duplicate, delete, skip, move, transition, theme, section, present or export just those slides */
 (function(){try{
 if(window.sfBulk||!window.sfPlan)return;
 var SEL=new Set(),anchor=null,MODE=false;
@@ -216,7 +218,7 @@ function opts(src,ph,f){var s=document.createElement('select');s.className='btn'
  var q=document.querySelector(src);if(q)Array.prototype.slice.call(q.options).forEach(function(x,i){if(src==='#str'&&i===0)return;var p=document.createElement('option');p.value=x.value;p.textContent=x.textContent;s.appendChild(p)});
  s.onchange=function(){if(s.value!=='\u0001')f(s.value,s.options[s.selectedIndex].textContent);s.value='\u0001'};return s}
 function dup(){var o=[],n=0;deck.slides.forEach(function(s){o.push(s);if(SEL.has(s)){var c=JSON.parse(JSON.stringify(s));['sec','secid','secc','zid'].forEach(function(k){delete c[k]});o.push(c);n++}});set(o,'Duplicated '+n+' slides')}
-function del2(){var n=SEL.size;if(n>=deck.slides.length)return say('A deck needs at least one slide');if(!confirm('Delete '+n+' selected slide'+(n>1?'s':'')+'? Undo brings them back.'))return;var k=deck.slides.filter(function(s){return!SEL.has(s)});SEL.clear();set(k,'Deleted '+n+' slides')}
+async function del2(){var n=SEL.size;if(n>=deck.slides.length)return say('A deck needs at least one slide');if(!(await sfConfirm('Delete '+n+' selected slide'+(n>1?'s':'')+'? Undo brings them back.')))return;var k=deck.slides.filter(function(s){return!SEL.has(s)});SEL.clear();set(k,'Deleted '+n+' slides')}
 function skip(){var all=idx().every(function(i){return deck.slides[i].hide});each(function(s){if(all)delete s.hide;else s.hide=1},all?'Slides will be shown again':'Slides will be skipped in the show')}
 function nudge(d){var S=deck.slides.slice(),n=S.length,t,i;if(d<0){for(i=1;i<n;i++)if(SEL.has(S[i])&&!SEL.has(S[i-1])){t=S[i];S[i]=S[i-1];S[i-1]=t}}else{for(i=n-2;i>=0;i--)if(SEL.has(S[i])&&!SEL.has(S[i+1])){t=S[i];S[i]=S[i+1];S[i+1]=t}}set(S,'Moved '+(d<0?'up':'down'))}
 function edge(end){var a=deck.slides.filter(function(s){return SEL.has(s)}),b=deck.slides.filter(function(s){return!SEL.has(s)});set(end?b.concat(a):a.concat(b),'Moved to the '+(end?'end':'start'))}
@@ -235,7 +237,7 @@ sd.addEventListener('click',function(e){var it=e.target.closest('.item');if(!it|
  else{if(SEL.has(s))SEL.delete(s);else SEL.add(s);anchor=i}paint()},true);
 document.addEventListener('keydown',function(e){if(e.key!=='Escape'||!SEL.size)return;var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;SEL.clear();paint()});
 var _s=side;side=function(){var r=_s.apply(this,arguments);try{paint()}catch(e){}return r};
-sfPlan.add('sf_p14','☑ Select','Select several slides, then act on them together',function(p,close){p.classList.add('sf14p');var h=document.createElement('h4');h.textContent='Select slides';p.appendChild(h);
+sfPlan.add('sf_p14','Select','Select several slides, then act on them together',function(p,close){p.classList.add('sf14p');var h=document.createElement('h4');h.textContent='Select slides';p.appendChild(h);
  var t=document.createElement('div');t.className='none';t.textContent='Ctrl/⌘-click toggles a slide, Shift-click selects a range, Esc clears. On a touch screen turn on tap-to-select.';p.appendChild(t);
  var r=document.createElement('div');r.className='rw';p.appendChild(r);
  var m=mk(MODE?'Tap-to-select: ON':'Tap-to-select: off','Tapping a slide adds or removes it from the selection',function(){MODE=!MODE;m.textContent=MODE?'Tap-to-select: ON':'Tap-to-select: off';say(MODE?'Tap slides to select them':'Tap-to-select is off')});r.appendChild(m);
@@ -290,15 +292,15 @@ function compare(va,vb,only){list().then(function(L){var A=data(va).slides,B=vb?
   e.append(l,m,rt);box.appendChild(e)});if(!box.firstChild){var z=document.createElement('p');z.textContent='No differences.';box.appendChild(z)}
  if(!D.open)D.showModal()})}
 /* panel */
-sfPlan.add('sf_p15','🕘 Versions','Named versions: save, compare with the deck, restore',function(p,close){p.classList.add('sf15p');
+sfPlan.add('sf_p15','Versions','Named versions: save, compare with the deck, restore',function(p,close){p.classList.add('sf15p');
  (function draw(){p.textContent='';var h=document.createElement('h4');h.textContent='Versions';p.appendChild(h);
   var r=document.createElement('div');r.className='rw';var inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.placeholder='Name this version (for example “Before client review”)';inp.setAttribute('aria-label','Version name');inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter')sv.click()});
   var sv=document.createElement('button');sv.type='button';sv.className='btn p';sv.textContent='Save version';sv.onclick=function(){var nm=inp.value.trim()||('Version '+new Date().toLocaleString());snap(nm,false).then(function(){say('Saved “'+nm+'”');draw()})};r.append(inp,sv);p.appendChild(r);
   var box=document.createElement('div');p.appendChild(box);list().then(function(L){if(!L.length){box.className='none';box.textContent='No versions yet. Save one before a big change, then compare or restore later.';return}
    L.forEach(function(v){var e=document.createElement('div');e.className='v15';var nm=document.createElement('span');nm.className='nm';var b=document.createElement('b');b.textContent=(v.auto?'⟲ ':'')+v.name;var sm=document.createElement('small');sm.textContent=new Date(v.t).toLocaleString()+' · '+v.n+' slides';nm.append(b,sm);e.appendChild(nm);
     function bt(t,tt,f){var x=document.createElement('button');x.type='button';x.textContent=t;x.title=tt;x.onclick=f;e.appendChild(x)}
-    bt('Compare','Compare with the current deck',function(){close();compare(v,null,true)});bt('Restore','Restore the whole deck (a snapshot of the current deck is kept)',function(){if(confirm('Restore “'+v.name+'”? The current deck is saved as a version first.')){close();restoreAll(v)}});
-    bt('✎','Rename',function(){var n=prompt('Rename version',v.name);if(n&&n.trim()){v.name=n.trim().slice(0,60);v.auto=false;put(v).then(draw)}});bt('✕','Delete this version',function(){if(confirm('Delete “'+v.name+'”?'))rm(v.id).then(draw)});box.appendChild(e)})});
+    bt('Compare','Compare with the current deck',function(){close();compare(v,null,true)});bt('Restore','Restore the whole deck (a snapshot of the current deck is kept)',async function(){if((await sfConfirm('Restore “'+v.name+'”? The current deck is saved as a version first.'))){close();restoreAll(v)}});
+    bt('✎','Rename',async function(){var n=(await sfPrompt('Rename version',v.name));if(n&&n.trim()){v.name=n.trim().slice(0,60);v.auto=false;put(v).then(draw)}});bt('✕','Delete this version',async function(){if((await sfConfirm('Delete “'+v.name+'”?')))rm(v.id).then(draw)});box.appendChild(e)})});
   var n=document.createElement('div');n.className='none';n.textContent='Versions keep slides, notes, sections, transitions and the theme. They stay in this browser (up to '+MAX+').';p.appendChild(n)})()});
 var st=document.createElement('style');st.textContent='.sf15p{width:min(520px,94vw);max-height:70vh;overflow:auto}.sf15p h4{margin:0 0 8px}.sf15p .rw{display:flex;gap:6px}.sf15p .rw input{flex:1;min-width:0;padding:6px 8px}.sf15p .v15{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}.sf15p .nm{flex:1 1 140px;min-width:100px}.sf15p .nm b,.sf15p .nm small{display:block}.sf15p .nm small{opacity:.65}.sf15p .v15 button{padding:3px 7px}.sf15p .none{opacity:.7;font-size:12px;margin-top:8px}#sf15d{width:min(980px,96vw);max-height:90vh;overflow:auto;border-radius:12px;border:1px solid rgba(127,127,127,.4);padding:14px;background:var(--panel,#fff);color:inherit}#sf15d .bar15{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#sf15d .sum15{font-size:13px;opacity:.8}#sf15d .row15{display:grid;grid-template-columns:1fr 150px 1fr;gap:10px;align-items:start;padding:8px;margin:6px 0;border-radius:8px;border-left:5px solid #94a3b8;background:rgba(127,127,127,.08);font-size:12px}#sf15d .row15.changed{border-color:#d97706}#sf15d .row15.added{border-color:#16a34a}#sf15d .row15.removed{border-color:#dc2626}#sf15d .row15.meta{border-color:#2563eb}#sf15d .m15{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}.t15{width:192px;height:108px;overflow:hidden;position:relative;border:1px solid rgba(127,127,127,.4);border-radius:4px;margin-bottom:4px}.t15.none{display:flex;align-items:center;justify-content:center;opacity:.5}.t15 .slide{position:absolute;left:0;top:0;width:960px;height:540px;transform:scale(.2);transform-origin:0 0}@media(max-width:700px){#sf15d .row15{grid-template-columns:1fr}}';document.head.appendChild(st);
 window.sfVersions={save:function(n){return snap(n||'Version',false)},list:list,compare:compare,diff:diff,restore:restoreAll,remove:rm};
@@ -363,7 +365,7 @@ function txtv(r){var o=(deck.name||'Presentation').toUpperCase()+' — SPEAKER S
 function doc(r){var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(deck.name||'Script')+'</title><style>body{font:12pt Calibri,Arial,sans-serif}h1{font-size:20pt}h2{font-size:15pt;color:#7c3aed}h3{font-size:12pt;margin-bottom:2pt}p{margin:0 0 8pt}.x{color:#6b7280;font-size:10pt}</style></head><body><h1>'+esc(deck.name||'Presentation')+' — speaker script</h1><p class="x">'+r.rows.length+' slides · about '+r.min+' min</p>';
  r.rows.forEach(function(x){if(x.sec)h+='<h2>'+esc(x.sec)+'</h2>';h+='<h3>Slide '+(x.i+1)+' — '+esc(x.t)+'</h3>';if(x.x)h+='<p class="x">On the slide: '+esc(x.x.replace(/\n+/g,' · '))+'</p>';h+=(x.n?x.n.split(/\n+/).map(function(p){return'<p>'+esc(p)+'</p>'}).join(''):'<p class="x"><i>(no notes)</i></p>')});return h+'</body></html>'}
 /* ---- panel ---- */
-sfPlan.add('sf_p16','⬇ Export+','Export extras: PDF with notes, handouts, speaker script',function(p,close){p.classList.add('sf16p');var h=document.createElement('h4');h.textContent='Export extras';p.appendChild(h);
+sfPlan.add('sf_p16','Export+','Export extras: PDF with notes, handouts, speaker script',function(p,close){p.classList.add('sf16p');var h=document.createElement('h4');h.textContent='Export extras';p.appendChild(h);
  function row(lbl,el){var l=document.createElement('label');l.className='r16';var s=document.createElement('span');s.textContent=lbl;l.append(s,el);p.appendChild(l);return el}
  function sel(a){var s=document.createElement('select');a.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];s.appendChild(o)});return s}
  var fm=row('Export as',sel([['pdf-slides','PDF · slides'],['pdf-notes','PDF · notes pages (slide + speaker notes)'],['pdf-hand','PDF · handout, 3 per page with note lines'],['pdf-grid','PDF · grid, 6 slides per page'],['md','Speaker script · Markdown (.md)'],['txt','Speaker script · plain text (.txt)'],['doc','Speaker script · Word (.doc)']]));

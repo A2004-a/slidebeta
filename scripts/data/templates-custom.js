@@ -7,16 +7,16 @@
   const STARTER_TEMPLATES = [
     {
       id: 'sf_tpl_starter_hero_ai',
-      name: 'AI Tech & Innovation Hero',
-      category: 'Tech & AI',
+      name: 'Technology Hero',
+      category: 'Technology',
       type: 'slide',
       created: 1729800000000,
       updated: 1729800000000,
-      description: 'Futuristic AI dark hero layout with luminous gradient orbs and proposal badges',
+      description: 'Futuristic dark hero layout with luminous gradient orbs and proposal badges',
       theme: 'saffron',
       slide: {
         h: '<div class="s" style="padding:56px 64px;background:#0d1117;color:#fff;justify-content:center"><span class="orb" style="width:420px;height:420px;right:-80px;top:-80px;background:radial-gradient(circle,#f59e0b 0%,rgba(99,102,241,0.2) 60%,transparent 70%)"></span><div style="font-size:13px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:#f59e0b;margin-bottom:12px">PROPOSAL & STRATEGY</div><h1 contenteditable="true" style="font-size:46px;line-height:1.15;max-width:760px;margin-bottom:14px;font-weight:800">AI: Revolutionizing the Future</h1><p contenteditable="true" style="font-size:18px;opacity:0.85;max-width:680px;margin-bottom:28px">Autonomous Intelligence & Transformative Digital Infrastructure</p><div style="display:flex;gap:12px"><span style="display:inline-block;padding:6px 14px;border-radius:20px;background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#f59e0b;font-size:13px;font-weight:600">Enterprise Ready</span><span style="display:inline-block;padding:6px 14px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:13px">Q4 Deployment</span></div></div>',
-        n: 'Executive opening hero slide focusing on strategic transformation and AI architecture.',
+        n: 'Executive opening hero slide focusing on strategic transformation and architecture.',
         th: 'saffron'
       }
     },
@@ -246,7 +246,7 @@
     const isDeck = document.getElementById('sf_scope_deck')?.checked;
     const curIdx = window.cur || 0;
     const slides = (window.deck && window.deck.slides) || [];
-    const targetSlide = isDeck ? (slides[0] || curSlide) : (slides[curIdx] || { h: '' });
+    const targetSlide = isDeck ? (slides[0] || { h: '' }) : (slides[curIdx] || { h: '' });
 
     const w = frame.clientWidth || 320;
     const k = w / 960;
@@ -397,7 +397,7 @@
   };
 
   // Insert or apply template
-  window.sfApplyTemplateById = function(tplId) {
+  window.sfApplyTemplateById = async function(tplId) {
     const list = getStoredTemplates();
     const tpl = list.find(x => x.id === tplId);
     if (!tpl) return;
@@ -417,7 +417,7 @@
       if (typeof window.render === 'function') window.render();
       showToast('⭐ Inserted template: ' + tpl.name);
     } else if (tpl.type === 'deck' && tpl.deck && Array.isArray(tpl.deck.slides)) {
-      const ask = confirm('Apply template "' + tpl.name + '" (' + tpl.deck.slides.length + ' slides)?\n\nClick OK to REPLACE your current presentation\nClick CANCEL to ADD these slides after slide ' + (cur + 1));
+      const ask = (await sfConfirm('Apply template "' + tpl.name + '"?\nIt has ' + tpl.deck.slides.length + ' slides. Replace the whole presentation, or add them after slide ' + (cur + 1) + '?', 'Replace', 'Add')); if (ask === null) return;
       if (ask) {
         // Replace
         deck.slides = tpl.deck.slides.map(s => ({ ...s }));
@@ -647,7 +647,7 @@
     });
 
     // Manager card button clicks (delegated)
-    document.getElementById('sf_mgr_grid')?.addEventListener('click', (e) => {
+    document.getElementById('sf_mgr_grid')?.addEventListener('click', async (e) => {
       const card = e.target.closest('.sf-tpl-card');
       if (!card) return;
       const tplId = card.dataset.id;
@@ -659,7 +659,7 @@
       } else if (e.target.closest('.sf-mgr-del-btn')) {
         const list = getStoredTemplates();
         const tpl = list.find(x => x.id === tplId);
-        if (confirm('Delete template "' + (tpl?.name || 'this template') + '"?')) {
+        if ((await sfConfirm('Delete template "' + (tpl?.name || 'this template') + '"?'))) {
           const updated = list.filter(x => x.id !== tplId);
           saveStoredTemplates(updated);
           window.sfSyncCustomTemplates();

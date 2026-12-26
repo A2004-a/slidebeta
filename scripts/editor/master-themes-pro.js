@@ -239,9 +239,9 @@
     dlg.style.cssText = 'width:min(540px,94vw);max-height:84vh;border:1px solid #334155;border-radius:14px;background:var(--ub,#111827);color:var(--uf,#f8fafc);padding:16px;font:13px system-ui';
     dlg.innerHTML = '<h3 style="margin:0 0 8px">Custom Themes (Save / Export / Import)</h3>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
-      '<button type="button" class="btn p" id="sf_ct_save">💾 Save current theme</button>' +
-      '<button type="button" class="btn" id="sf_ct_exp">📤 Export .sf-theme.json</button>' +
-      '<button type="button" class="btn" id="sf_ct_imp">📥 Import theme file</button>' +
+      '<button type="button" class="btn p" id="sf_ct_save">Save current theme</button>' +
+      '<button type="button" class="btn" id="sf_ct_exp">Export .sf-theme.json</button>' +
+      '<button type="button" class="btn" id="sf_ct_imp">Import theme file</button>' +
       '</div><div id="sf_ct_list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:46vh;overflow:auto"></div>' +
       '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="sf_ct_x">Close</button></div>';
     document.body.appendChild(dlg);
@@ -258,8 +258,8 @@
       }).join('') : '<div style="opacity:.7">No custom themes saved yet. Click "Save current theme" above.</div>';
     }
     paint();
-    dlg.querySelector('#sf_ct_save').onclick = function () {
-      var name = prompt('Theme name:', 'My Corporate Theme');
+    dlg.querySelector('#sf_ct_save').onclick = async function () {
+      var name = (await sfPrompt('Theme name:', 'My Corporate Theme'));
       if (!name) return;
       var list = loadCustomThemes();
       list.unshift(snapshotCurrentTheme(name));
@@ -378,7 +378,7 @@
       card.type = 'button';
       card.className = 'btn';
       card.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px;text-align:left;cursor:pointer';
-      card.innerHTML = '<div style="width:190px;height:107px;position:relative;overflow:hidden;border-radius:8px;border:1px solid #475569;pointer-events:none"><div class="slide" data-th="' + esc(sl.th || window.deck.theme || 'ocean') + '" style="width:960px;height:540px;transform:scale(0.198);transform-origin:0 0">' + rec.h + '</div></div><b>' + esc(rec.name) + '</b>';
+      card.innerHTML = '<div style="width:190px;height:107px;position:relative;overflow:hidden;border-radius:8px;border:1px solid #475569;pointer-events:none"><div class="slide" data-th="' + esc(sl.th || window.deck.theme || 'white') + '" style="width:960px;height:540px;transform:scale(0.198);transform-origin:0 0">' + rec.h + '</div></div><b>' + esc(rec.name) + '</b>';
       card.onclick = function () {
         if (typeof window.hpush === 'function') window.hpush(true);
         sl.h = rec.h;
@@ -400,12 +400,12 @@
     var tools = document.getElementById('tools');
     if (tools && !document.getElementById('sf_custom_th_btn')) {
       var b1 = document.createElement('button');
-      b1.type = 'button'; b1.className = 'btn'; b1.id = 'sf_custom_th_btn'; b1.textContent = '💾 Custom themes';
+      b1.type = 'button'; b1.className = 'btn'; b1.id = 'sf_custom_th_btn'; b1.textContent = 'Custom themes';
       b1.onclick = openThemeHub;
       tools.appendChild(b1);
 
       var b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'btn'; b2.id = 'sf_suggest_lay_btn'; b2.textContent = '💡 Suggest layout';
+      b2.type = 'button'; b2.className = 'btn'; b2.id = 'sf_suggest_lay_btn'; b2.textContent = 'Suggest layout';
       b2.onclick = openLayoutSuggestions;
       tools.appendChild(b2);
     }

@@ -147,7 +147,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  /* CSS#039 id=sf-step2-phone (L19190-19199) */
 /* Step 2: phone layout - slide hugs its own height, notes get the freed space */
 @media(max-width:600px) and (orientation:portrait){
- #stagebox{flex:0 0 auto;container-type:inline-size;padding:8px 4px 6px}
+ #stagebox{flex:1 1 auto;container-type:inline-size;padding:8px 4px 6px}
  #frame{width:100cqw}
  #notes{flex:1 1 auto;min-height:84px;max-height:140px;margin:0 10px 6px;resize:none}
  #nsec{margin:0 12px 2px}
@@ -245,20 +245,16 @@ header::-webkit-scrollbar{height:5px}
 header::-webkit-scrollbar-thumb{background:var(--ul);border-radius:4px}
 
  /* CSS#061 id=sf_s03_css (L28075-28090) */
-/* Step 03: Assistant panel can be dragged wider/narrower, collapsed (Ctrl+J) and remembers its state */
-@media(min-width:721px){
- main.chat{grid-template-columns:190px 1fr var(--sf-chat-w,360px)!important}
- main.chat.sf-chat-min{grid-template-columns:190px 1fr 0px!important}
- main.chat.sf-chat-min #chat{display:none!important}
-}
-#chat{position:relative}
-#chh{flex-wrap:wrap;row-gap:4px;column-gap:4px}
-#chh>span{white-space:nowrap;flex:none;margin-right:auto}
-#sf_chat_grip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:30;background:transparent;transition:background .15s}
-#sf_chat_grip:hover,#sf_chat_grip.on{background:var(--ac,#2f5bff);opacity:.35}
-#sf_chat_tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:55;display:none;border:1px solid var(--ul);border-right:0;border-radius:10px 0 0 10px;background:var(--ub);color:var(--uf);padding:10px 6px;writing-mode:vertical-rl;font:600 12px system-ui;cursor:pointer;box-shadow:-4px 0 14px #0002}
-main.chat.sf-chat-min~#sf_chat_tab,body.sf-chat-min #sf_chat_tab{display:block}
-@media(max-width:720px){#sf_chat_grip,#sf_chat_tab{display:none!important}}
+
+
+
+
+
+
+
+
+
+
 
  /* CSS#062 id=sf_s04_css (L28120-28130) */
 /* Step 04: a proper start screen on a blank deck (blank / AI / template / outline) */
@@ -307,7 +303,7 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 #sf_s07_zoom button:hover{background:#8883}
 #sf_s07_zoom output{min-width:44px;text-align:center}
 @media print,(max-width:720px){#sf_s07_zoom{display:none}}
-body.sf-chat-min #sf_s07_zoom{left:204px}
+#sf_s07_zoom{left:204px}
 
  /* CSS#066 id=sf_s08_css (L28243-28252) */
 /* Step 08: right-click menu on slide thumbnails */
@@ -358,10 +354,10 @@ body.sf-chat-min #sf_s07_zoom{left:204px}
 @media(max-width:720px){#sf_s10 #sf_s07_zoom{display:none}}
 
  /* CSS#072 id=sf_s14_css (L28434-28439) */
-/* Step 14: Assistant header: title no longer squashed by the icon buttons */
-#chh{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:4px!important}
-#chh>span{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;margin-right:auto!important;white-space:nowrap!important;overflow:visible!important}
-#chh>button{flex:none!important}
+
+
+
+
 
  /* CSS#073 id=sf_s18_css (L28482-28498) */
 /* Step 18 · top bar fits any width: lowest-priority buttons move into a "More" menu, Present is always visible */
@@ -381,7 +377,7 @@ header #play{position:sticky;right:0}
 @media (max-width:900px) and (min-width:701px){header{overflow-x:auto}header #play{box-shadow:-10px 0 12px -6px var(--bg,#fff)}}
 
  /* CSS#074 id=sf_s19_css (L28541-28553) */
-/* Step 19 · workspace layout: one scrollable tool row, toast at the top (no longer covers notes/status), AI button clear of the Assistant composer */
+
 @media (min-width:701px){
  #tools{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:thin;gap:6px!important;padding:6px 10px!important;min-height:52px;align-items:center}
  #tools>.btn,#tools>button{flex:0 0 auto;white-space:nowrap}
@@ -391,7 +387,7 @@ header #play{position:sticky;right:0}
 @media (min-width:701px){#sftoast{top:112px!important;bottom:auto!important;max-width:min(560px,92vw)}}
 #sf_s07_zoom{flex:0 0 auto;margin-left:auto}
 #sf_s10{flex-wrap:wrap;row-gap:2px}
-#sfaifab{transition:right .15s,bottom .15s}
+
 
  /* CSS#075 id=sf_s23_css (L28617-28623) */
 #sf_guides{position:fixed;left:0;top:0;width:0;height:0;z-index:99990;pointer-events:none}
@@ -466,11 +462,11 @@ header #name:hover{border-color:var(--ul)}
 #sf_s07_zoom button{min-width:32px!important;min-height:32px!important;display:inline-flex;align-items:center;justify-content:center}
 #thumbs .lkb,.item .lkb{min-width:32px!important;min-height:32px!important}
 .sfarr{min-width:32px!important;min-height:32px!important}
-#chh button,#chh .btn{min-width:32px!important;min-height:32px!important}
-#cmode button{min-height:32px!important}
-#csg button{min-height:32px!important}
+
+
+
 @media (pointer:coarse),(max-width:900px){
- #sf_s07_zoom button,.item .lkb,.sfarr,#chh button,#chh .btn,#cmode button,#csg button{min-width:44px!important;min-height:44px!important}
+ #sf_s07_zoom button,.item .lkb,.sfarr{min-width:44px!important;min-height:44px!important}
 }
 
  /* CSS#085 id=sf_v7s03_css (L28998-29009) */
@@ -484,7 +480,7 @@ header[role=banner]>a,header[role=banner]>span{white-space:nowrap}
 @media (max-width:1180px){header[role=banner] #tr{display:none!important}}
 
  /* CSS#086 id=sf_v7s04_css (L29026-29036) */
-/* Step 7.04 · toolbar: when the work area is narrow (Assistant open) the long labels shrink to icons so more tools stay visible */
+
 #tools.sf-compact #cmb,#tools.sf-compact #un,#tools.sf-compact #re{font-size:0!important;min-width:36px;padding-left:10px!important;padding-right:10px!important}
 #tools.sf-compact #cmb::before{content:"🔍";font-size:15px}
 #tools.sf-compact #un::before{content:"↶";font-size:17px}
@@ -493,15 +489,15 @@ header[role=banner]>a,header[role=banner]>span{white-space:nowrap}
 #tools.sf-compact #add{padding-left:12px;padding-right:12px}
 
  /* CSS#087 id=sf_v7s05_css (L29053-29065) */
-/* Step 7.05 · Assistant: chip row shows it scrolls (edge fade), composer placeholder fits */
-#chs{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 34px),transparent)}
-#chs::-webkit-scrollbar{display:none}
-#chs.sf-scrolled{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
-#chs.sf-scrolled.sf-atend{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
-#chs.sf-noscroll{-webkit-mask-image:none;mask-image:none}
-#chs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
-#chi{min-height:40px;text-overflow:ellipsis}
-#chi::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+
+
+
+
+
+
+
 
  /* CSS#088 id=sf_v7s06_css (L29093-29104) */
 /* Step 7.06 · performance monitor (Ctrl+Shift+P) */
@@ -524,16 +520,13 @@ header[role=banner]>a,header[role=banner]>span{white-space:nowrap}
  /* CSS#090 id=sf_v7s09_css (L29185-29200) */
 /* Step 7.09 · contrast (WCAG AA): primary buttons in Dark UI use dark text on the light-blue fill; usage counter darker in Light UI */
 html[data-mode="dark"] .btn.p,html[data-theme="dark"] .btn.p,
-html[data-mode="dark"] #cbt,html[data-theme="dark"] #cbt,
 html[data-mode="dark"] #play,html[data-theme="dark"] #play,
-html[data-mode="dark"] #sfagbtn,html[data-theme="dark"] #sfagbtn,
 html[data-mode="dark"] #fmtb,html[data-theme="dark"] #fmtb,
 html[data-mode="dark"] #add,html[data-theme="dark"] #add{color:#0b1220!important}
 .sf-cnt{color:#15803d!important;font-weight:700}
 html[data-mode="dark"] .sf-cnt,html[data-theme="dark"] .sf-cnt{color:#4ade80!important}
-html[data-mode="dark"] #notes,html[data-theme="dark"] #notes,html[data-mode="dark"] #chi,html[data-theme="dark"] #chi,html[data-mode="dark"] #name,html[data-theme="dark"] #name{color:#e5e7eb!important;caret-color:#e5e7eb}
-html[data-mode="dark"] #notes::placeholder,html[data-theme="dark"] #notes::placeholder,
-html[data-mode="dark"] #chi::placeholder,html[data-theme="dark"] #chi::placeholder{color:#94a3b8!important;opacity:1}
+html[data-mode="dark"] #notes,html[data-theme="dark"] #notes,html[data-mode="dark"] #name,html[data-theme="dark"] #name{color:#e5e7eb!important;caret-color:#e5e7eb}
+html[data-mode="dark"] #notes::placeholder,html[data-theme="dark"] #notes::placeholder{color:#94a3b8!important;opacity:1}
 
  /* CSS#091 id=sf_v7s10_css (L29213-29220) */
 #sf_diag_toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483200;background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -542,8 +535,8 @@ html[data-mode="dark"] #chi::placeholder,html[data-theme="dark"] #chi::placehold
 #sf_perf .sf-dg:hover{background:rgba(255,255,255,.1)}
 
  /* CSS#092 id=sf_v7s11_css (L29253-29261) */
-/* Step 7.11 · when the Assistant is closed the grid must not keep reserving its 360px column (slide canvas was squeezed to ~218px at 768px) */
+
 @media (min-width:700px){
- main.sf-nochat{grid-template-columns:190px minmax(0,1fr)!important}
- main.sf-nochat #work,main.sf-nochat #stagebox{min-width:0}
+ main{grid-template-columns:190px minmax(0,1fr)!important}
+ main #work,main #stagebox{min-width:0}
 }

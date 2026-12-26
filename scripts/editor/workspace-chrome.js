@@ -1,10 +1,8 @@
 ;
 /* JS#223 id=sf_s01_js (L28040-28054) */
 (function(){try{
- /* move the orphan "AI Action Titles" button into the AI menu once that exists, never leave it loose in the page */
+ /* never leave an empty toast in the page */
  function fix(){
-  var b=document.getElementById('sfat');
-  if(b&&b.parentElement===document.body){var m=document.getElementById('sfaimenu')||document.getElementById('tools');if(m&&!m.contains(b)){b.style.display='';m.appendChild(b)}}
   var t=document.getElementById('sftoast');
   if(t&&!(t.textContent||'').trim()){try{t.hidePopover&&t.matches(':popover-open')&&t.hidePopover()}catch(e){}t.style.display='none'}
   else if(t){t.style.display=''}
@@ -23,49 +21,28 @@
  setTimeout(chk,500);setTimeout(chk,2500);
 }catch(e){}})();
 ;
-/* JS#225 id=sf_s03_js (L28091-28118) */
-(function(){try{
- var K='sf_chat_w',KM='sf_chat_min',root=document.documentElement,main=document.querySelector('main'),chat=document.getElementById('chat');
- if(!main||!chat)return;
- function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
- function setW(w){w=Math.max(260,Math.min(720,w|0));root.style.setProperty('--sf-chat-w',w+'px');return w}
- var sw=+ls(K);if(sw)setW(sw);else setW(316);
- var grip=document.createElement('div');grip.id='sf_chat_grip';grip.setAttribute('role','separator');grip.setAttribute('aria-label','Resize assistant panel');grip.tabIndex=0;chat.appendChild(grip);
- var tab=document.createElement('button');tab.id='sf_chat_tab';tab.type='button';tab.textContent='✦ Assistant';tab.setAttribute('aria-label','Show assistant panel');document.body.appendChild(tab);
- function setMin(m){main.classList.toggle('sf-chat-min',m);document.body.classList.toggle('sf-chat-min',m);ls(KM,m?'1':'0');
-  try{window.dispatchEvent(new Event('resize'))}catch(e){}}
- var drag=false;
- grip.addEventListener('pointerdown',function(e){drag=true;grip.classList.add('on');grip.setPointerCapture(e.pointerId);e.preventDefault()});
- grip.addEventListener('pointermove',function(e){if(!drag)return;setW(innerWidth-e.clientX)});
- function up(){if(!drag)return;drag=false;grip.classList.remove('on');ls(K,String(parseInt(getComputedStyle(root).getPropertyValue('--sf-chat-w'))||360));window.dispatchEvent(new Event('resize'))}
- grip.addEventListener('pointerup',up);grip.addEventListener('pointercancel',up);
- grip.addEventListener('dblclick',function(){setW(316);ls(K,'316')});
- grip.addEventListener('keydown',function(e){var c=parseInt(getComputedStyle(root).getPropertyValue('--sf-chat-w'))||360;
-  if(e.key==='ArrowLeft'){setW(c+20);e.preventDefault()}else if(e.key==='ArrowRight'){setW(c-20);e.preventDefault()}});
- tab.onclick=function(){setMin(false)};
- /* collapse button in the panel header */
- var hd=document.getElementById('chh');
- if(hd){var b=document.createElement('button');b.type='button';b.className='btn';b.id='sf_chat_hide';b.title='Hide panel (Ctrl+J)';b.setAttribute('aria-label','Hide assistant panel');b.textContent='⇥';b.onclick=function(){setMin(true)};hd.appendChild(b)}
- addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='j'||e.key==='J')){e.preventDefault();setMin(!main.classList.contains('sf-chat-min'))}});
- if(ls(KM)!=='0')setMin(true);
- setTimeout(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}},60);
- window.sfStep03={setW:setW,setMin:setMin};
-}catch(e){}})();
-;
 /* JS#226 id=sf_s04_js (L28131-28151) */
 (function(){try{
  function findBtn(re){var a=document.querySelectorAll('button');for(var i=0;i<a.length;i++){if(re.test((a[i].textContent||'').trim())&&a[i].offsetParent!==null&&!a[i].closest('#frame'))return a[i]}return null}
  function upgrade(){
   var e=document.querySelector('#frame .sfempty');if(!e||e.querySelector('.sf4'))return;
   var old=e.querySelector('button');if(old)old.style.display='none';
-  var d=document.createElement('div');d.className='sf4';
-  d.innerHTML='<h2>Start your presentation</h2><p>Pick how you want to begin. You can change anything later.</p><div class="row"></div>';
+  var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},ic=function(n){return window.sfIcon?sfIcon(n):''};
+  var press=function(){for(var i=0;i<arguments.length;i++){var b=document.getElementById(arguments[i]);if(b){b.click();return}}};
+  var d=document.createElement('div');d.className='sf4';d.innerHTML='<h2>Start your presentation</h2><div class="row"></div>';
   var row=d.querySelector('.row');
-  function add(label,fn,main){var b=document.createElement('button');b.type='button';b.textContent=label;if(main)b.className='main';b.onclick=fn;row.appendChild(b)}
-  add('＋ Blank slide',function(){/* Step 6: add an empty slide straight away (#add opens the template gallery) */var a=document.getElementById('addb')||document.getElementById('add');a.click()},true);
-  add('✦ Build with AI',function(){var c=document.getElementById('chi');if(window.sfStep03&&document.getElementById('main'))window.sfStep03.setMin(false);try{window.sfStep03.setMin(false)}catch(x){}if(c){c.focus();c.placeholder='e.g. Make a 10-slide pitch deck about…'}});
-  add('🧩 Templates',function(){var b=findBtn(/templates/i);if(b)b.click()});
-  add('📝 From outline',function(){var b=document.getElementById('outb');if(b)b.click()});
+  function add(icon,label,fn,main){var b=document.createElement('button');b.type='button';b.innerHTML=ic(icon)+'<span>'+label+'</span>';if(main)b.className='main';b.onclick=fn;row.appendChild(b)}
+  add('plus','Blank slide',function(){press('addb','add')},true);
+  add('outline','From an outline',function(){press('outb')});
+  add('open','Open a file',function(){press('open','sfv_recent_btn')});
+  /* one click puts a finished first slide in place */
+  var keys=typeof T==='object'?['ps0','po0','po7','po5','po1','po9'].filter(function(k){return T[k]&&T[k].h}):[];
+  if(keys.length){var tl=document.createElement('div');tl.className='sfs-t';tl.innerHTML='<div class="sfs-h"><span>Templates</span><button type="button">See all</button></div><div class="sfs-g"></div>';
+   tl.querySelector('.sfs-h button').onclick=function(){press('add')};
+   keys.forEach(function(k){var name=T[k].n.replace(/^.* · /,''),b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Start with '+name);b.innerHTML='<span class="sfs-p"><span class="slide" data-th="'+esc(deck.theme||'')+'" inert>'+T[k].h.replace(/contenteditable(="[^"]*")?/g,'')+'</span></span><span>'+esc(name)+'</span>';
+    b.onclick=function(){try{hpush()}catch(x){}deck.slides[cur].h=T[k].h;if(T[k].sn&&!deck.slides[cur].n)deck.slides[cur].n=T[k].sn;render();try{save()}catch(x){}};tl.querySelector('.sfs-g').appendChild(b)});d.appendChild(tl)}
+  var rec=[];try{rec=sfRecentDecks.list().filter(function(r){return r.json&&/<(h[1-6]|p|li|img|svg|td)\b|class=.{0,2}fx/.test(r.json)}).slice(0,3)}catch(x){}
+  if(rec.length){var rl=document.createElement('div');rl.className='sfs-r';rl.innerHTML='<span>Recent</span>';rec.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.name||'Untitled';b.onclick=function(){sfRecentDecks.open(r)};rl.appendChild(b)});d.appendChild(rl)}
   e.appendChild(d);
  }
  var f=document.getElementById('frame');
@@ -152,7 +129,7 @@ window.sfStep06=true;
 (function(){try{
  var side=document.getElementById('side');if(!side)return;
  var m=document.createElement('div');m.id='sf_s08_menu';m.setAttribute('role','menu');document.body.appendChild(m);
- var items=[['＋ New slide after','add',''],['⧉ Duplicate','dup','Ctrl+D'],['↑ Move up','up',''],['↓ Move down','dn',''],null,['🗑 Delete','del','Del']];
+ var items=[['＋ New slide after','add',''],['⧉ Duplicate','dup','Ctrl+D'],['↑ Move up','up',''],['↓ Move down','dn',''],null,['Delete','del','Del']];
  function build(){m.innerHTML='';items.forEach(function(it){
   if(!it){m.appendChild(document.createElement('hr'));return}
   var b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');if(it[1]==='del')b.className='danger';
@@ -372,19 +349,10 @@ window.sfStep14=true;
 /* JS#240 id=sf_s19_layout (L28554-28571) */
 (function(){try{
  if(window.sfLayoutFix)return;
- var fab=function(){return document.getElementById('sfaifab')};
- function place(){var f=fab(),chat=document.getElementById('chat'),work=document.getElementById('work');if(!f)return;
-  var cw=chat?chat.getBoundingClientRect().width:0;
-  if(innerWidth>900&&cw>40&&work){var wr=work.getBoundingClientRect();f.style.right=Math.max(8,innerWidth-wr.right+12)+'px';f.style.bottom='108px'}
-  else{f.style.right='12px';f.style.bottom='82px'}}
- var t=0;function sched(){clearTimeout(t);t=setTimeout(place,60)}
- addEventListener('resize',sched);
- var chat=document.getElementById('chat');if(window.ResizeObserver&&chat)new ResizeObserver(sched).observe(chat);
- setTimeout(place,500);setTimeout(place,2500);
  /* wheel over the tool row scrolls it sideways */
  var tl=document.getElementById('tools');
  if(tl)tl.addEventListener('wheel',function(e){if(tl.scrollWidth>tl.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){tl.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
- window.sfLayoutFix={place:place};
+ window.sfLayoutFix={place:function(){}};
 }catch(e){try{console.error('step19',e)}catch(_){}}})();
 ;
 /* JS#241 id=sf_s20_a11y (L28573-28615) */
