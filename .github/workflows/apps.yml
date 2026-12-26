@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   desktop:
+    if: github.ref != 'refs/heads/downloads' # TEMPORARY
     strategy:
       fail-fast: false
       matrix:

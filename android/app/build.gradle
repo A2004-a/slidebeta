@@ -8,13 +8,13 @@ def num = ver.split(/\./).collect { it as int }
 /* the same editor files as the web page and the computer apps */
 abstract class WebFiles extends DefaultTask {
     @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSource()
-    @Internal abstract DirectoryProperty getRepo()
+    @Internal abstract DirectoryProperty getEditor()
     @OutputDirectory abstract DirectoryProperty getOut()
     @Inject abstract FileSystemOperations getFs()
-    @TaskAction void copy() { fs.sync { from(repo) { include 'index.html', 'LICENSE', 'scripts/**', 'styles/**' }; into out } }
+    @TaskAction void copy() { fs.sync { from(editor) { include 'index.html', 'LICENSE', 'scripts/**', 'styles/**' }; into out } }
 }
 def web = tasks.register('webFiles', WebFiles) {
-    repo.set(rootDir.parentFile)
+    editor.set(rootDir.parentFile)
     source.from(new File(rootDir.parentFile, 'index.html'), new File(rootDir.parentFile, 'scripts'), new File(rootDir.parentFile, 'styles'))
 }
 

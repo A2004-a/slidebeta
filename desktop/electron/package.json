@@ -31,7 +31,7 @@
     ],
     "electronLanguages": ["en-US"],
     "fileAssociations": [{ "ext": "slidebeta", "name": "SlideBeta project", "mimeType": "application/x-slidebeta" }],
-    "win": { "target": ["nsis", "zip"], "icon": "icon.png" },
+    "win": { "target": ["nsis"], "icon": "icon.png" },
     "nsis": { "artifactName": "SlideBeta-Windows-Setup.${ext}", "oneClick": true, "perMachine": false, "shortcutName": "SlideBeta" },
     "linux": { "target": ["AppImage", "deb"], "icon": "icon.png", "category": "Office", "executableName": "slidebeta", "synopsis": "Presentation editor" },
     "appImage": { "artifactName": "SlideBeta-Linux.${ext}" },

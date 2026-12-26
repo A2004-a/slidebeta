@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml/badge.svg)](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml)
 
-**Version 0.1.0** · Mac app and browser · MIT License
+**Version 0.1.0** · Windows, Mac, Linux, Android and browser · MIT License
 
 A presentation editor that runs on your own computer. It opens and saves PowerPoint files, needs no account, and lets Claude Code, Codex or OpenCode build slides in the window you have open.
 
@@ -14,11 +14,33 @@ A presentation editor that runs on your own computer. It opens and saves PowerPo
 - **Search built in:** 27 sources for photos, icons, art, research papers and facts, placed with their credit.
 - **Open to agents:** 141 MCP tools. There is no built-in AI and no API key to set up.
 
-[Start](#start) · [Tour](#tour) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Features](#features) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Limits](#known-limits) · [Development](#development) · [Changelog](#changelog)
+[Download](#download) · [Start](#start) · [Tour](#tour) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Features](#features) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Limits](#known-limits) · [Development](#development) · [Changelog](#changelog)
+
+## Download
+
+| Your device | File | Size | Works on |
+|---|---|---|---|
+| **Windows** | [SlideBeta-Windows-Setup.exe](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | @WIN | Windows 10 and 11, 64-bit |
+| **Mac** | [SlideBeta-Mac.dmg](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | @MAC | macOS 12 or newer, Apple Silicon and Intel |
+| **Android** | [SlideBeta-Android.apk](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | @APK | Android 8 or newer, phones and tablets |
+| **Linux** (Ubuntu, Debian) | [SlideBeta-Linux.deb](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | @DEB | 64-bit Intel or AMD |
+| **Linux** (any other) | [SlideBeta-Linux.AppImage](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | @APP | 64-bit Intel or AMD |
+| **Anything with a browser** | [SlideBeta-Web.zip](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | @WEB | Unzip it and open `index.html` |
+
+[All versions and checksums](https://github.com/A2004-a/slidebeta/releases). There is no iPhone or iPad app.
+
+**The first time you open it**, your device shows a warning, because these files are not signed with a paid certificate:
+
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** drag SlideBeta to Applications and open it. When macOS blocks it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Android:** allow your browser to install apps when it asks, then install.
+- **Linux AppImage:** make the file executable first, with `chmod +x SlideBeta-Linux.AppImage`.
+
+Agents such as Claude Code work with the Windows, Mac and `.deb` apps. The Mac app needs Node.js 20 or newer for that; the other two bring their own.
 
 ## Start
 
-Get the code first:
+To run it from the code instead, get a copy first:
 
 ```bash
 git clone https://github.com/A2004-a/slidebeta.git
@@ -33,13 +55,7 @@ npm install --prefix mcp-server
 npm start
 ```
 
-**As a Mac app:** you need macOS 12 or newer and Xcode's command line tools. This writes `dist/SlideBeta.dmg`; open it and drag SlideBeta to Applications.
-
-```bash
-desktop/build_dmg.sh
-```
-
-The app is signed locally, not notarized, so macOS blocks its first launch. Open **System Settings → Privacy & Security** and choose **Open Anyway**.
+**Build the apps yourself:** `desktop/build_dmg.sh` makes the Mac app on a Mac. For Windows or Linux, run `npm ci --omit=dev` in `mcp-server`, then `npm ci` and `npm run dist` in `desktop/electron`. For Android, run `gradle -p android assembleDebug`.
 
 To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sample/solar.slidebeta). Its figures are made up.
 
@@ -55,7 +71,7 @@ To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sam
 
 ![The Agents window, where you turn agent access on](docs/images/agents.jpg)
 
-**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the Mac app the server is included and starts by itself; it needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
+**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the apps the server is included and starts by itself; the Mac app also needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
 
 The agent works on the deck you have open. You see each change as it happens, `Undo` covers it, and changes you make at the same time are kept.
 
@@ -211,7 +227,8 @@ slidebeta/
 │   ├── AUDIT.md                  # Audit, comparison with other software & improvement list
 │   ├── images/                   # Pictures in this file (npm run screenshots)
 │   └── sample/solar.slidebeta    # Sample deck shown in them
-├── desktop/                      # Mac app source (mac/) and build_dmg.sh
+├── desktop/                      # Mac app (mac/, build_dmg.sh); Windows and Linux app (electron/)
+├── android/                      # Android app, its test and its signing script
 ├── styles/
 │   ├── base.css                  # Core tokens, themes, slide canvas & layout
 │   ├── editor-features.css       # Feature panels, dialogs & overlays
@@ -339,6 +356,7 @@ Run `npm run screenshots` to retake the pictures in this file.
 - Video export is 1080p with real slide timings; exports work in Safari/WebKit.
 - See [docs/AUDIT.md](./docs/AUDIT.md) for the full list. Interface icons are from [Lucide](https://lucide.dev) (ISC License).
 - Decks an agent builds without a window open with complete charts, and short arrows line up with their shapes.
+- New apps for Windows, Linux and Android, with a download table.
 - New README with pictures and a sample deck.
 
 ### 0.0.1
