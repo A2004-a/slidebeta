@@ -19,7 +19,6 @@ concurrency:
 
 jobs:
   desktop:
-    if: github.ref != 'refs/heads/downloads' # TEMPORARY
     strategy:
       fail-fast: false
       matrix:
@@ -56,8 +55,14 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y ../../dist/desktop/SlideBeta-Linux.deb xvfb
           OUT=$PWD/../../dist/desktop xvfb-run -a -s "-screen 0 1600x1000x24" node test.js /opt/SlideBeta/slidebeta 2>&1 | tee ../../dist/desktop/test.log
+          # the way people start it, with Chromium's sandbox on; the test above has to switch that off
           chmod +x ../../dist/desktop/SlideBeta-Linux.AppImage
-          (cd "$(mktemp -d)" && "$OLDPWD/../../dist/desktop/SlideBeta-Linux.AppImage" --appimage-extract > /dev/null && node "$OLDPWD/check-appimage.js" "$PWD/squashfs-root")
+          for start in slidebeta "../../dist/desktop/SlideBeta-Linux.AppImage --appimage-extract-and-run"; do
+            xvfb-run -a $start --user-data-dir="$(mktemp -d)" --remote-debugging-port=9444 > start.log 2>&1 &
+            for i in $(seq 40); do sleep 1; curl -s http://127.0.0.1:9444/json | grep -q 'slidebeta://app/index.html' && break; done
+            curl -s http://127.0.0.1:9444/json | grep -q '"title": "SlideBeta' && echo "ok   starts normally: $start" | tee -a ../../dist/desktop/test.log || { echo "FAIL does not start: $start" | tee -a ../../dist/desktop/test.log; tail -5 start.log | tee -a ../../dist/desktop/test.log; exit 1; }
+            pkill -f remote-debugging-port=9444; sleep 2
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
