@@ -20,12 +20,12 @@ A presentation editor that runs on your own computer. It opens and saves PowerPo
 
 | Your device | File | Size | Works on |
 |---|---|---|---|
-| **Windows** | [SlideBeta-Windows-Setup.exe](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | @WIN | Windows 10 and 11, 64-bit |
-| **Mac** | [SlideBeta-Mac.dmg](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | @MAC | macOS 12 or newer, Apple Silicon and Intel |
-| **Android** | [SlideBeta-Android.apk](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | @APK | Android 8 or newer, phones and tablets |
-| **Linux** (Ubuntu, Debian) | [SlideBeta-Linux.deb](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | @DEB | 64-bit Intel or AMD |
-| **Linux** (any other) | [SlideBeta-Linux.AppImage](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | @APP | 64-bit Intel or AMD |
-| **Anything with a browser** | [SlideBeta-Web.zip](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | @WEB | Unzip it and open `index.html` |
+| **Windows** | [SlideBeta-Windows-Setup.exe](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | 117 MB | Windows 10 and 11, 64-bit |
+| **Mac** | [SlideBeta-Mac.dmg](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | 5 MB | macOS 12 or newer, Apple Silicon and Intel |
+| **Android** | [SlideBeta-Android.apk](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | 2.7 MB | Android 8 or newer, phones and tablets |
+| **Linux** (Ubuntu, Debian) | [SlideBeta-Linux.deb](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | 103 MB | 64-bit Intel or AMD |
+| **Linux** (any other) | [SlideBeta-Linux.AppImage](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | 128 MB | 64-bit Intel or AMD |
+| **Anything with a browser** | [SlideBeta-Web.zip](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | 1.6 MB | Unzip it and open `index.html` |
 
 [All versions and checksums](https://github.com/A2004-a/slidebeta/releases). There is no iPhone or iPad app.
 
@@ -180,6 +180,7 @@ On a Mac, use `Cmd` where this says `Ctrl`.
 
 ## Known limits
 
+- **Phones:** the Android app has a simpler layout than the computer apps, cannot connect to agents, and has been tested on an emulated phone only.
 - **PowerPoint itself:** files are checked with python-pptx and by reopening them here, not in Microsoft PowerPoint.
 - **Local Storage:** Browser decks are persisted under `slidebeta-deck` (and MCP library files under `*.slidebeta.json`).
 - **OOXML Edge Cases:** SmartArt opens as ordinary shapes. Macros and ActiveX are ignored. Charts keep up to 12 series and 40 points, an object keeps one effect plus one motion path, and EMF/WMF pictures are left out. A warning lists what changed.
@@ -311,7 +312,7 @@ python tests/mcp/test_mcp_browser_and_clis.py
 <details>
 <summary>Test results</summary>
 
-Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests on every pull request.
+Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests on every pull request, and builds and tests the apps when they change.
 
 | Suite | Result | Notes |
 |---|---|---|
@@ -327,6 +328,8 @@ Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests
 | Save to PowerPoint and reopen (`npm run test:roundtrip`) | `114 / 114` | All 19 chart types, lists, mixed text, links and 20 transitions; numbers edited elsewhere win |
 | A real presentation through MCP (`npm run test:project`) | `40 / 40` | Built with and without a window, exported to PowerPoint, ODP, SVG and pictures, reopened |
 | Agents window (`test_mcp_browser_and_clis.py`) | Pass | The real Claude Code and OpenCode programs connect; Codex reads its settings |
+| Windows and Linux app (`desktop/electron/test.js`) | All pass | The installed program on GitHub's Windows and Ubuntu machines: files, PowerPoint export, presenting, agents, closing without losing work |
+| Android app (`android/test.mjs`) | `18 / 18` | On an emulated Android 15 phone: saving, PowerPoint export, turning, the Back button |
 | Editor (`verify_editor.py`) | Pass | JSON, outline view, lossless saving, SVG and PDF export, dialog contrast |
 | PowerPoint parity (`verify_parity.py`) | Pass | Every new command, 35 transitions, drawing, kiosk and zooms, passwords, translate, `.ppsx`/`.potx`, GIF |
 | Undo, dialogs, layouts, wide charts, all shapes (`verify_controls.py`) | Pass | Six hard charts there and back, all 182 shapes python-pptx can make, text poured into 1 in 6 layouts |

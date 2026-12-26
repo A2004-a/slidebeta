@@ -45,6 +45,13 @@ async function openDeck(f) {
   app.addRecentDocument(f);
   setFile(/\.(slidebeta|json)$/i.test(f) ? f : null); // a PowerPoint original is never overwritten
 }
+/* Windows refuses for a moment while a virus scanner or a sync program reads the old file */
+async function replace(from, to) {
+  for (let i = 0; ; i++) {
+    try { return await fs.promises.rename(from, to); }
+    catch (e) { if (i > 14 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e; await new Promise((r) => setTimeout(r, 100 + i * 40)); }
+  }
+}
 async function save(o) {
   if (typeof o.text !== 'string') throw new Error('nothing to save');
   let f = !o.as && file;
@@ -55,7 +62,7 @@ async function save(o) {
   }
   /* write beside it first, so a full disk or a crash never leaves half a file */
   const tmp = `${f}.${process.pid}.tmp`;
-  try { await fs.promises.writeFile(tmp, o.text); await fs.promises.rename(tmp, f); } catch (e) { await fs.promises.rm(tmp, { force: true }); throw e; }
+  try { await fs.promises.writeFile(tmp, o.text); await replace(tmp, f); } catch (e) { await fs.promises.rm(tmp, { force: true }); throw e; }
   setFile(f); app.addRecentDocument(f);
   return { name: path.basename(f) };
 }

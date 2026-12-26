@@ -22,6 +22,12 @@ const load = async (a) => { const p = await a.firstWindow(); await p.waitForFunc
   check('saves', await page.evaluate(() => sfFiles.save(false)) === true && JSON.parse(fs.readFileSync(deck, 'utf8')).slides.length === 3);
   await page.evaluate(() => { deck.slides.pop(); render(); }); await page.evaluate(() => sfFiles.save(false));
   check('saves again to the same file', JSON.parse(fs.readFileSync(deck, 'utf8')).slides.length === 2 && !fs.readdirSync(tmp).some((f) => f.endsWith('.tmp')));
+  let many = true; for (let i = 0; i < 12; i++) many = many && await page.evaluate((k) => { deck.name = 'App Test ' + k; return sfFiles.save(false); }, i) === true; check('saves twelve times in a row', many && JSON.parse(fs.readFileSync(deck, 'utf8')).name === 'App Test 11');
+  if (process.platform === 'win32') { /* a program that holds the file for a second, as a virus scanner does */
+    const hold = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open('${deck}','Open','Read','Read'); 'held'; Start-Sleep 1; $f.Close()`]); await new Promise((ok) => hold.stdout.once('data', ok));
+    check('saves while another program reads the file', await page.evaluate(() => sfFiles.save(false)) === true);
+  }
+  await page.evaluate(() => { deck.name = 'App Test'; }); await page.evaluate(() => sfFiles.save(false));
   await page.evaluate(() => exportPptx());
   let f; for (let i = 0; i < 60 && !f; i++) { await page.waitForTimeout(250); f = fs.readdirSync(tmp).find((x) => x.endsWith('.pptx')); }
   await page.waitForTimeout(500); check('exports PowerPoint', f && fs.readFileSync(path.join(tmp, f)).subarray(0, 2).toString() === 'PK', fs.readdirSync(tmp));

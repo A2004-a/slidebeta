@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Signs the release APK: android/sign.sh <unsigned.apk> <signed.apk>. Needs a JDK.
+# Signs the release APK: android/sign.sh <unsigned.apk> <signed.apk>. Needs a JDK. GitHub builds the unsigned file (the "Android" artifact of the Apps run);
+# sign it on your own computer and add it to the draft release as SlideBeta-Android.apk.
 # Android accepts an update only when it is signed with the same key, so keep the key folder safe and never commit it.
 set -euo pipefail
 KEYS="${SLIDEBETA_KEYS:-$HOME/.slidebeta-keys}"; LIB="${TMPDIR:-/tmp}/apksig-9.5.3.jar"
