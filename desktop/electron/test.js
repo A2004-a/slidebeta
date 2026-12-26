@@ -28,6 +28,7 @@ const load = async (a) => { const p = await a.firstWindow(); await p.waitForFunc
     check('saves while another program reads the file', await page.evaluate(() => sfFiles.save(false)) === true);
   }
   await page.evaluate(() => { deck.name = 'App Test'; }); await page.evaluate(() => sfFiles.save(false));
+  check('counts no visits', await page.evaluate(() => dataLayer.length === 0 && !document.querySelector('script[src*=googletagmanager]')));
   await page.evaluate(() => exportPptx());
   let f; for (let i = 0; i < 60 && !f; i++) { await page.waitForTimeout(250); f = fs.readdirSync(tmp).find((x) => x.endsWith('.pptx')); }
   await page.waitForTimeout(500); check('exports PowerPoint', f && fs.readFileSync(path.join(tmp, f)).subarray(0, 2).toString() === 'PK', fs.readdirSync(tmp));

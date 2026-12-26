@@ -37,6 +37,7 @@ check('presents full screen, turned and centred', good, g);
 sh('input keyevent 4'); await sleep(2000); check('Back leaves the show', await js('!document.querySelector("#pres").classList.contains("on")')); check('and stays in the app', sh('dumpsys window | grep mCurrentFocus').includes(APP));
 await js('sfSearch.open();1'); await sleep(600); sh('input keyevent 4'); await sleep(600); check('Back closes the search window', await js('document.querySelector("#sfhub").hidden'));
 await js('document.querySelector("#sfm_agent").click();1'); await sleep(600); const had = await js('document.querySelector("#sf_mcp_dlg").open'); sh('input keyevent 4'); await sleep(600); check('Back closes a dialog', had && !await js('document.querySelector("#sf_mcp_dlg").open'), had);
+check('counts no visits', await js('dataLayer.length===0&&!document.querySelector("script[src*=googletagmanager]")&&!performance.getEntriesByType("resource").some(x=>/google/.test(x.name))'));
 check('no page errors', await js('__e.join("|")') === '', await js('__e.join("|")'));
 
 await js("deck.name='Typed last';render();1"); sh('input keyevent 3'); await sleep(2500); sh(`am force-stop ${APP}`); sh(`am start -W -n ${APP}/.MainActivity`); js = await attach();

@@ -80,7 +80,7 @@ export class PresentationService {
       meta: {
         createdAt: Date.now(),
         updatedAt: Date.now(),
-        generator: 'SlideBeta v0.1.0 MCP',
+        generator: 'SlideBeta v0.1.1 MCP',
         author: '',
         description: ''
       },
@@ -106,7 +106,7 @@ export class PresentationService {
     d.app = 'slidebeta';
     if (!d.id) d.id = this.safeSlug(d.name || 'deck');
     if (!d.theme) d.theme = 'white';
-    if (!d.meta) d.meta = { createdAt: Date.now(), updatedAt: Date.now(), generator: 'SlideBeta v0.1.0 MCP' };
+    if (!d.meta) d.meta = { createdAt: Date.now(), updatedAt: Date.now(), generator: 'SlideBeta v0.1.1 MCP' };
     d.meta.updatedAt = Date.now();
     if (!d.customThemes || typeof d.customThemes !== 'object') d.customThemes = {};
     this.upgradeDeck(d);

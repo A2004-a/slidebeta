@@ -7,7 +7,7 @@ export function createSlideBetaMcpInstance({ service, gateway, tx, transportName
   const server = new McpServer(
     {
       name: 'slidebeta-presentation-mcp',
-      version: '0.1.0'
+      version: '0.1.1'
     },
     {
       capabilities: {

@@ -233,7 +233,7 @@
     if (!d.meta || typeof d.meta !== 'object') d.meta = {};
     if (!d.meta.createdAt) d.meta.createdAt = d.ts || Date.now();
     d.meta.updatedAt = Date.now();
-    d.meta.generator = 'SlideBeta v0.1.0';
+    d.meta.generator = 'SlideBeta v0.1.1';
     if (prevVer < SCHEMA_VERSION) d.meta.migratedFrom = prevVer;
     if (typeof d.meta.author !== 'string') d.meta.author = '';
     if (typeof d.meta.description !== 'string') d.meta.description = '';

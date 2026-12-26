@@ -14,7 +14,7 @@
 
 ## Download
 
-Version 0.1.0. Pick your device; the download starts right away.
+Version 0.1.1. Pick your device; the download starts right away.
 
 | Device | Download | Size | Works on |
 |---|---|---|---|
@@ -183,7 +183,7 @@ On a Mac, use `Cmd` where this says `Ctrl`.
 
 - **Your files stay with you:** decks are saved on your device, not on a server.
 - **What goes online:** web search sends your search words to the sources you pick. Translate sends the text to mymemory.translated.net. Dictation and captions may use your browser's online speech service.
-- **Visit counting:** the Windows, Mac and Linux apps have none. The Android app 0.1.0 loads Google Analytics when it is online, and so does a copy of the editor hosted on a public website.
+- **Visit counting:** the apps have none. A copy of the editor hosted on a public website loads Google Analytics, unless the visitor's browser asks not to be tracked. Android 0.1.0 did too, so update it to 0.1.1.
 - **Imported files are cleaned:** scripts and unsafe links are removed, macros never run, and oversized archives are refused.
 - **Agents ask first:** they connect only when you turn that on, work from this computer only, and must confirm before deleting or overwriting. They cannot run shell commands, and what they do is logged.
 
@@ -314,7 +314,7 @@ Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests
 | A real presentation through MCP (`npm run test:project`) | `40 / 40` | Built with and without a window, exported to PowerPoint, ODP, SVG and pictures, reopened |
 | Agents window (`test_mcp_browser_and_clis.py`) | Pass | The real Claude Code and OpenCode programs connect; Codex reads its settings |
 | Windows and Linux app (`desktop/electron/test.js`) | All pass | The installed program on GitHub's Windows and Ubuntu machines: files, PowerPoint export, presenting, agents, closing without losing work |
-| Android app (`android/test.mjs`) | `18 / 18` | On an emulated Android 15 phone: saving, PowerPoint export, turning, the Back button |
+| Android app (`android/test.mjs`) | `19 / 19` | On an emulated Android 15 phone: saving, PowerPoint export, turning, the Back button |
 | Editor (`verify_editor.py`) | Pass | JSON, outline view, lossless saving, SVG and PDF export, dialog contrast |
 | PowerPoint parity (`verify_parity.py`) | Pass | Every new command, 35 transitions, drawing, kiosk and zooms, passwords, translate, `.ppsx`/`.potx`, GIF |
 | Undo, dialogs, layouts, wide charts, all shapes (`verify_controls.py`) | Pass | Six hard charts there and back, all 182 shapes python-pptx can make, text poured into 1 in 6 layouts |
@@ -326,6 +326,11 @@ Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests
 Run `npm run screenshots` to retake the pictures in this file.
 
 ## Changelog
+
+### 0.1.1 (26 December 2026)
+
+- The Android app no longer loads Google Analytics. Version 0.1.0 did when the phone was online; the other apps never did.
+- Shorter README with the downloads first.
 
 ### 0.1.0 (26 December 2026)
 

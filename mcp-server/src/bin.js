@@ -502,7 +502,7 @@ async function startHttpMode(opts, shared) {
         sendJson(res, 200, {
           running: true,
           app: 'slidebeta',
-          version: '0.1.0',
+          version: '0.1.1',
           port: actualPort,
           editor: link.status(),
           httpUrl: `http://127.0.0.1:${actualPort}/mcp`,
@@ -822,7 +822,7 @@ async function startHttpMode(opts, shared) {
 
 const cliOpts = parseArgs(process.argv.slice(2));
 if (cliOpts.help) {
-  console.log(`SlideBeta Presentation MCP Server v0.1.0
+  console.log(`SlideBeta Presentation MCP Server v0.1.1
 Usage:
   node src/bin.js --stdio [--client claude-code|codex|opencode|custom] [--tools all|core] [--no-app]
   node src/bin.js --http [--port 4318] [--no-auth] [--tools all|core]
