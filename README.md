@@ -1,63 +1,57 @@
+<div align="center">
+
+<img src="desktop/electron/icon.png" width="96" alt="SlideBeta icon">
+
 # SlideBeta
 
-[![Tests](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml/badge.svg)](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml)
+**A free presentation editor for Windows, Mac, Linux, Android and the browser.**<br>Opens and saves PowerPoint files. No account needed.
 
-**Version 0.1.0** · Windows, Mac, Linux, Android and browser · MIT License
+[![Tests](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml/badge.svg)](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml) [![Version](https://img.shields.io/github/v/release/A2004-a/slidebeta?label=version)](https://github.com/A2004-a/slidebeta/releases/latest) [![License](https://img.shields.io/github/license/A2004-a/slidebeta)](LICENSE)
 
-A presentation editor that runs on your own computer. It opens and saves PowerPoint files, needs no account, and lets Claude Code, Codex or OpenCode build slides in the window you have open.
+[Download](#download) · [Tour](#tour) · [Features](#features) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Development](#development) · [Changelog](#changelog)
 
-![The SlideBeta editor with a chart slide open](docs/images/editor.jpg)
-
-- **Familiar:** a PowerPoint-style ribbon, slide masters, animations, 35 transitions and a presenter view.
-- **PowerPoint files stay editable:** text, charts, tables, notes and animations are saved as real PowerPoint objects.
-- **Works offline:** nothing to build or install in the browser. New decks start on a white page.
-- **Search built in:** 27 sources for photos, icons, art, research papers and facts, placed with their credit.
-- **Open to agents:** 141 MCP tools. There is no built-in AI and no API key to set up.
-
-[Download](#download) · [Start](#start) · [Tour](#tour) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Features](#features) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Limits](#known-limits) · [Development](#development) · [Changelog](#changelog)
+</div>
 
 ## Download
 
-| Your device | File | Size | Works on |
+Version 0.1.0. Pick your device; the download starts right away.
+
+| Device | Download | Size | Works on |
 |---|---|---|---|
-| **Windows** | [SlideBeta-Windows-Setup.exe](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | 117 MB | Windows 10 and 11, 64-bit |
-| **Mac** | [SlideBeta-Mac.dmg](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | 5 MB | macOS 12 or newer, Apple Silicon and Intel |
-| **Android** | [SlideBeta-Android.apk](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | 2.7 MB | Android 8 or newer, phones and tablets |
-| **Linux** (Ubuntu, Debian) | [SlideBeta-Linux.deb](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | 103 MB | 64-bit Intel or AMD |
-| **Linux** (any other) | [SlideBeta-Linux.AppImage](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | 128 MB | 64-bit Intel or AMD |
-| **Anything with a browser** | [SlideBeta-Web.zip](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | 1.6 MB | Unzip it and open `index.html` |
+| **Windows** | [**Download .exe**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | 117 MB | Windows 10 and 11, 64-bit |
+| **Mac** | [**Download .dmg**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | 5 MB | macOS 12 or newer, Apple Silicon and Intel |
+| **Android** | [**Download .apk**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | 2.7 MB | Android 8 or newer, phones and tablets |
+| **Ubuntu, Debian** | [**Download .deb**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | 103 MB | 64-bit Intel or AMD |
+| **Other Linux** | [**Download .AppImage**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | 128 MB | 64-bit Intel or AMD |
+| **Any browser** | [**Download .zip**](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | 1.6 MB | Unzip it and open `index.html` |
 
-[All versions and checksums](https://github.com/A2004-a/slidebeta/releases). There is no iPhone or iPad app.
+There is no iPhone or iPad app. [All versions and checksums](https://github.com/A2004-a/slidebeta/releases)
 
-**The first time you open it**, your device shows a warning, because these files are not signed with a paid certificate:
+> [!NOTE]
+> Your device shows a warning the first time, because the apps are not signed with a paid certificate.
 
-- **Windows:** choose **More info**, then **Run anyway**.
-- **Mac:** drag SlideBeta to Applications and open it. When macOS blocks it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
-- **Android:** allow your browser to install apps when it asks, then install.
-- **Linux AppImage:** make the file executable first, with `chmod +x SlideBeta-Linux.AppImage`.
+<details>
+<summary><b>How to install and get past the warning</b></summary>
 
-Agents such as Claude Code work with the Windows, Mac and `.deb` apps. The Mac app needs Node.js 20 or newer for that; the other two bring their own.
+| Device | What to do |
+|---|---|
+| **Windows** | Open the file, choose **More info**, then **Run anyway**. |
+| **Mac** | Drag SlideBeta to Applications and open it. When macOS blocks it, go to **System Settings → Privacy & Security** and choose **Open Anyway**. |
+| **Android** | Open the file, allow your browser to install apps when it asks, then install. |
+| **Ubuntu, Debian** | In the download folder, run `sudo apt install ./SlideBeta-Linux.deb`. |
+| **Other Linux** | Run `chmod +x SlideBeta-Linux.AppImage`, then open the file. |
 
-## Start
+</details>
 
-To run it from the code instead, get a copy first:
+![The SlideBeta editor with a chart slide open](docs/images/editor.jpg)
 
-```bash
-git clone https://github.com/A2004-a/slidebeta.git
-```
+## Why SlideBeta
 
-**In a browser:** open `index.html` in Chrome, Edge, Brave or Firefox. That is enough to edit, present and export.
-
-**With agents, in a browser:** you need Node.js 20 or newer. Run these in the `slidebeta` folder, then open `http://127.0.0.1:4318`.
-
-```bash
-npm install --prefix mcp-server
-npm start
-```
-
-**Build the apps yourself:** `desktop/build_dmg.sh` makes the Mac app on a Mac. For Windows or Linux, run `npm ci --omit=dev` in `mcp-server`, then `npm ci` and `npm run dist` in `desktop/electron`. For Android, run `gradle -p android assembleDebug`.
-
-To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sample/solar.slidebeta). Its figures are made up.
+- **Familiar:** a PowerPoint-style ribbon, slide masters, animations, 35 transitions and a presenter view.
+- **PowerPoint files stay editable:** text, charts, tables, notes and animations are saved as real PowerPoint objects.
+- **Works offline:** editing, presenting and exporting need no internet, and your slides are saved on your device.
+- **Search built in:** 27 sources for photos, icons, art, research papers and facts, placed with their credit.
+- **Open to agents:** Claude Code, Codex and OpenCode can build slides in the window you have open. There is no built-in AI and no API key to set up.
 
 ## Tour
 
@@ -67,13 +61,39 @@ To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sam
 | **All slides at once** | **Dark mode** |
 | ![The slide sorter showing twelve slides](docs/images/sorter.jpg) | ![The editor in dark mode with the Animations tab open](docs/images/editor-dark.jpg) |
 
+The deck in these pictures is [`docs/sample/solar.slidebeta`](docs/sample/solar.slidebeta). Its figures are made up.
+
+## Features
+
+| Area | What you can do |
+|---|---|
+| **Writing** | Fonts, colours, highlights, lists, columns, spacing, Format Painter, Find & Replace, spellcheck |
+| **Inserting** | Shapes, connectors that stay attached, pictures with crop and filters, audio, video, equations, WordArt, links |
+| **Tables** | Styles, merged and split cells, borders, shading, sorting |
+| **Charts** | Column, bar, line, area, pie, doughnut, scatter, bubble, radar, histogram, waterfall, combo and heatmap, with error bars, trend lines and log axes |
+| **Design** | Themes, gradients, patterns, Slide Master, 9 layouts, and a checker for overflow, overlap and contrast |
+| **Animation** | Entrance, emphasis, exit and motion paths with a timeline; transitions such as Fade, Push, Wipe and Morph |
+| **Presenting** | Full screen, presenter view with notes and timer, laser, pen, slide grid, rehearsal timings, custom shows |
+| **Reviewing** | Comments, accessibility checker, reading order, alt text, slide sorter, outline, notes pages |
+
+[docs/AUDIT.md](docs/AUDIT.md) compares SlideBeta with PowerPoint, Google Slides and others, and lists what is still missing.
+
 ## Use it with Claude Code, Codex or OpenCode
 
 ![The Agents window, where you turn agent access on](docs/images/agents.jpg)
 
-**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the apps the server is included and starts by itself; the Mac app also needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
+**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides.
+
+| Where you run SlideBeta | What agents need |
+|---|---|
+| Windows app, Linux `.deb` | Nothing else |
+| Mac app | Node.js 20 or newer |
+| Browser | [Run the server from the code](#run-it-from-the-code) |
+| Linux AppImage, Android | Agents are not supported |
 
 The agent works on the deck you have open. You see each change as it happens, `Undo` covers it, and changes you make at the same time are kept.
+
+There are 141 MCP tools:
 
 | An agent can | Tools |
 |---|---|
@@ -88,7 +108,8 @@ The agent works on the deck you have open. You see each change as it happens, `U
 
 `find_tools` searches the full list. Add `--tools core` to start with 59 tools; the Codex and OpenCode buttons do this.
 
-### Set it up by hand
+<details>
+<summary><b>Set it up by hand</b></summary>
 
 Replace `<REPO>` with the full path to this folder.
 
@@ -118,35 +139,22 @@ args = ["<REPO>/mcp-server/src/bin.js", "--stdio", "--client", "codex", "--tools
 
 HTTP clients use `http://127.0.0.1:4318/mcp` with an access key from **Agents › Settings**. The server listens on this computer only and refuses requests from other web sites.
 
-## Features
-
-| Area | Key Capabilities |
-|---|---|
-| **Home & Editing** | Cut/copy/paste, Format Painter, New/Duplicate/Delete/Hide slides, Reset slide, Sections, Font family/size (editable numeric combobox), Color & Highlight theme-aware popovers, Bold/Italic/Underline/Strikethrough, Sub/Superscript, Change Case, Bullets/Numbering, Line & Character Spacing, Indentation, Columns, Find & Replace (`Ctrl+F`/`Ctrl+H`), Selection Pane Pro (`Alt+F10`). |
-| **Insert & Media** | Text boxes, WordArt, Headers/Footers, Slide numbers, Date/Time, Symbols, LaTeX-style Equations, Hyperlinks, Action buttons, Shapes/Arrows/Flowcharts/Callouts, attached Connectors, Shape Merge, Images (local, drag-drop, paste, double-click crop, filters, border/shadow, compression), Audio/Video playback & narration. |
-| **Tables & Charts** | Full Table Design & Layout Ribbon (styles, banded rows/cols, merge/split, borders, cell shading, margins, sort, AutoFit). Editable charts: Column, Bar, Line, Area, Pie, Doughnut, Scatter, Bubble, Radar, Histogram, Waterfall, Combo, Heatmap + error bars, OLS regression (`R²`), Log₁₀ Y-axis, and scientific notation. |
-| **Design & Intelligence** | Built-in & custom themes, gradients/images/patterns, Slide Master & placeholders, Design Intelligence Advisor (overflow, overlap, contrast, font consistency, curated font pairings & palettes), non-destructive 9-layout picker. |
-| **Animations & Transitions** | Entrance, Emphasis, Exit & Motion Path animations; timeline scrubber & Animation Painter; Click/With/After Previous timing, duration, delay & repeat. Slide transitions including Fade, Push, Wipe, Split, Reveal, Uncover, Cover, Flash & Morph-style. |
-| **Slideshow & Presenter** | Fullscreen playback (`F5`), Docked Presenter View (current/next previews, timer, notes `A-`/`A+`), `B` blackout, `W` whiteout, `G` slide grid navigator, glowing laser trail, pen/highlighter, rehearsal timings, custom shows, loop/auto-advance. |
-| **Review & Views** | Spellcheck, comments, accessibility checker, reading order, alt text, Normal, Slide Sorter, Reading, Slide Master, Notes Page, Outline, Rulers, Gridlines, Smart & Equal-Spacing Guides, Zoom (`25%–400%` + Fit), Hi-DPI PNG export (`2×`). |
-| **JSON** | Outline and project views, line-level checks, open, save, add to deck, schema for other tools. `File › JSON`. |
-
-[docs/AUDIT.md](docs/AUDIT.md) compares SlideBeta with PowerPoint, Google Slides and others, and lists what is still missing.
+</details>
 
 ## File formats
 
 | Format | Import | Export | Notes |
 |---|---|---|---|
-| **PPTX** | Yes | Yes | Real OOXML text boxes, `<c:chart>` charts, `<a:tbl>` tables, `<p:timing>` animations, images, notes, masters, layouts & themes. |
+| **PPTX** | Yes | Yes | Text, charts, tables, animations, notes, masters and themes stay editable. |
 | **POTX / PPSX / PPTM** | Yes | POTX, PPSX | Same reader as PPTX. Macros are ignored. |
 | **DOCX / RTF** | Text | Yes | Handouts with notes or blank lines, or the outline. |
 | **ODP** | Yes | Yes | Text, lists, tables, colours, pictures and notes stay editable; charts and shapes are saved as pictures. |
-| **SlideBeta JSON** | Yes | Yes | Native lossless project format (backward-compatible with legacy saved decks). |
-| **PDF / Print** | — | Yes | Browser print-to-PDF layout. |
-| **PNG / JPG / SVG** | Yes | Yes | Includes `2×` Hi-DPI slide export and `.zip` deck export. |
-| **Standalone HTML** | — | Yes | Self-contained web deck preserving themes, transitions & animations. |
+| **SlideBeta JSON** | Yes | Yes | SlideBeta's own project format; keeps everything. |
+| **PDF / Print** | — | Yes | Exact slides with searchable text. |
+| **PNG / JPG / SVG** | Yes | Yes | One slide or the whole deck, up to double size. |
+| **Standalone HTML** | — | Yes | One file that plays in any browser. |
 
-Unsupported structures emit compatibility warnings rather than silently discarding content.
+If something in a file is not supported, a warning lists what changed.
 
 ## Keyboard shortcuts
 
@@ -165,34 +173,56 @@ On a Mac, use `Cmd` where this says `Ctrl`.
 | `Space` + Drag | Pan canvas |
 | `Alt+F10` | Toggle Selection Pane |
 | `Shift+P` | Open Power Studio (50+ tools) |
-| `Ctrl/Cmd+S` / `Ctrl/Cmd+Shift+S` | Save / Save As |
-| `Ctrl/Cmd+Shift+E` | Search photos, icons, papers and facts |
+| `Ctrl+S` / `Ctrl+Shift+S` | Save / Save As |
+| `Ctrl+Shift+E` | Search photos, icons, papers and facts |
 | `F5` / `Alt+P` | Start Slideshow |
 | `B` / `W` / `L` / `N` / `G` | Presenting: Blackout / Whiteout / Laser / Notes / Slide Grid |
 | `?` / `F1` | Open searchable keyboard shortcuts sheet |
 
 ## Privacy and security
 
-- **Untrusted Import Sanitization:** Imported HTML/SVG and archives are sanitized via `sfClean`, stripping executable tags, event handlers, and `javascript:`/`vbscript:`/`data:text/html` URIs; VBA macros (`vbaProject.bin`) are ignored and never executed.
-- **Zip-Bomb Guards:** Bounded archive entry count (`4,000`), single-entry size (`25 MB`), and total uncompressed budget (`120 MB`).
-- **MCP Safety:** The server listens on this computer only, checks Origin and Host on every request, and needs an access key for HTTP clients. Agents can open and save presentation files at paths you give them, cannot run shell commands, must confirm before deleting or overwriting, and are logged. In the Mac app the log is in `~/Library/Application Support/SlideBeta/agents`.
-- **No built-in AI:** The app has no AI features and needs no API keys. Outside agents connect only when you turn that on.
+- **Your files stay with you:** decks are saved on your device, not on a server.
+- **What goes online:** web search sends your search words to the sources you pick. Translate sends the text to mymemory.translated.net. Dictation and captions may use your browser's online speech service.
+- **Visit counting:** the Windows, Mac and Linux apps have none. The Android app 0.1.0 loads Google Analytics when it is online, and so does a copy of the editor hosted on a public website.
+- **Imported files are cleaned:** scripts and unsafe links are removed, macros never run, and oversized archives are refused.
+- **Agents ask first:** they connect only when you turn that on, work from this computer only, and must confirm before deleting or overwriting. They cannot run shell commands, and what they do is logged.
 
 ## Known limits
 
-- **Phones:** the Android app has a simpler layout than the computer apps, cannot connect to agents, and has been tested on an emulated phone only.
-- **PowerPoint itself:** files are checked with python-pptx and by reopening them here, not in Microsoft PowerPoint.
-- **Local Storage:** Browser decks are persisted under `slidebeta-deck` (and MCP library files under `*.slidebeta.json`).
-- **OOXML Edge Cases:** SmartArt opens as ordinary shapes. Macros and ActiveX are ignored. Charts keep up to 12 series and 40 points, an object keeps one effect plus one motion path, and EMF/WMF pictures are left out. A warning lists what changed.
-- **Offline Console Notice:** Running over `http://` without internet logs a benign `ERR_NAME_NOT_RESOLVED` if optional external resources are unreachable.
-- **Collaboration:** Cross-tab CRDT sync operates locally via `BroadcastChannel`; multi-user internet collaboration requires an external sync server.
+- **Android:** the layout is simpler than on a computer, agents cannot connect, and it has been tested on an emulated phone only.
+- **PowerPoint:** files are checked with python-pptx and by reopening them here, not in Microsoft PowerPoint.
+- **Importing:** SmartArt opens as ordinary shapes; macros, ActiveX and EMF/WMF pictures are left out. Charts keep up to 12 series and 40 points, and an object keeps one effect plus one motion path.
+- **Working together:** windows on the same computer stay in step. Editing with others over the internet needs a separate sync server.
 
 ## Development
 
 SlideBeta is plain HTML, CSS and JavaScript with no build step. The MCP server is a small Node.js program.
 
+### Run it from the code
+
+```bash
+git clone https://github.com/A2004-a/slidebeta.git
+```
+
+Open `index.html` in Chrome, Edge, Brave or Firefox to edit, present and export. To let agents connect, install Node.js 20 or newer, run these in the `slidebeta` folder, then open `http://127.0.0.1:4318`:
+
+```bash
+npm install --prefix mcp-server
+npm start
+```
+
+### Build the apps
+
+| App | Commands |
+|---|---|
+| Mac (on a Mac) | `desktop/build_dmg.sh` |
+| Windows, Linux | `npm ci --omit=dev` in `mcp-server`, then `npm ci` and `npm run dist` in `desktop/electron` |
+| Android | `gradle -p android assembleDebug` |
+
+### More
+
 <details>
-<summary>How it works</summary>
+<summary><b>How it works</b></summary>
 
 ```mermaid
 flowchart LR
@@ -213,66 +243,21 @@ flowchart LR
 </details>
 
 <details>
-<summary>Folders</summary>
+<summary><b>Folders</b></summary>
 
-```text
-slidebeta/
-├── .github/workflows/ci.yml      # GitHub Actions CI (syntax, MCP & Chromium E2E)
-├── .gitattributes                # Cross-platform LF/binary rules
-├── .gitignore                    # Excludes node_modules, logs, runtime state & secrets
-├── LICENSE                       # MIT License
-├── package.json                  # Root convenience scripts
-├── index.html                    # Main application entry point
-├── README.md                     # Project documentation (single consolidated guide)
-├── docs/
-│   ├── AUDIT.md                  # Audit, comparison with other software & improvement list
-│   ├── images/                   # Pictures in this file (npm run screenshots)
-│   └── sample/solar.slidebeta    # Sample deck shown in them
-├── desktop/                      # Mac app (mac/, build_dmg.sh); Windows and Linux app (electron/)
-├── android/                      # Android app, its test and its signing script
-├── styles/
-│   ├── base.css                  # Core tokens, themes, slide canvas & layout
-│   ├── editor-features.css       # Feature panels, dialogs & overlays
-│   ├── layout-overrides.css      # Responsive grid, toolbar & accessibility rules
-│   ├── plan-tools.css            # Review, links, sections & shortcut sheet styles
-│   ├── power-suite.css           # Power Studio (50+ presentation tools) modal styles
-│   ├── ribbon-and-polish.css     # Compact Ribbon & tab bar layout
-│   └── studio-v4.css             # Studio polish, contrast, mobile, chevrons & overlays
-├── scripts/
-│   ├── core/                     # Boot, perf runtime, virtualizer, document model & undo
-│   ├── data/                     # Templates, starter decks, spellcheck dict
-│   ├── editor/                   # Ribbon, direct manipulation, Selection Pane, layouts,
-│   │                             #   Slide Master, tables, shapes, images, animations & views
-│   ├── charts/                   # Editable SVG charts, interactive data & scientific suite
-│   ├── export/                   # PPTX core, editable OOXML post-processor, ODP & interop
-│   ├── features/                 # Design studio, presenter tools, review & tour/self-check
-│   ├── media/                    # Web image insertion helpers
-│   ├── power-suite/              # Power Studio engine
-│   └── mcp/                      # Agents window and the link between the editor and agents
-├── mcp-server/
-│   ├── package.json              # SlideBeta MCP server package
-│   └── src/bin.js                # Official SDK STDIO + Streamable HTTP gateway
-└── tests/
-    ├── run_unit_and_integration.py
-    ├── verify_v3_features.py
-    ├── verify_v4_studio.py
-    ├── verify_modern.py
-    ├── verify_editor.py
-    ├── verify_parity.py
-    ├── verify_controls.py
-    ├── verify_depth.py
-    ├── mac/                      # Mac app self-test
-    ├── e2e_powerpoint_parity.py
-    └── mcp/
-        ├── test_mcp_ecosystem.mjs
-        ├── test_live_editor.py
-        └── test_mcp_browser_and_clis.py
-```
+| Folder | What is in it |
+|---|---|
+| `index.html`, `scripts/`, `styles/` | The editor |
+| `mcp-server/` | The server agents connect to |
+| `desktop/` | Mac app (`mac/`), Windows and Linux app (`electron/`) |
+| `android/` | Android app, its test and its signing script |
+| `tests/` | Test suites |
+| `docs/` | Comparison with other software, pictures and a sample deck |
 
 </details>
 
 <details>
-<summary>Run the tests</summary>
+<summary><b>Run the tests</b></summary>
 
 Requires **Node.js `>=20`** and **Python `>=3.10`** with `playwright` (`pip install playwright && playwright install chromium`).
 
@@ -310,7 +295,7 @@ python tests/mcp/test_mcp_browser_and_clis.py
 </details>
 
 <details>
-<summary>Test results</summary>
+<summary><b>Test results</b></summary>
 
 Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests on every pull request, and builds and tests the apps when they change.
 
@@ -357,12 +342,13 @@ Run `npm run screenshots` to retake the pictures in this file.
 - Objects can be dragged by their body; lines are drawn at their real thickness; text near the top of an object can be selected.
 - Reopening a project restores the slide master, sections and custom shows; Save writes to the same file.
 - Video export is 1080p with real slide timings; exports work in Safari/WebKit.
-- See [docs/AUDIT.md](./docs/AUDIT.md) for the full list. Interface icons are from [Lucide](https://lucide.dev) (ISC License).
+- See [docs/AUDIT.md](./docs/AUDIT.md) for the full list.
 - Decks an agent builds without a window open with complete charts, and short arrows line up with their shapes.
 - New apps for Windows, Linux and Android, with a download table.
 - New README with pictures and a sample deck.
 
-### 0.0.1
+<details>
+<summary><b>0.0.1</b></summary>
 
 - Rebranded all visible and internal product identifiers, filenames, package metadata, env vars (`SLIDEBETA_MCP_*`), and token prefixes (`sb_mcp_*`) to **SlideBeta** (`SB` mobile mark).
 - Renamed primary application entry point to **`index.html`** and updated MCP static routing and automated test suites.
@@ -370,3 +356,9 @@ Run `npm run screenshots` to retake the pictures in this file.
 - Upgraded MCP Ecosystem to **101 tools**, **10 resources**, and **9 prompts**: added atomic `batch_execute` with rollback, `find_and_replace` (`dryRun`), `get_deck_health` (`0–100` score), server-side snapshot `undo_last_change`/`redo_last_change`/`get_change_history`, `clone_object_to_slide`, `export_deck_markdown`, HTTP `/api/mcp/health|history|undo|redo` endpoints, dark-mode dialog contrast, live health badge, least-privilege token scope checkboxes, and undo/redo buttons inside the MCP Agents UI.
 - Replaced concatenated legacy markdown dumps with a single organized, concise technical README.
 - Includes all verified Round-2 bug fixes and Studio UX upgrades: Equation Builder fix, real editable PPTX `<c:chart>`/`<a:tbl>`/`<p:timing>` export, deterministic immediate & atomic drag undo, non-blocking toasts, clean single-accent header, `390×844` mobile header fix, Ribbon scroll chevrons & priority order, editable font size combobox, theme-aware color popovers, undo history dropdown, collapsible slide rail, theme-tinted 9-layout picker, and zero Light/Dark WCAG AA contrast failures.
+
+</details>
+
+## License
+
+[MIT](LICENSE). Interface icons are from [Lucide](https://lucide.dev) (ISC License).
