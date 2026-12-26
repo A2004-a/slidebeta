@@ -452,7 +452,7 @@
         '<label><input type="checkbox" id="sfp_sec2"> 2nd Y-axis</label>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
-        '<label><span>Format</span> <select id="sfp_fmt"><option value="">Auto</option><option value="num">Number (1,234)</option><option value="usd">Currency ($1,234)</option><option value="pct">Percent (45%)</option><option value="compact">Compact (1.2K)</option></select></label>' +
+        '<label><span>Format</span> <select id="sfc_fmt"><option value="">Auto</option><option value="num">Number (1,234)</option><option value="usd">Currency ($1,234)</option><option value="pct">Percent (45%)</option><option value="compact">Compact (1.2K)</option></select></label>' +
         '<label><span>X label</span> <input type="text" id="sfp_xt" maxlength="28" style="width:88px" placeholder="X axis"></label>' +
         '<label><span>Y label</span> <input type="text" id="sfp_yt" maxlength="28" style="width:88px" placeholder="Y axis"></label>' +
         '</div>';
@@ -460,7 +460,7 @@
 
       const getC = () => (ch.S && ch.S.c && ch.S.c.isConnected) ? ch.S.c : null;
       const gGrid = q('#sfp_grid', panel), gLeg = q('#sfp_leg', panel), gTbl = q('#sfp_tbl', panel), gSec = q('#sfp_sec2', panel);
-      const gFmt = q('#sfp_fmt', panel), gXt = q('#sfp_xt', panel), gYt = q('#sfp_yt', panel);
+      const gFmt = q('#sfc_fmt', panel), gXt = q('#sfp_xt', panel), gYt = q('#sfp_yt', panel);
 
       const applyAttr = (attr, val) => {
         const c = getC(); if (!c) return;
@@ -517,8 +517,7 @@
           const rawV = (c.dataset.v || '').split('|').map(Number).map((v) => isFinite(v) ? v : 0);
           sp.V = rawV;
           sp.S = [rawV];
-          if (c.dataset.s2 != null) sp.S.push(parseNums(c.dataset.s2, rawV.length));
-          if (c.dataset.s3 != null) sp.S.push(parseNums(c.dataset.s3, rawV.length));
+          sfSK.forEach((k) => { if (c.dataset[k] != null) sp.S.push(parseNums(c.dataset[k], rawV.length)); });
           const fm = c.dataset.fmt || '';
           if (fm === 'usd') sp.fmt = '$#,##0';
           else if (fm === 'pct') sp.fmt = '0%';

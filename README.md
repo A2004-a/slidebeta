@@ -30,9 +30,13 @@ SlideBeta is an offline-first, browser-based presentation studio engineered for 
 - **9 Non-Destructive Slide Layouts** — Theme-tinted visual layout picker (`Title`, `Title & Content`, `Section Header`, `Two Content`, `Comparison`, `Title Only`, `Blank`, `Picture & Caption`, `Big Number / KPI`) with content reflow or new-slide insertion.
 - **Direct Canvas Manipulation** — Smooth `61 fps` drag/resize/rotate via `rAF` coalescing, top-center rotation stem, corner radius diamond, double-click image crop L-bars, smart snap & equal-spacing guides, universal eyedropper, and Selection Pane Pro (`Alt+F10`).
 - **Scientific & Data Tools** — Editable multi-series charts (Column, Bar, Line, Area, Pie, Doughnut, Scatter, Bubble, Radar, Histogram, Waterfall, Combo, Heatmap), error bars, OLS linear regression (`R²`), Log₁₀ Y-axis, scientific notation, and a live LaTeX-style equation builder.
+- **PowerPoint's ribbon, tab by tab** — Draw and Record tabs, 35 PowerPoint-style transitions, 3D models, zooms, kiosk shows, live captions, translate, compare, passwords, `.ppsx`/`.potx`, GIF and 4K video. What is still missing is listed in `docs/AUDIT.md`. New decks start on a white page.
 - **Editable OOXML Export** — Exports real editable PowerPoint `.pptx` slides with text boxes, `<c:chart>` charts, `<a:tbl>` tables, `<p:timing>` entrance animations, speaker notes, slide masters/layouts, and themes.
 - **Live Presenter Experience** — Fullscreen slideshow, inline dual-pane Docked Presenter View (current/next slide, timer, resizable notes), `W` whiteout, `B` blackout, `G` slide grid navigator, glowing laser trail, pen/highlighter, and rehearsal timings.
-- **MCP Ecosystem** — Official `@modelcontextprotocol/sdk` STDIO & Streamable HTTP server exposing **101 tools**, **10 resources**, and **9 prompts** (including atomic `batch_execute` transactions, `find_and_replace`, `get_deck_health`, server-side undo/redo history, `clone_object_to_slide`, and Markdown handout export) for Claude Code, OpenAI Codex, OpenCode, and custom MCP clients.
+- **Search Hub** (`Ctrl/Cmd+Shift+E`) — 27 sources for photos, icons, museum art, species, research papers, books and facts. Results go onto the slide with their credit. arXiv is available in the Mac app only; Pixabay, Pexels, Unsplash and Google need your own key.
+- **Native Mac App** — Small Swift/WebKit app with real menus, Open/Save files, printing and full screen.
+- **Full agent control (MCP)** — Claude Code, Codex, OpenCode and other MCP clients can do anything in the open window: see slides as pictures, run any menu command, fill in dialogs, present, search, open files and export. **141 tools**, or a short list of 59 for clients that prefer fewer.
+- **Decks as JSON** — Edit a deck as a short outline or as the full project, with errors that point to the exact line. Agents can send small JSON patches.
 
 ---
 
@@ -49,13 +53,23 @@ SlideBeta is an offline-first, browser-based presentation studio engineered for 
 
   Then visit `http://127.0.0.1:4318/` (automatically serves `index.html`).
 
-### 2. Run the MCP Server (STDIO)
+### 2. Install the Mac App
+
+```bash
+desktop/build_dmg.sh
+```
+
+This writes `dist/SlideBeta.dmg` (macOS 12 or later, Apple Silicon and Intel). It needs Xcode or its command line tools. Open the image and drag SlideBeta to Applications.
+
+The app is signed locally, not notarized, so macOS blocks its first launch: open **System Settings → Privacy & Security** and choose **Open Anyway**. Set `SIGN_ID` to a Developer ID certificate to sign it properly.
+
+### 3. Run the MCP Server (STDIO)
 
 ```bash
 node mcp-server/src/bin.js --stdio
 ```
 
-### 3. Run Automated Tests
+### 4. Run Automated Tests
 
 Requires **Node.js `>=20`** and **Python `>=3.10`** with `playwright` (`pip install playwright && playwright install chromium`).
 
@@ -68,6 +82,17 @@ python tests/verify_v4_studio.py
 
 # Scientific charts, Zoom, Selection Pane, Equations & CRDT checks (V3_1–V3_12)
 python tests/verify_v3_features.py
+
+# PowerPoint file import, animation export, Format Shape, media, AutoCorrect, Word export
+# (also needs: pip install python-pptx python-docx)
+python tests/verify_depth.py
+python tests/verify_controls.py
+
+# Modern ribbon, dragging, files, search & export checks (M1–M7)
+python tests/verify_modern.py
+
+# Mac app: builds a test copy and drives it (macOS only)
+tests/mac/run.sh
 
 # End-to-End Parity & 500-slide Stress Benchmark (Tests A–E)
 python tests/e2e_powerpoint_parity.py
@@ -92,9 +117,10 @@ slidebeta/
 ├── package.json                  # Root convenience scripts
 ├── index.html                    # Main application entry point (SlideBeta v0.0.1)
 ├── README.md                     # Project documentation (single consolidated guide)
+├── docs/AUDIT.md                 # Audit, comparison with other software & improvement list
+├── desktop/                      # Mac app source (mac/) and build_dmg.sh
 ├── styles/
 │   ├── base.css                  # Core tokens, themes, slide canvas & layout
-│   ├── assistant.css             # AI Assistant panel styles
 │   ├── editor-features.css       # Feature panels, dialogs & overlays
 │   ├── layout-overrides.css      # Responsive grid, toolbar & accessibility rules
 │   ├── plan-tools.css            # Review, links, sections & shortcut sheet styles
@@ -103,16 +129,15 @@ slidebeta/
 │   └── studio-v4.css             # Studio polish, contrast, mobile, chevrons & overlays
 ├── scripts/
 │   ├── core/                     # Boot, perf runtime, virtualizer, document model & undo
-│   ├── data/                     # Templates, starter decks, greetings & spellcheck dict
+│   ├── data/                     # Templates, starter decks, spellcheck dict
 │   ├── editor/                   # Ribbon, direct manipulation, Selection Pane, layouts,
 │   │                             #   Slide Master, tables, shapes, images, animations & views
 │   ├── charts/                   # Editable SVG charts, interactive data & scientific suite
 │   ├── export/                   # PPTX core, editable OOXML post-processor, ODP & interop
-│   ├── ai/                       # Optional multi-provider AI assistant & doc ingestion
 │   ├── features/                 # Design studio, presenter tools, review & tour/self-check
 │   ├── media/                    # Web image insertion helpers
 │   ├── power-suite/              # Power Studio engine
-│   └── mcp/                      # Application service layer & MCP Connection Manager UI
+│   └── mcp/                      # Agents window and the link between the editor and agents
 ├── mcp-server/
 │   ├── package.json              # SlideBeta MCP server package (v0.0.1)
 │   └── src/bin.js                # Official SDK STDIO + Streamable HTTP gateway
@@ -120,9 +145,16 @@ slidebeta/
     ├── run_unit_and_integration.py
     ├── verify_v3_features.py
     ├── verify_v4_studio.py
+    ├── verify_modern.py
+    ├── verify_editor.py
+    ├── verify_parity.py
+    ├── verify_controls.py
+    ├── verify_depth.py
+    ├── mac/                      # Mac app self-test
     ├── e2e_powerpoint_parity.py
     └── mcp/
         ├── test_mcp_ecosystem.mjs
+        ├── test_live_editor.py
         └── test_mcp_browser_and_clis.py
 ```
 
@@ -159,7 +191,7 @@ flowchart LR
 | **Animations & Transitions** | Entrance, Emphasis, Exit & Motion Path animations; timeline scrubber & Animation Painter; Click/With/After Previous timing, duration, delay & repeat. Slide transitions including Fade, Push, Wipe, Split, Reveal, Uncover, Cover, Flash & Morph-style. |
 | **Slideshow & Presenter** | Fullscreen playback (`F5`), Docked Presenter View (current/next previews, timer, notes `A-`/`A+`), `B` blackout, `W` whiteout, `G` slide grid navigator, glowing laser trail, pen/highlighter, rehearsal timings, custom shows, loop/auto-advance. |
 | **Review & Views** | Spellcheck, comments, accessibility checker, reading order, alt text, Normal, Slide Sorter, Reading, Slide Master, Notes Page, Outline, Rulers, Gridlines, Smart & Equal-Spacing Guides, Zoom (`25%–400%` + Fit), Hi-DPI PNG export (`2×`). |
-| **Optional AI Studio** | Configurable providers (Ollama, LM Studio, OpenAI, Anthropic, Gemini, Groq, DeepSeek, OpenRouter, or offline-only), document ingestion, slide generation/rewrite/summarize, speaker notes, layout/theme suggestions, and translation. |
+| **JSON** | Outline and project views, line-level checks, open, save, add to deck, schema for other tools. `File › JSON`. |
 
 ---
 
@@ -168,8 +200,9 @@ flowchart LR
 | Format | Import | Export | Notes |
 |---|---|---|---|
 | **PPTX** | Yes | Yes | Real OOXML text boxes, `<c:chart>` charts, `<a:tbl>` tables, `<p:timing>` animations, images, notes, masters, layouts & themes. |
-| **POTX / PPSX** | Yes | — | Parsed through the same safe OOXML reader. |
-| **ODP** | Yes | Yes | Basic OpenDocument presentation pipeline. |
+| **POTX / PPSX / PPTM** | Yes | POTX, PPSX | Same reader as PPTX. Macros are ignored. |
+| **DOCX / RTF** | Text | Yes | Handouts with notes or blank lines, or the outline. |
+| **ODP** | Yes | Yes | Text, lists, tables, colours, pictures and notes stay editable; charts and shapes are saved as pictures. |
 | **SlideBeta JSON** | Yes | Yes | Native lossless project format (backward-compatible with legacy saved decks). |
 | **PDF / Print** | — | Yes | Browser print-to-PDF layout. |
 | **PNG / JPG / SVG** | Yes | Yes | Includes `2×` Hi-DPI slide export and `.zip` deck export. |
@@ -188,12 +221,14 @@ Unsupported structures emit compatibility warnings rather than silently discardi
 | `Ctrl+K` | Find a command (Command Palette) |
 | `Ctrl+A` / `Delete` | Select all / Delete selected objects |
 | `Ctrl+D` | Duplicate selected object |
-| `Ctrl+]` / `Ctrl+[` | Bring forward / Send backward |
+| `Ctrl+]` / `Ctrl+[` | Bring forward / Send backward. While typing: bigger / smaller text |
+| `Tab` / `F2` / `Ctrl+1` | Next object / Edit its text / Format shape |
 | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Zoom in / Zoom out / Fit to window |
 | `Space` + Drag | Pan canvas |
-| `Alt+A` / `Ctrl+J` | Toggle AI Assistant panel |
 | `Alt+F10` | Toggle Selection Pane |
 | `Shift+P` | Open Power Studio (50+ tools) |
+| `Ctrl/Cmd+S` / `Ctrl/Cmd+Shift+S` | Save / Save As |
+| `Ctrl/Cmd+Shift+E` | Search photos, icons, papers and facts |
 | `F5` / `Alt+P` | Start Slideshow |
 | `B` / `W` / `L` / `N` / `G` | Presenting: Blackout / Whiteout / Laser / Notes / Slide Grid |
 | `?` / `F1` | Open searchable keyboard shortcuts sheet |
@@ -202,49 +237,52 @@ Unsupported structures emit compatibility warnings rather than silently discardi
 
 ## MCP Multi-Agent Integrations
 
-SlideBeta ships an official `@modelcontextprotocol/sdk` server (`mcp-server/src/bin.js`) with **101 tools** (presentations, slides, text, objects, images, tables, charts, themes, animations, export/validation, atomic `batch_execute`, `find_and_replace`, `get_deck_health`, `clone_object_to_slide`, `export_deck_markdown`, and server undo/redo), **10 read-only resources** (`presentation://current`, `.../metadata`, `.../slides`, `.../outline`, `.../theme`, `.../objects`, `.../notes`, `.../health`, `.../history`, `.../slides/{slide_id}`), and **9 reusable prompts** (including `deck_from_outline` and `fix_deck_health`).
+**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the Mac app the server is included and starts by itself; it needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
 
-HTTP endpoints also include `/api/mcp/health`, `/api/mcp/history`, `/api/mcp/undo`, and `/api/mcp/redo`. The **MCP Agents** dialog features least-privilege scope checkboxes (`READ`, `EDIT`, `CREATE`, `EXPORT`, `DELETE`) when minting `sb_mcp_*` tokens, a live deck health badge, undo/redo controls, and an audit log tail.
+The agent works on the deck you have open. You see each change as it happens, `Undo` covers it, and changes you make at the same time are kept.
 
-> Replace `<PATH_TO_REPO>` with your absolute path (for example `C:/Users/you/Desktop/slidebeta`).
+| An agent can | Tools |
+|---|---|
+| See what you see | `get_editor_status`, `capture_slides`, `read_editor_window` |
+| Use any menu command, dialog or deck action | `list_editor_commands`, `run_editor_command`, `fill_editor_dialog`, `run_editor_action` |
+| Build and edit slides as JSON | `create_slides_from_json`, `get_presentation_json`, `patch_presentation_json`, `validate_presentation_json`, `get_json_schema` |
+| Present, undo, search and insert | `control_slideshow`, `undo_in_editor`, `search_media`, `insert_media` |
+| Open, save and export | `open_presentation_file`, `save_presentation_file`, `export_from_editor` (pptx, pdf, png, jpg, svg, html, odp, json, markdown) |
+| Shapes, icons, connectors, diagrams, charts, media | `add_shape` (140 shapes), `style_object`, `add_connector`, `insert_icon`, `insert_diagram`, `create_chart`, `format_chart`, `insert_media_file` |
+| Comments, sections, animations | `add_comment`, `update_comment`, `update_slide_section`, `add_animation`, `list_effects` |
+| Work without a window | The deck tools also edit saved decks directly |
 
-### Claude Code (`.mcp.json`)
+`find_tools` searches the full list. Add `--tools core` to start with 47 tools; the Codex and OpenCode buttons do this.
 
-```json
-{
-  "mcpServers": {
-    "slidebeta": {
-      "command": "node",
-      "args": ["<PATH_TO_REPO>/mcp-server/src/bin.js", "--stdio"]
-    }
-  }
-}
+### Set it up by hand
+
+Replace `<REPO>` with the full path to this folder.
+
+```bash
+claude mcp add -s user presentation-app -- node "<REPO>/mcp-server/src/bin.js" --stdio --client claude-code
 ```
-
-### OpenAI Codex (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.slidebeta]
+# Codex: ~/.codex/config.toml
+[mcp_servers.presentation_app]
 command = "node"
-args = ["<PATH_TO_REPO>/mcp-server/src/bin.js", "--stdio"]
+args = ["<REPO>/mcp-server/src/bin.js", "--stdio", "--client", "codex", "--tools", "core"]
 ```
-
-### OpenCode (`opencode.json`)
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "slidebeta": {
+    "presentation-app": {
       "type": "local",
-      "command": ["node", "<PATH_TO_REPO>/mcp-server/src/bin.js", "--stdio"],
+      "command": ["node", "<REPO>/mcp-server/src/bin.js", "--stdio", "--client", "opencode", "--tools", "core"],
       "enabled": true
     }
   }
 }
 ```
 
-HTTP transport is also supported via `node mcp-server/src/bin.js --http --port 4318` (endpoint: `http://127.0.0.1:4318/mcp`) with token authentication, Origin validation, rate limiting, and RBAC permission policies.
+HTTP clients use `http://127.0.0.1:4318/mcp` with an access key from **Agents › Settings**. The server listens on this computer only and refuses requests from other web sites.
 
 ---
 
@@ -252,8 +290,8 @@ HTTP transport is also supported via `node mcp-server/src/bin.js --http --port 4
 
 - **Untrusted Import Sanitization:** Imported HTML/SVG and archives are sanitized via `sfClean`, stripping executable tags, event handlers, and `javascript:`/`vbscript:`/`data:text/html` URIs; VBA macros (`vbaProject.bin`) are ignored and never executed.
 - **Zip-Bomb Guards:** Bounded archive entry count (`4,000`), single-entry size (`25 MB`), and total uncompressed budget (`120 MB`).
-- **MCP Safety:** No arbitrary filesystem or shell execution tools; bearer token auth & strict Origin checks on HTTP; audit logging to `mcp-server/.state/audit.jsonl`; configurable destructive-operation policy.
-- **Optional AI:** Core editing requires zero API keys or network access.
+- **MCP Safety:** The server listens on this computer only, checks Origin and Host on every request, and needs an access key for HTTP clients. Agents can open and save presentation files at paths you give them, cannot run shell commands, must confirm before deleting or overwriting, and are logged. In the Mac app the log is in `~/Library/Application Support/SlideBeta/agents`.
+- **No built-in AI:** The app has no AI features and needs no API keys. Outside agents connect only when you turn that on.
 
 ---
 
@@ -263,13 +301,22 @@ Verified on headless Chromium against `index.html`:
 
 | Suite | Result | Notes |
 |---|---|---|
-| JS Syntax (`node --check`) | `78 / 78` | Zero syntax errors across `scripts/` |
+| JS Syntax (`node --check`) | `118 / 118` | Zero syntax errors across `scripts/` |
 | Studio UI & Parity (`verify_v4_studio.py`) | `10 / 10` | Ribbon fit, typography, 9 layouts, crop, radius, Presenter, Equation Builder, PPTX charts/tables/timing, mobile `390×844` |
 | V3 Suite (`verify_v3_features.py`) | `12 / 12` | Scientific charts, LaTeX equations, scrubber, CRDT, `500`-chart perf `0.24s` |
 | Unit & Integration (`run_unit_and_integration.py`) | `16 / 16` · `8 / 8` | Doc model, sanitizer, undo, geometry, themes, ODP, collab broadcast |
 | End-to-End Parity (`e2e_powerpoint_parity.py`) | `5 / 5` | 10-slide deck, PPTX roundtrip, slideshow, crash recovery, 500-slide stress (`renderMs 507.6ms`, `goMidMs 142.8ms`, `heapMB 42.12MB`, `wallSec 1.14s`) |
-| MCP Ecosystem (`test_mcp_ecosystem.mjs`) | `6 / 6` | STDIO, Streamable HTTP, auth, RBAC, tables/charts/themes, restart persistence, `batch_execute` rollback, `find_and_replace`, health, undo/redo, clone & Markdown export |
-| MCP CLIs & Browser SSE (`test_mcp_browser_and_clis.py`) | `6 / 6` | Claude Code, Codex, OpenCode CLI handshakes (`101 tools · 10 resources · 9 prompts`) |
+| MCP tools (`test_mcp_ecosystem.mjs`) | Pass | Both transports, access keys, permissions, rollback, restart |
+| Live control (`test_live_editor.py`) | Pass | An agent driving a real open window, two agents at once, blocked web sites |
+| Every agent tool (`npm run test:agent`) | `996 / 996` | Each tool against a real window: the slide has to change, wrong input is refused without touching the deck, all 514 menu commands and 94 deck actions run |
+| Every gallery item (`npm run test:galleries`) | `1,701 / 1,701` | Every theme, shape, diagram, animation and transition on its own |
+| Save to PowerPoint and reopen (`npm run test:roundtrip`) | `114 / 114` | All 19 chart types, lists, mixed text, links and 20 transitions; numbers edited elsewhere win |
+| A real presentation through MCP (`npm run test:project`) | `38 / 38` | Built with and without a window, exported to PowerPoint, ODP, SVG and pictures, reopened |
+| Agents window (`test_mcp_browser_and_clis.py`) | Pass | The real Claude Code and OpenCode programs connect; Codex reads its settings |
+| Editor (`verify_editor.py`) | Pass | JSON, outline view, lossless saving, SVG and PDF export, dialog contrast |
+| PowerPoint parity (`verify_parity.py`) | Pass | Every new command, 35 transitions, drawing, kiosk and zooms, passwords, translate, `.ppsx`/`.potx`, GIF |
+| Undo, dialogs, layouts, wide charts, all shapes (`verify_controls.py`) | Pass | Six hard charts there and back, all 182 shapes python-pptx can make, text poured into 1 in 6 layouts |
+| PowerPoint files and formatting (`verify_depth.py`) | Pass | Opens python-pptx decks, 69 animation effects there and back, Word and package files, typing, media, show keys |
 | Visual / Contrast / Drag Audit | Pass | Light & Dark WCAG AA `0` issues, `61 fps` drag (`p50: 16.7ms`, `p95: 20.9ms`), `0` overflow at `1280×720`, `1024×768`, `390×844` |
 
 ---
@@ -277,13 +324,30 @@ Verified on headless Chromium against `index.html`:
 ## Known Limitations
 
 - **Local Storage:** Browser decks are persisted under `slidebeta-deck` (and MCP library files under `*.slidebeta.json`).
-- **OOXML Edge Cases:** Complex PowerPoint SmartArt, embedded ActiveX/macros, merged-row tables, and advanced multi-axis trendline styling may fall back to raster previews with compatibility warnings rather than lossless vector round-tripping.
+- **OOXML Edge Cases:** SmartArt opens as ordinary shapes. Macros and ActiveX are ignored. Charts keep up to 12 series and 40 points, an object keeps one effect plus one motion path, and EMF/WMF pictures are left out. A warning lists what changed.
 - **Offline Console Notice:** Running over `http://` without internet logs a benign `ERR_NAME_NOT_RESOLVED` if optional external resources are unreachable.
 - **Collaboration:** Cross-tab CRDT sync operates locally via `BroadcastChannel`; multi-user internet collaboration requires an external sync server.
 
 ---
 
 ## Changelog
+
+### Unreleased
+
+- PowerPoint files open with layouts, bullets, groups, connectors, SmartArt, tables, video, transitions and animations. Animations are saved as PowerPoint's own effects.
+- Format Shape pane, shape and picture styles, text shapes, AutoCorrect, playback options, camera on the slide, drawn tables, log axis, Word handouts, package for sharing, and a White slides button.
+- Removed the AI assistant and every AI provider setting.
+- Agents can control the whole editor. New Agents window with one-click setup; the Mac app includes the server.
+- New JSON window, JSON outlines, patches and schemas.
+- New start screen and right-click menu. All dialogs share one design and follow light and dark mode.
+- PDF export with exact slides and searchable text. SVG export is made of real shapes and text.
+- Outline View changes only what you edit; nested bullets, charts and tables are kept.
+- Projects keep every deck setting when saved.
+- Added a native Mac app and `.dmg`, a 27-source search hub, and a new icon ribbon with a single bottom bar.
+- Objects can be dragged by their body; lines are drawn at their real thickness; text near the top of an object can be selected.
+- Reopening a project restores the slide master, sections and custom shows; Save writes to the same file.
+- Video export is 1080p with real slide timings; exports work in Safari/WebKit.
+- See [docs/AUDIT.md](./docs/AUDIT.md) for the full list. Interface icons are from [Lucide](https://lucide.dev) (ISC License).
 
 ### `0.0.1` (Initial SlideBeta Release)
 

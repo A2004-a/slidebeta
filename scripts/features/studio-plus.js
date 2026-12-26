@@ -4,12 +4,6 @@
 const st=document.createElement('style');st.textContent='.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}.fr>span:first-child{border-bottom:2px solid;padding:0 4px}#sfB{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:var(--ub);color:var(--uf);border:1px solid var(--up);border-radius:12px;padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;box-shadow:0 6px 24px #0005;max-width:94vw}#sfB button,#sfD button{border:1px solid var(--ul);border-radius:8px;padding:3px 9px;background:var(--ui);cursor:pointer}#sfD{background:var(--ub);color:var(--uf);border:1px solid var(--ul);border-radius:12px}#sfD input{display:block;width:100%;margin:2px 0 8px;padding:5px;border:1px solid var(--ul);border-radius:6px;background:var(--ui)}';document.head.appendChild(st);
 q('#gdb').insertAdjacentHTML('afterend','<button class="btn" id="sfM">Master</button><button class="btn" id="sfE">Equation</button><button class="btn" id="sfL">Link</button><button class="btn" id="sfV">Voice</button>');
 ['#tr','#str'].forEach(k=>{const s=q(k);if(s&&![...s.options].some(o=>o.value==='mo'))s.add(new Option('Morph','mo'))});
-/* 1 Agent review: snapshot when assistant runs, offer Undo all */
-let s0=null;const cn=q('#chn');
-function bar(b){const o=JSON.parse(b),ch=[];for(let i=0;i<Math.max(o.length,deck.slides.length);i++)if(!o[i]||!deck.slides[i]||o[i].h!==deck.slides[i].h)ch.push(i);q('#sfB')?.remove();
-const e=ce('<div id="sfB"><b>Assistant changed '+ch.length+' slide'+(ch.length>1?'s':'')+'</b>'+ch.slice(0,12).map(i=>'<button data-j="'+i+'">'+(i+1)+'</button>').join('')+'<button id="sfU">Undo all</button><button id="sfK">Keep</button></div>');document.body.appendChild(e);
-e.onclick=ev=>{const t=ev.target;if(t.dataset.j!=null){cur=Math.min(+t.dataset.j,deck.slides.length-1);render()}if(t.id==='sfU'){deck.slides=o;cur=Math.min(cur,o.length-1);render();e.remove()}if(t.id==='sfK')e.remove()}}
-if(cn)new MutationObserver(()=>{const r=cn.classList.contains('stop');if(r&&!s0)s0=JSON.stringify(deck.slides);else if(!r&&s0){const b=s0;s0=null;if(JSON.stringify(deck.slides)!==b)bar(b)}}).observe(cn,{attributes:true,attributeFilter:['class']});
 /* 2 Slide master */
 const ms=document.createElement('style');document.head.appendChild(ms);
 function mapply(){const m=deck.master;if(!m){ms.textContent='';return}ms.textContent=(m.font?'.slide{font-family:'+m.font+'!important}':'')+(m.bg?'.slide{background:'+m.bg+'!important}':'')+(m.tc?'.slide h1,.slide h2{color:'+m.tc+'!important}':'')+(m.logo?'.slide::after{content:"'+m.logo.replace(/["\\]/g,'')+'";position:absolute;right:28px;top:18px;font:700 20px system-ui;opacity:.75}':'')}
@@ -19,9 +13,9 @@ d.onclick=e=>{const i=e.target.id;if(i==='ma'){deck.master={font:q('#m1').value.
 /* 3 Equations */
 const G={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',omega:'ω',Delta:'Δ',Omega:'Ω',hbar:'ħ',infty:'∞',partial:'∂',nabla:'∇',times:'×',pm:'±',le:'≤',ge:'≥',ne:'≠',approx:'≈',cdot:'·',int:'∫',sum:'∑',to:'→',deg:'°'};
 function eq(s){s=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\\([a-zA-Z]+)/g,(m,k)=>G[k]||m);for(let i=0;i<4;i++)s=s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>').replace(/\\sqrt\{([^{}]*)\}/g,'√<span style="border-top:2px solid;padding:0 2px">$1</span>').replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>');return s.replace(/\^(\w)/g,'<sup>$1</sup>').replace(/_(\w)/g,'<sub>$1</sub>')}
-q('#sfE').onclick=()=>{const v=prompt('Equation. Use \\frac{a}{b}, \\sqrt{x}, x^2, v_{0}, \\alpha \\theta \\hbar \\infty \\int \\sum','F = m a  ;  E = \\frac{1}{2} m v^{2}');if(!v)return;const h=q('#frame .slide .s')||q('#frame .slide');h.appendChild(ce('<div contenteditable="true" data-eq="'+v.replace(/"/g,'&quot;')+'" style="font:italic 44px Georgia,serif;text-align:center;margin:18px auto">'+eq(v)+'</div>'));commit()};
+q('#sfE').onclick=async ()=>{const v=(await sfPrompt('Equation. Use \\frac{a}{b}, \\sqrt{x}, x^2, v_{0}, \\alpha \\theta \\hbar \\infty \\int \\sum','F = m a  ;  E = \\frac{1}{2} m v^{2}'));if(!v)return;const h=q('#frame .slide .s')||q('#frame .slide');h.appendChild(ce('<div contenteditable="true" data-eq="'+v.replace(/"/g,'&quot;')+'" style="font:italic 44px Georgia,serif;text-align:center;margin:18px auto">'+eq(v)+'</div>'));commit()};
 /* 4 Links */
-q('#sfL').onclick=()=>{if(!sel){alert('Click a text box or shape first, then press Link.');return}const v=prompt('Jump to slide number, or a web address. Leave blank to remove.');if(v===null)return;delete sel.dataset.go;delete sel.dataset.href;sel.style.cursor='';if(/^\d+$/.test(v.trim())){sel.dataset.go=v.trim();sel.style.cursor='pointer'}else if(v.trim()){sel.dataset.href=/^https?:/.test(v.trim())?v.trim():'https://'+v.trim();sel.style.cursor='pointer'}commit()};
+q('#sfL').onclick=async ()=>{if(!sel){alert('Click a text box or shape first, then press Link.');return}const v=(await sfPrompt('Jump to slide number, or a web address. Leave blank to remove.'));if(v===null)return;delete sel.dataset.go;delete sel.dataset.href;sel.style.cursor='';if(/^\d+$/.test(v.trim())){sel.dataset.go=v.trim();sel.style.cursor='pointer'}else if(v.trim()){sel.dataset.href=/^https?:/.test(v.trim())?v.trim():'https://'+v.trim();sel.style.cursor='pointer'}commit()};
 q('#pres').addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-href]');if(!t)return;e.stopPropagation();e.preventDefault();if(t.dataset.go){pi=Math.max(0,Math.min(deck.slides.length-1,+t.dataset.go-1));show()}else window.open(t.dataset.href,'_blank','noopener')},true);
 /* 5 Morph */
 const S0=show;show=function(){const o=[...document.querySelectorAll('#pres .slide *')].filter(e=>!e.children.length).map(e=>[e.tagName+(e.textContent.trim()||e.className),e.getBoundingClientRect()]);S0();if((deck.slides[pi].tr||deck.tr)!=='mo')return;document.querySelectorAll('#pres .slide *').forEach(e=>{if(e.children.length)return;const k=e.tagName+(e.textContent.trim()||e.className),m=o.find(x=>x[0]===k);if(!m)return;const r=e.getBoundingClientRect();e.animate([{transform:'translate('+(m[1].left-r.left)+'px,'+(m[1].top-r.top)+'px) scale('+(m[1].width/(r.width||1))+')',transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:650,easing:'ease-in-out'})})};
@@ -37,7 +31,7 @@ q('#gdb').insertAdjacentHTML('afterend','<button class="btn" id="sfA">Alt-text c
 /* Alt-text checker */
 q('#sfA').onclick=()=>{const L=[];deck.slides.forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=s.h;d.querySelectorAll('img,svg').forEach((e,k)=>{if(e.tagName==='IMG'?!(e.getAttribute('alt')||'').trim():!(e.getAttribute('aria-label')||e.querySelector('title'))&&!e.closest('[data-live]'))L.push([i,k,e.tagName])});if(!(d.querySelector('h1,h2')))L.push([i,-1,'TITLE'])});
 q('#sfAD')?.remove();const d=ce('<dialog id="sfAD" style="max-width:420px;background:var(--ub);color:var(--uf);border:1px solid var(--ul);border-radius:12px"><b>Accessibility check</b><br>'+(L.length?L.map((x,n)=>'<div style="margin:8px 0"><button data-n="'+n+'">Slide '+(x[0]+1)+'</button> '+(x[2]==='TITLE'?'has no title (screen readers need one)':x[2].toLowerCase()+' has no description')+'</div>').join(''):'<p>All pictures have descriptions and every slide has a title.</p>')+'<button id="sfAX">Close</button></dialog>');document.body.appendChild(d);d.showModal();
-d.onclick=e=>{const t=e.target;if(t.id==='sfAX'){d.close();d.remove();return}const x=L[t.dataset.n];if(!x)return;if(x[2]==='TITLE'){cur=x[0];render();d.close();d.remove();return}const v=prompt('Describe this '+x[2].toLowerCase()+' for someone who cannot see it:');if(!v)return;const w=document.createElement('div');w.innerHTML=deck.slides[x[0]].h;const el=[...w.querySelectorAll('img,svg')].filter(e=>e.tagName==='IMG'?!(e.getAttribute('alt')||'').trim():!(e.getAttribute('aria-label')||e.querySelector('title'))&&!e.closest('[data-live]'))[0];if(el){el.setAttribute(el.tagName==='IMG'?'alt':'aria-label',v);if(el.tagName==='SVG'||el.tagName==='svg')el.setAttribute('role','img');deck.slides[x[0]].h=w.innerHTML;save();render();q('#sfA').click()}}};
+d.onclick=async e=>{const t=e.target;if(t.id==='sfAX'){d.close();d.remove();return}const x=L[t.dataset.n];if(!x)return;if(x[2]==='TITLE'){cur=x[0];render();d.close();d.remove();return}const v=(await sfPrompt('Describe this '+x[2].toLowerCase()+' for someone who cannot see it:'));if(!v)return;const w=document.createElement('div');w.innerHTML=deck.slides[x[0]].h;const el=[...w.querySelectorAll('img,svg')].filter(e=>e.tagName==='IMG'?!(e.getAttribute('alt')||'').trim():!(e.getAttribute('aria-label')||e.querySelector('title'))&&!e.closest('[data-live]'))[0];if(el){el.setAttribute(el.tagName==='IMG'?'alt':'aria-label',v);if(el.tagName==='SVG'||el.tagName==='svg')el.setAttribute('role','img');deck.slides[x[0]].h=w.innerHTML;save();render();q('#sfA').click()}}};
 /* Live table -> chart */
 const C=['#2d5bff','#ff8a3d','#2ecc71','#b45cff','#ff4d6d'];
 function draw(tb){const R=[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));if(R.length<2)return'';const H=R[0],D=R.slice(1),nc=H.length-1,vals=D.map(r=>r.slice(1).map(v=>parseFloat(v.replace(/[^0-9.\-]/g,''))||0)),mx=Math.max(1,...vals.flat()),W=880,Hh=300,gw=W/D.length,bw=Math.min(60,(gw-24)/Math.max(1,nc));
@@ -53,7 +47,7 @@ const pres=document.querySelector('#pres'),play=document.querySelector('#play');
 if(!pres||!play)return;
 const st={size:200,shape:0,mirror:true,show:true},shapes=['50%','18%','6px'];
 let stream=null;
-const btn=document.createElement('button');btn.className='btn';btn.id='sfcam';btn.textContent='📷 Camera: off';play.before(btn);
+const btn=document.createElement('button');btn.className='btn';btn.id='sfcam';btn.textContent='Camera: off';play.before(btn);
 const box=document.createElement('div');
 box.style.cssText='position:absolute;right:28px;bottom:28px;z-index:60;display:none;cursor:move;border:3px solid #fff;overflow:hidden;background:#000;box-shadow:0 8px 28px #0009;touch-action:none;user-select:none';
 const v=document.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;
@@ -81,10 +75,10 @@ box.addEventListener('pointerup',()=>{d=null});
 async function startCam(){
  if(!window.isSecureContext){alert('Camera and microphone are blocked by the browser when a page is opened from a file (content:// or file://). Open SlideBeta from https:// or http://localhost instead (for example upload it to GitHub Pages, Netlify Drop or Cloudflare Pages, or run a local server), then try again.');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Camera is not available in this browser or context (open the file over https or localhost, or use a browser that allows camera on local files).');return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:640,facingMode:'user'},audio:false});v.srcObject=stream;btn.textContent='📷 Camera: on';apply()}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:640,facingMode:'user'},audio:false});v.srcObject=stream;btn.textContent='Camera: on';apply()}
  catch(err){stream=null;alert('Could not start the camera: '+(err&&err.message||err))}
 }
-function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;btn.textContent='📷 Camera: off';apply()}
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;btn.textContent='Camera: off';apply()}
 btn.onclick=()=>stream?stopCam():startCam();
 addEventListener('keydown',e=>{
  if(!pres.classList.contains('on')||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -100,8 +94,8 @@ if(!pres||!play)return;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const FILL=['um','uh','uhm','er','erm','like','you know','basically','actually','literally','kind of','sort of'];
 let enabled=false,rec=null,running=false,T={};
-const btn=document.createElement('button');btn.className='btn';btn.id='sfcoach';btn.textContent='🎙 Coach: off';play.before(btn);
-btn.onclick=()=>{enabled=!enabled;btn.textContent='🎙 Coach: '+(enabled?'on':'off');
+const btn=document.createElement('button');btn.className='btn';btn.id='sfcoach';btn.textContent='Coach: off';play.before(btn);
+btn.onclick=()=>{enabled=!enabled;btn.textContent='Coach: '+(enabled?'on':'off');
  if(enabled&&!window.isSecureContext)alert('Microphone (pace and filler words) is blocked when a page is opened from a file. The coach will track time per slide only. Open SlideBeta from https:// or http://localhost for the full report.');
  if(enabled&&!SR)alert('Speech recognition is not supported in this browser, so the coach will track time per slide only. Chrome or Edge give the full report (pace and filler words).')};
 const hud=document.createElement('div');
@@ -176,8 +170,8 @@ addEventListener('keydown',e=>{if(!running||e.ctrlKey||e.metaKey||e.altKey)retur
 const pres=document.querySelector('#pres'),play=document.querySelector('#play');
 if(!pres||!play)return;
 const S={speed:45,size:34,mirror:false,paused:false,auto:false,open:false};
-const btn=document.createElement('button');btn.className='btn';btn.id='sftp';btn.textContent='📜 Prompter: off';play.before(btn);
-btn.onclick=()=>{S.auto=!S.auto;btn.textContent='📜 Prompter: '+(S.auto?'on':'off')};
+const btn=document.createElement('button');btn.className='btn';btn.id='sftp';btn.textContent='Prompter: off';play.before(btn);
+btn.onclick=()=>{S.auto=!S.auto;btn.textContent='Prompter: '+(S.auto?'on':'off')};
 const wrap=document.createElement('div');
 wrap.style.cssText='position:absolute;left:6%;right:6%;bottom:14px;height:42%;z-index:70;display:none;background:#000d;border-radius:12px;overflow:hidden;color:#fff;font-family:system-ui,sans-serif;box-shadow:0 10px 40px #000a';
 const sc=document.createElement('div');
@@ -241,7 +235,7 @@ addEventListener('keydown',e=>{
 /* SlideBeta add-on 9: "Fix my slide" (tiny text, fonts, alignment, contrast, overflow, snapping) */
 (()=>{
 const play=document.querySelector('#play');if(!play)return;
-const btn=document.createElement('button');btn.className='btn';btn.id='sffix';btn.textContent='✨ Fix my slide';play.before(btn);
+const btn=document.createElement('button');btn.className='btn';btn.id='sffix';btn.textContent='Fix my slide';play.before(btn);
 const pc=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[,\s/]+/).filter(Boolean).map(Number);return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -319,7 +313,7 @@ function toast(lines,undoable){
  document.querySelector('#sffixtoast')?.remove();
  const d=document.createElement('div');d.id='sffixtoast';
  d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:2147483000;max-width:92vw;width:380px;background:#12151d;color:#e8ecf3;font:13px/1.45 system-ui;border:1px solid #2b3345;border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px #000a';
- d.innerHTML='<b>✨ Fix my slide</b><ul style="margin:6px 0 0;padding-left:18px">'+lines.map(l=>'<li>'+l.replace(/</g,'&lt;')+'</li>').join('')+'</ul>'+(undoable?'<div style="margin-top:8px;color:#9aa4b2">Not happy? Use Undo.</div>':'');
+ d.innerHTML='<b>Fix my slide</b><ul style="margin:6px 0 0;padding-left:18px">'+lines.map(l=>'<li>'+l.replace(/</g,'&lt;')+'</li>').join('')+'</ul>'+(undoable?'<div style="margin-top:8px;color:#9aa4b2">Not happy? Use Undo.</div>':'');
  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),9000);
 }
 btn.onclick=run;
@@ -390,10 +384,10 @@ function build(text,force){
 return{build,parse}})();
 (()=>{
 const play=document.querySelector('#play');if(!play)return;
-const btn=document.createElement('button');btn.className='btn';btn.id='sfsent';btn.textContent='⚡ From a sentence';btn.title='Type one sentence, get a finished slide';play.before(btn);
+const btn=document.createElement('button');btn.className='btn';btn.id='sfsent';btn.textContent='From a sentence';btn.title='Type one sentence, get a finished slide';play.before(btn);
 const dlg=document.createElement('dialog');dlg.style.cssText='border:1px solid #2b3345;border-radius:14px;background:#12151d;color:#e8ecf3;padding:18px;width:min(480px,94vw);font:14px system-ui';
 const KS=[['auto','Auto'],['big','Big number'],['cards','Cards'],['bars','Bars'],['line','Line'],['donut','Donut'],['versus','Versus'],['change','Before → after'],['statement','Statement']];
-dlg.innerHTML='<b style="font-size:16px">⚡ Slide from one sentence</b><p style="opacity:.7;margin:6px 0 10px;font-size:12px">Try “Q3 sales grew 24%”, “Q1 $2M, Q2 $3M, Q3 $5M”, “Mobile 55%, desktop 45%” or “Revenue grew from $2M to $3.1M”.</p><input id="sfnsi" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #2b3345;background:#0b0d13;color:inherit;font:inherit" placeholder="Type a sentence…"><div id="sfnsk" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div><div id="sfsp" style="width:384px;max-width:100%;height:216px;overflow:hidden;border-radius:8px;border:1px solid #2b3345;position:relative;margin:auto"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="sfsx">Cancel</button><button class="btn p" id="sfnsg">Insert slide</button></div>';
+dlg.innerHTML='<b style="font-size:16px">Slide from one sentence</b><p style="opacity:.7;margin:6px 0 10px;font-size:12px">Try “Q3 sales grew 24%”, “Q1 $2M, Q2 $3M, Q3 $5M”, “Mobile 55%, desktop 45%” or “Revenue grew from $2M to $3.1M”.</p><input id="sfnsi" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #2b3345;background:#0b0d13;color:inherit;font:inherit" placeholder="Type a sentence…"><div id="sfnsk" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div><div id="sfsp" style="width:384px;max-width:100%;height:216px;overflow:hidden;border-radius:8px;border:1px solid #2b3345;position:relative;margin:auto"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="sfsx">Cancel</button><button class="btn p" id="sfnsg">Insert slide</button></div>';
 document.body.appendChild(dlg);
 const inp=dlg.querySelector('#sfnsi'),kb=dlg.querySelector('#sfnsk'),pv=dlg.querySelector('#sfsp');let kind='auto',res=null;
 KS.forEach(([k,l])=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.dataset.k=k;b.style.cssText='padding:3px 9px;font-size:12px';b.onclick=()=>{kind=k;upd()};kb.appendChild(b)});
@@ -441,12 +435,12 @@ const say=t=>{const s=$('#stat');if(s)s.textContent=t};
 const btn=document.createElement('button');btn.className='btn';btn.id='sfbk';play.before(btn);
 let sty=document.getElementById('sfbrand');if(!sty){sty=document.createElement('style');sty.id='sfbrand';document.head.appendChild(sty)}
 const B=()=>deck.brand||(deck.brand=SFB.clean({ac:getComputedStyle(document.body).getPropertyValue('--ac').trim()}));
-function apply(){deck.brand=SFB.clean(deck.brand);sty.textContent=SFB.css(deck.brand);btn.textContent='🎨 Brand kit'+(deck.brand&&deck.brand.on?' 🔒':'')}
+function apply(){deck.brand=SFB.clean(deck.brand);sty.textContent=SFB.css(deck.brand);btn.textContent='Brand kit'+(deck.brand&&deck.brand.on?' 🔒':'')}
 const _r=render;render=function(){apply();_r()};apply();
 const th=$('#theme');if(th)th.addEventListener('change',()=>setTimeout(()=>{if(deck.brand&&deck.brand.on)say('Brand kit is on: accent colours and fonts stay on brand'),0}));
 const d=document.createElement('dialog');d.style.cssText='border:1px solid #2b3345;border-radius:14px;background:#12151d;color:#e8ecf3;padding:16px;width:min(480px,94vw);font:14px system-ui;max-height:90vh;overflow:auto';
 const row='display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap',inp='padding:6px;border-radius:8px;border:1px solid #2b3345;background:#0b0d13;color:inherit;font:inherit';
-d.innerHTML=`<b style="font-size:16px">🎨 Brand kit</b><p style="opacity:.7;margin:6px 0;font-size:12px">Set your logo, colours and fonts once. Every template, chart and diagram then follows them, and a theme change cannot knock them off brand.</p>
+d.innerHTML=`<b style="font-size:16px">Brand kit</b><p style="opacity:.7;margin:6px 0;font-size:12px">Set your logo, colours and fonts once. Every template, chart and diagram then follows them, and a theme change cannot knock them off brand.</p>
 <label style="${row}"><input type="checkbox" id="bkon"> <b>Brand kit on (lock)</b></label>
 <div style="${row}"><input type="file" id="bkf" accept="image/*" style="max-width:190px"><select id="bkc" style="${inp}"><option value="tr">Top right</option><option value="tl">Top left</option><option value="br">Bottom right</option><option value="bl">Bottom left</option></select><span id="bkp"></span></div>
 <div style="${row}">Logo size <input type="range" id="bkw" min="40" max="240" value="110"><button class="btn" id="bkl">Colours from logo</button></div>
@@ -462,10 +456,10 @@ document.body.appendChild(d);
 const g=s=>d.querySelector(s);
 function fill(){const b=B();g('#bkon').checked=b.on;g('#bka').value=b.ac;g('#bka2').value=b.ac2;g('#bkbg').checked=b.lockBg;g('#bkb').value=b.bg;g('#bkt').value=b.fg;g('#bkh').value=b.hf;g('#bkbf').value=b.bf;
  const L=b.logo;g('#bkc').value=L?L.pos:'tr';g('#bkw').value=L?L.w:110;g('#bkp').innerHTML=L?'<img src="'+L.src+'" alt="Logo" style="max-height:34px;max-width:90px;vertical-align:middle">':'<small style="opacity:.6">No logo</small>';
- g('#bkr').textContent=b.lockBg?(SFB.ratio(b.bg,b.fg)>=4.5?'Contrast OK':'⚠ Low contrast'):''}
+ g('#bkr').textContent=b.lockBg?(SFB.ratio(b.bg,b.fg)>=4.5?'Contrast OK':'Low contrast'):''}
 function logo(){const b=deck.brand;if(b&&b.on&&b.logo)deck.logo={src:b.logo.src,pos:b.logo.pos,w:b.logo.w,first:(deck.logo&&deck.logo.first)||false}}
 function read(live){const b=B();b.on=g('#bkon').checked;b.ac=g('#bka').value;b.ac2=g('#bka2').value;b.lockBg=g('#bkbg').checked;b.bg=g('#bkb').value;b.fg=g('#bkt').value;b.hf=g('#bkh').value.trim();b.bf=g('#bkbf').value.trim();
- if(b.logo){b.logo.pos=g('#bkc').value;b.logo.w=+g('#bkw').value}apply();logo();g('#bkr').textContent=b.lockBg?(SFB.ratio(b.bg,b.fg)>=4.5?'Contrast OK':'⚠ Low contrast'):'';
+ if(b.logo){b.logo.pos=g('#bkc').value;b.logo.w=+g('#bkw').value}apply();logo();g('#bkr').textContent=b.lockBg?(SFB.ratio(b.bg,b.fg)>=4.5?'Contrast OK':'Low contrast'):'';
  clearTimeout(read.t);read.t=setTimeout(()=>{try{render()}catch(e){}},live?250:0)}
 ['#bkon','#bka','#bka2','#bkbg','#bkb','#bkt','#bkh','#bkbf','#bkc','#bkw'].forEach(s=>{g(s).addEventListener('input',()=>read(1));g(s).addEventListener('change',()=>read(1))});
 g('#bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onerror=()=>alert('That file could not be read as an image.');
@@ -487,7 +481,7 @@ const play=document.querySelector('#play');if(!play)return;
 const q=s=>document.querySelector(s),T=m=>{try{toast([m])}catch(e){alert(m)}},E=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const st=document.createElement('style');st.textContent='#sfstudio{border:1px solid var(--ul);border-radius:12px;background:var(--ub);color:var(--uf);padding:14px;width:min(560px,94vw);max-height:88vh;overflow:auto}#sfstudio h4{margin:14px 0 4px}#sfstudio .r{display:flex;flex-wrap:wrap;gap:6px}#sfstudio button{padding:5px 10px;border-radius:8px;border:1px solid var(--ul);background:var(--ui);cursor:pointer}#sfstudio textarea,#sfstudio input[type=text]{width:100%;border:1px solid var(--ul);border-radius:8px;padding:6px;background:var(--ui)}#sfstudio small{opacity:.7}#sfstudio .o{font-size:12px;margin:4px 0}body.sfdys .slide,body.sfdys .slide *{font-family:"Comic Sans MS","OpenDyslexic",Verdana,sans-serif!important;letter-spacing:.04em;line-height:1.5}#sfqa{position:fixed;right:12px;top:12px;width:280px;max-height:60vh;overflow:auto;background:#000c;color:#fff;border-radius:12px;padding:10px;z-index:70;display:none;font:13px system-ui}#sfqa div{display:flex;gap:6px;margin:4px 0}#sfqa button{border:0;border-radius:6px;padding:0 6px}[data-goto]{cursor:pointer}';document.head.appendChild(st);
 /* removed: duplicate, malformed colour-blind filters (15-value matrices) */
-const b=document.createElement('button');b.className='btn';b.id='sfplus';b.textContent='🚀 Studio+';play.before(b);
+const b=document.createElement('button');b.className='btn';b.id='sfplus';b.textContent='Studio+';play.before(b);
 const d=document.createElement('dialog');d.id='sfstudio';d.innerHTML='<div class="r"><b style="flex:1">Studio+</b><button id="sfstudiox">Close</button></div>'+
 '<h4>Accessibility</h4><div class="r"><button id="a1">Check deck</button><button id="a2">Add alt text prompts</button><button id="a3">Dyslexia-friendly font</button></div><div class="r" style="margin-top:6px"><small>Colour-blind preview:</small><button data-cb="none">Off</button><button data-cb="p">Protan</button><button data-cb="d">Deutan</button><button data-cb="t">Tritan</button></div><div id="ao"></div>'+
 '<h4>Version history</h4><div class="r"><button id="v1">Save version</button></div><div id="vo"></div>'+
@@ -501,8 +495,8 @@ b.onclick=()=>d.showModal();q('#sfstudiox').onclick=()=>d.close();
 const $$=s=>d.querySelector(s);
 /* accessibility */
 const parse=h=>{const x=document.createElement('div');x.innerHTML=h;return x};
-$$('#a1').onclick=()=>{try{commit()}catch(e){}const o=[];deck.slides.forEach((s,i)=>{const x=parse(s.h),n=i+1;x.querySelectorAll('img:not([alt]),img[alt=""]').forEach(()=>o.push('Slide '+n+': image has no alt text'));const tx=[...x.querySelectorAll('*')].filter(e=>[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim()));if(!x.querySelector('h1,h2,h3'))o.push('Slide '+n+': no heading (screen readers use it as the title)');x.querySelectorAll('[style*="font-size"]').forEach(e=>{const m=e.getAttribute('style').match(/font-size:\s*(\d+(\.\d+)?)px/);if(m&&+m[1]<14)o.push('Slide '+n+': text under 14px')});const ab=[...x.querySelectorAll('[style*="absolute"]')].filter(e=>/top:/.test(e.getAttribute('style'))&&/left:/.test(e.getAttribute('style')));const key=e=>{const s=e.getAttribute('style'),t=+(s.match(/top:\s*(-?[\d.]+)/)||[0,0])[1],l=+(s.match(/left:\s*(-?[\d.]+)/)||[0,0])[1];return t*1000+l},sorted=[...ab].sort((a,c)=>key(a)-key(c));if(ab.length>1&&ab.some((e,j)=>e!==sorted[j]))o.push('Slide '+n+': reading order differs from visual order')});$$('#ao').innerHTML=o.length?o.slice(0,30).map(m=>'<div class="o">⚠ '+E(m)+'</div>').join('')+(o.length>30?'<div class="o">…and '+(o.length-30)+' more</div>':''):'<div class="o">✓ No problems found. Also try Fix my slide for contrast.</div>'};
-$$('#a2').onclick=()=>{try{commit()}catch(e){}let n=0;deck.slides.forEach(s=>{const x=parse(s.h);x.querySelectorAll('img:not([alt]),img[alt=""]').forEach(im=>{const a=prompt('Alt text for an image on slide '+(deck.slides.indexOf(s)+1)+' (blank = decorative):','');im.setAttribute('alt',a||'');if(a)n++});s.h=x.innerHTML});render();T(n+' alt texts added')};
+$$('#a1').onclick=()=>{try{commit()}catch(e){}const o=[];deck.slides.forEach((s,i)=>{const x=parse(s.h),n=i+1;x.querySelectorAll('img:not([alt]),img[alt=""]').forEach(()=>o.push('Slide '+n+': image has no alt text'));const tx=[...x.querySelectorAll('*')].filter(e=>[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim()));if(!x.querySelector('h1,h2,h3'))o.push('Slide '+n+': no heading (screen readers use it as the title)');x.querySelectorAll('[style*="font-size"]').forEach(e=>{const m=e.getAttribute('style').match(/font-size:\s*(\d+(\.\d+)?)px/);if(m&&+m[1]<14)o.push('Slide '+n+': text under 14px')});const ab=[...x.querySelectorAll('[style*="absolute"]')].filter(e=>/top:/.test(e.getAttribute('style'))&&/left:/.test(e.getAttribute('style')));const key=e=>{const s=e.getAttribute('style'),t=+(s.match(/top:\s*(-?[\d.]+)/)||[0,0])[1],l=+(s.match(/left:\s*(-?[\d.]+)/)||[0,0])[1];return t*1000+l},sorted=[...ab].sort((a,c)=>key(a)-key(c));if(ab.length>1&&ab.some((e,j)=>e!==sorted[j]))o.push('Slide '+n+': reading order differs from visual order')});$$('#ao').innerHTML=o.length?o.slice(0,30).map(m=>'<div class="o">⚠ '+E(m)+'</div>').join('')+(o.length>30?'<div class="o">…and '+(o.length-30)+' more</div>':''):'<div class="o">No problems found. Also try Fix my slide for contrast.</div>'};
+$$('#a2').onclick=async()=>{try{commit()}catch(e){}let n=0,off=false;for(const s of deck.slides){if(off)break;const x=parse(s.h);for(const im of x.querySelectorAll('img:not([alt]),img[alt=""]')){const a=(await sfPrompt('Alt text for an image on slide '+(deck.slides.indexOf(s)+1)+' (blank = decorative):',''));if(a===null){off=true;break}im.setAttribute('alt',a||'');if(a)n++}s.h=x.innerHTML}render();T(n+' alt texts added')};
 $$('#a3').onclick=()=>{document.body.classList.toggle('sfdys');T(document.body.classList.contains('sfdys')?'Dyslexia-friendly font on':'Dyslexia-friendly font off')};
 d.querySelectorAll('[data-cb]').forEach(x=>x.onclick=()=>{const v=x.dataset.cb;['#frame','#pres'].forEach(s=>{const e=q(s);if(e)e.style.filter=v==='none'?'':'url(#sfcb-'+v+')'})});
 /* version history */
@@ -521,7 +515,7 @@ q('#pres').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');
 const DK='slidebeta-dataurl';let url=localStorage.getItem(DK)||'';$$('#stl1').value=url;
 async function bind(){if(!url)return;try{const r=await fetch(url,{cache:'no-store'}),t=await r.text(),m={};t.split(/\r?\n/).forEach(l=>{const c=l.split(',');if(c.length>1)m[c[0].trim()]=c.slice(1).join(',').trim()});document.querySelectorAll('#pres [data-bind],#frame [data-bind]').forEach(e=>{const v=m[e.dataset.bind];if(v!=null)e.textContent=v})}catch(e){}}
 $$('#stl2').onclick=()=>{url=$$('#stl1').value.trim();try{localStorage.setItem(DK,url)}catch(e){}T('Data URL saved')};
-$$('#stl3').onclick=()=>{const e=q('#frame .sel');if(!e){T('Click a text block first');return}const k=prompt('CSV label for this block (first column):',e.textContent.trim().slice(0,20));if(k){e.setAttribute('data-bind',k);commit();T('Bound to "'+k+'"')}};
+$$('#stl3').onclick=async ()=>{const e=q('#frame .sel');if(!e){T('Click a text block first');return}const k=(await sfPrompt('CSV label for this block (first column):',e.textContent.trim().slice(0,20)));if(k){e.setAttribute('data-bind',k);commit();T('Bound to "'+k+'"')}};
 $$('#stl4').onclick=()=>{bind();T('Refreshing')};
 const _p=q('#play');_p.addEventListener('click',()=>setTimeout(bind,300));
 /* record */
@@ -540,7 +534,7 @@ const qa=document.createElement('div');qa.id='sfqa';document.body.appendChild(qa
 function qr(){Q.sort((a,b)=>b.v-a.v);qa.innerHTML='<b>Questions</b>'+Q.map((x,i)=>'<div><button data-u="'+i+'">▲ '+x.v+'</button><span>'+E(x.t)+'</span></div>').join('')}
 qa.onclick=e=>{const i=e.target.dataset.u;if(i!=null){Q[+i].v++;qr()}};
 $$('#q1').onclick=()=>{qa.style.display=qa.style.display==='block'?'none':'block';qr();d.close()};
-$$('#q2').onclick=()=>{const t=prompt('Question:');if(t){Q.push({t,v:0});qa.style.display='block';qr()}};
+$$('#q2').onclick=async ()=>{const t=(await sfPrompt('Question:'));if(t){Q.push({t,v:0});qa.style.display='block';qr()}};
 /* PWA files */
 $$('#p1').onclick=()=>{const dl=(n,c,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click()};dl('manifest.webmanifest',JSON.stringify({name:'SlideBeta',short_name:'SlideBeta',start_url:'./index.html',display:'standalone',background_color:'#0f121a',theme_color:'#2d5bff',icons:[{src:'icon.svg',sizes:'any',type:'image/svg+xml'}]}),'application/json');dl('sw.js',"const C='sf-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./icon.svg'])));self.skipWaiting()});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(n=>{const k=n.clone();caches.open(C).then(c=>c.put(e.request,k));return n}).catch(()=>caches.match('./index.html'))))});",'text/javascript');dl('icon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2d5bff"/><path d="M18 20h28v6H18zM18 30h20v6H18zM18 40h28v6H18z" fill="#fff"/></svg>','image/svg+xml');T('Rename this page to index.html and host all 4 files over https')};
 if(location.protocol==='https:'&&'serviceWorker'in navigator){fetch('sw.js',{method:'HEAD'}).then(r=>{if(r.ok){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);navigator.serviceWorker.register('sw.js')}}).catch(()=>{})}
@@ -555,10 +549,10 @@ const sec=document.createElement('div');sec.innerHTML='<h4>Reflow &amp; video ex
 const anchor=[...d.querySelectorAll('h4')].find(h=>/Install/.test(h.textContent));d.insertBefore(sec,anchor);
 const $$=s=>d.querySelector(s);
 async function tile(h,th,W,H){
- const cs=getComputedStyle(document.body),v=['--bg','--fg','--ac','--ac2','--cd'].map(k=>k+':'+cs.getPropertyValue(k)).join(';');
+ const cs=getComputedStyle(document.body),v=['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'].map(k=>k+':'+cs.getPropertyValue(k)).join(';');
  const el=document.createElement('div');el.className='slide';if(th)el.dataset.th=th;el.innerHTML=plain(h);
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:'+W+'px;height:'+H+'px';host.appendChild(el);document.body.appendChild(host);
- {const c=getComputedStyle(el);var vars=['--bg','--fg','--ac','--ac2','--cd'].map(k=>k+':'+c.getPropertyValue(k)).join(';')}
+ {const c=getComputedStyle(el);var vars=['--bg','--fg','--ac','--ac2','--cd','--hf','--bf'].map(k=>k+':'+c.getPropertyValue(k)).join(';')}
  const wide=W>=H*1.5;
  el.setAttribute('style',vars+';width:'+W+'px;height:'+H+'px;position:relative;overflow:hidden');
  if(!wide){
@@ -571,7 +565,7 @@ async function tile(h,th,W,H){
   const s=el.querySelector('.s');if(s){let z=1;for(let i=0;i<12&&(s.scrollHeight>H+2||s.scrollWidth>W+2);i++){z*=.9;s.style.zoom=z}}
  }else el.style.transform='none';
  const css=[...document.styleSheets].map(s=>{try{return[...s.cssRules].map(r=>r.cssText).join('\n')}catch(e){return''}}).join('\n');
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*2+'" height="'+H*2+'" viewBox="0 0 '+W+' '+H+'"><foreignObject width="'+W+'" height="'+H+'"><style xmlns="http://www.w3.org/1999/xhtml"><![CDATA['+css+']]></style>'+new XMLSerializer().serializeToString(el)+'</foreignObject></svg>';
+ const svg=sfSlideSvg(W*2,H*2,W,H,css,new XMLSerializer().serializeToString(el));
  host.remove();
  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});return img}
 const dims=()=>$$('#rf1').value.split('x').map(Number);
@@ -593,6 +587,7 @@ const pres=$('#pres'),t2=$('#t2'),CE=' contenteditable="true"';
 const B=(l,f)=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=f;t2.appendChild(b);return b};
 const say2=t=>{const s=$('#stat');if(s)s.textContent=t};
 const dlg=document.createElement('div');dlg.id='sf2d';dlg.innerHTML='<div class="b"></div>';document.body.appendChild(dlg);
+dlg.setAttribute('role','dialog');dlg.onclick=e=>{if(e.target===dlg)dlg.style.display='none'};addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.style.display==='flex'){e.preventDefault();e.stopPropagation();dlg.style.display='none'}},true);
 const D=h=>{dlg.firstChild.innerHTML=h+'<p><button class="btn p" id="sf2x">Close</button></p>';dlg.style.display='flex';$('#sf2x').onclick=()=>dlg.style.display='none'};
 /* ---- camera bubble with background blur ---- */
 let cs=null;const bub=document.createElement('div');bub.id='cam2';bub.innerHTML='<video autoplay muted playsinline class="a"></video><video autoplay muted playsinline class="b2"></video>';pres.appendChild(bub);
@@ -600,7 +595,7 @@ bub.onclick=e=>e.stopPropagation();bub.ondblclick=()=>bub.classList.toggle('nb')
 let dg=null;bub.onpointerdown=e=>{const r=bub.getBoundingClientRect();dg=[e.clientX-r.left,e.clientY-r.top];bub.setPointerCapture(e.pointerId)};
 bub.onpointermove=e=>{if(!dg)return;const p=pres.getBoundingClientRect();bub.style.right=bub.style.bottom='auto';bub.style.left=Math.max(0,Math.min(p.width-bub.offsetWidth,e.clientX-p.left-dg[0]))+'px';bub.style.top=Math.max(0,Math.min(p.height-bub.offsetHeight,e.clientY-p.top-dg[1]))+'px'};
 bub.onpointerup=()=>{dg=null};
-B('📷 Camera bubble',async()=>{if(cs){cs.getTracks().forEach(t=>t.stop());cs=null;bub.style.display='none';say2('Camera off');return}
+B('Camera bubble',async()=>{if(cs){cs.getTracks().forEach(t=>t.stop());cs=null;bub.style.display='none';say2('Camera off');return}
  try{cs=await navigator.mediaDevices.getUserMedia({video:{width:480,height:480},audio:false});bub.querySelectorAll('video').forEach(v=>v.srcObject=cs);bub.style.display='block';say2('Camera on. In the show: drag the bubble, double-click to switch background blur')}catch(e){alert('Camera access was blocked.')}});
 /* ---- teleprompter (T in the show) ---- */
 const tp=document.createElement('div');tp.id='tp2';tp.innerHTML='<div class="ctl"><button data-a="-">−</button><span>40 px/s</span><button data-a="+">+</button><button data-a="m">⇋ Mirror</button><button data-a="x">✕</button></div><div class="win"><div class="txt"></div></div>';pres.appendChild(tp);
@@ -612,7 +607,7 @@ function loop(){if(!tp.classList.contains('on'))return;const n=performance.now()
 addEventListener('keydown',e=>{if(!pres.classList.contains('on'))return;const k=e.key.toLowerCase();if(k==='t'){tpTog();e.stopImmediatePropagation()}else if(tp.classList.contains('on')&&(e.key==='['||e.key===']')){sp=Math.max(10,Math.min(200,sp+(e.key===']'?10:-10)));tp.querySelector('span').textContent=sp+' px/s'}},true);
 /* ---- speaker coach ---- */
 let coach=false,C=null,rec=null,tk=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const cb=B('🎤 Speaker coach: off',()=>{coach=!coach;cb.textContent='🎤 Speaker coach: '+(coach?'on':'off')});
+const cb=B('Speaker coach: off',()=>{coach=!coach;cb.textContent='Speaker coach: '+(coach?'on':'off')});
 const FL=/\b(um+|uh+|erm|er|ah|like|you know|basically|actually|literally|sort of|kind of)\b/gi;
 function cStart(){C={t0:Date.now(),w:0,f:{},per:{}};if(SR){try{rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang=navigator.language||'en-US';rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=e.results[i][0].transcript;C.w+=t.trim().split(/\s+/).length;(t.match(FL)||[]).forEach(w=>{w=w.toLowerCase();C.f[w]=(C.f[w]||0)+1})}};rec.onend=()=>{if(C&&rec)try{rec.start()}catch(e){}};rec.start()}catch(e){rec=null}}
  tk=setInterval(()=>{C.per[pi]=(C.per[pi]||0)+.5},500)}
@@ -628,7 +623,7 @@ const lum=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}
 const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const bgOf=el=>{for(let e=el;e;e=e.parentElement){const c=getComputedStyle(e),m=c.backgroundColor.match(/[\d.]+/g);if(m&&(m[3]===undefined||+m[3]>.5))return rgb(c.backgroundColor);const g=c.backgroundImage.match(/rgba?\([^)]+\)/);if(g)return rgb(g[0])}return[255,255,255]};
 const txt=sl=>[...sl.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));
-B('✨ Fix my slide',()=>{const sl=$('#frame .slide');if(!sl)return;const T=txt(sl);let c=0,f=0,a=0;
+B('Fix my slide',()=>{const sl=$('#frame .slide');if(!sl)return;const T=txt(sl);let c=0,f=0,a=0;
  T.forEach(e=>{const bg=bgOf(e);if(cr(rgb(getComputedStyle(e).color),bg)<4.5){e.style.color=cr([0,0,0],bg)>cr([255,255,255],bg)?'#111':'#fff';c++}});
  const fam={};T.forEach(e=>{const k=getComputedStyle(e).fontFamily;fam[k]=(fam[k]||0)+1});const ks=Object.keys(fam).sort((x,y)=>fam[y]-fam[x]).slice(0,2);
  T.forEach(e=>{if(!ks.includes(getComputedStyle(e).fontFamily)&&!e.closest('code,pre')){e.style.fontFamily=ks[0];f++}});
@@ -636,20 +631,20 @@ B('✨ Fix my slide',()=>{const sl=$('#frame .slide');if(!sl)return;const T=txt(
  sl.querySelectorAll('[style*="left"]').forEach(e=>{const l=parseFloat(e.style.left),t=parseFloat(e.style.top);if(!isNaN(l)){const nl=Math.round(l/8)*8;if(nl!==l){e.style.left=nl+'px';a++}}if(!isNaN(t)){const nt=Math.round(t/8)*8;if(nt!==t){e.style.top=nt+'px';a++}}});
  commit();say2(`Fixed: ${c} low-contrast, ${f} font mismatches, ${n?'text shrunk to fit':'no overflow'}, ${a} objects aligned`)});
 /* ---- one sentence -> slide ---- */
-B('💡 Sentence → slide',()=>{const s=prompt('Type one sentence, e.g. Q3 sales grew 24%');if(!s)return;const m=s.match(/(\d+(?:\.\d+)?)\s*(%|x|k|m|bn)?/i);
+B('Sentence → slide',async ()=>{const s=(await sfPrompt('Type one sentence, e.g. Q3 sales grew 24%'));if(!s)return;const m=s.match(/(\d+(?:\.\d+)?)\s*(%|x|k|m|bn)?/i);
  const ic=/sale|revenue|profit|growth|grew/i.test(s)?'📈':/cost|budget|spend/i.test(s)?'💰':/user|customer|people|team/i.test(s)?'👥':/time|day|week|hour/i.test(s)?'⏱️':'✨';
  const big=m?m[0].trim():'',p=m&&m[2]==='%'?+m[1]:0;
  const bars=p?`<div style="max-width:620px;font-size:16px;opacity:.85">Before<div style="height:20px;border-radius:10px;background:var(--cd);margin:4px 0 10px"><div style="width:${Math.round(100/(1+p/100))}%;height:100%;border-radius:10px;background:var(--ac2)"></div></div>Now<div style="height:20px;border-radius:10px;background:var(--cd);margin-top:4px"><div style="width:100%;height:100%;border-radius:10px;background:var(--ac)"></div></div></div>`:'';
  const h=`<div class="s" style="display:flex;flex-direction:column;justify-content:center;gap:14px"><div style="font-size:60px">${ic}</div>${big?`<div${CE} style="font-size:140px;font-weight:800;line-height:1;color:var(--ac)">${big}</div>`:''}<h2${CE}>${s.replace(/</g,'&lt;')}</h2>${bars}</div>`;
  deck.slides.splice(cur+1,0,{h});render();go(cur+1)});
 /* ---- accessibility ---- */
-B('♿ Accessibility',()=>{const iss=[];deck.slides.forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=s.h;const im=[...d.querySelectorAll('img')].filter(x=>!x.alt).length;if(im)iss.push(`Slide ${i+1}: ${im} image(s) without alt text`);if(!d.querySelector('h1,h2,h3'))iss.push(`Slide ${i+1}: no title (screen readers need one)`);if([...d.querySelectorAll('[style*="font-size"]')].some(x=>parseFloat(x.style.fontSize)<14))iss.push(`Slide ${i+1}: text under 14px`)});
+B('Accessibility',()=>{const iss=[];deck.slides.forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=s.h;const im=[...d.querySelectorAll('img')].filter(x=>!x.alt).length;if(im)iss.push(`Slide ${i+1}: ${im} image(s) without alt text`);if(!d.querySelector('h1,h2,h3'))iss.push(`Slide ${i+1}: no title (screen readers need one)`);if([...d.querySelectorAll('[style*="font-size"]')].some(x=>parseFloat(x.style.fontSize)<14))iss.push(`Slide ${i+1}: text under 14px`)});
  D(`<h3>Accessibility check</h3>${iss.length?'<ul>'+iss.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No problems found.</p>'}<p>Reading order follows the order of objects on each slide.</p><p>Colour-blind preview: <select id="cbsel"><option value="">Normal</option><option value="cbp">Protanopia</option><option value="cbd">Deuteranopia</option><option value="cbt">Tritanopia</option></select></p><p><label><input type="checkbox" id="dyc"> Dyslexia-friendly font</label></p>`);
  const b=document.body;$('#cbsel').value=['cbp','cbd','cbt'].find(k=>b.classList.contains(k))||'';$('#dyc').checked=b.classList.contains('dys');
  $('#cbsel').onchange=e=>{b.classList.remove('cbp','cbd','cbt');if(e.target.value)b.classList.add(e.target.value)};$('#dyc').onchange=e=>b.classList.toggle('dys',e.target.checked)});
 /* ---- brand kit ---- */
 const bk=()=>{const k=deck.brand||{};$('#sfbrand').textContent=(k.ac||k.ac2||k.logo)?`.slide,.slide[data-th]{${k.ac?'--ac:'+k.ac+'!important;':''}${k.ac2?'--ac2:'+k.ac2+'!important;':''}}${k.logo?`.slide::after{content:"";position:absolute;right:24px;top:20px;width:90px;height:60px;background:url(${k.logo}) center/contain no-repeat;pointer-events:none}`:''}`:''};
-B('🎨 Brand kit',()=>{const k=deck.brand||{};D(`<h3>Brand kit</h3><p>Accent <input type="color" id="bk1" value="${k.ac||'#4dd0e1'}"> Accent 2 <input type="color" id="bk2" value="${k.ac2||'#7c9cff'}"></p><p>Logo <input type="file" id="bk3" accept="image/*"></p><p><button class="btn p" id="bkapply">Apply to all slides</button> <button class="btn" id="bkclear">Clear</button></p>`);
+B('Brand kit',()=>{const k=deck.brand||{};D(`<h3>Brand kit</h3><p>Accent <input type="color" id="bk1" value="${k.ac||'#4dd0e1'}"> Accent 2 <input type="color" id="bk2" value="${k.ac2||'#7c9cff'}"></p><p>Logo <input type="file" id="bk3" accept="image/*"></p><p><button class="btn p" id="bkapply">Apply to all slides</button> <button class="btn" id="bkclear">Clear</button></p>`);
  $('#bkapply').onclick=()=>{const f=$('#bk3').files[0],go2=l=>{deck.brand={ac:$('#bk1').value,ac2:$('#bk2').value,logo:l||k.logo||''};bk();save();say2('Brand kit applied to every slide, chart and shape that uses theme colours')};if(f){const r=new FileReader();r.onload=()=>go2(r.result);r.readAsDataURL(f)}else go2()};
  $('#bkclear').onclick=()=>{delete deck.brand;bk();save()}});
 bk();new MutationObserver(bk).observe($('#frame'),{childList:true});
@@ -661,10 +656,11 @@ const pres=$('#pres'),t2=$('#t2'),CE=' contenteditable="true"';
 const B=(l,f)=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=f;t2.appendChild(b);return b};
 const say2=t=>{const s=$('#stat');if(s)s.textContent=t};
 const dlg=document.createElement('div');dlg.id='sf3d';dlg.style.cssText='position:fixed;inset:0;z-index:500;background:#000a;display:none;align-items:center;justify-content:center';dlg.innerHTML='<div class="b" style="background:var(--ub,#fff);color:var(--ut,#111);border-radius:14px;padding:20px 24px;width:min(640px,94vw);max-height:88vh;overflow:auto;font:15px/1.5 system-ui"></div>';document.body.appendChild(dlg);
+dlg.setAttribute('role','dialog');dlg.onclick=e=>{if(e.target===dlg)dlg.style.display='none'};addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.style.display==='flex'){e.preventDefault();e.stopPropagation();dlg.style.display='none'}},true);
 const D=h=>{dlg.firstChild.innerHTML=h+'<p><button class="btn p" id="sf3x">Close</button></p>';dlg.style.display='flex';$('#sf3x').onclick=()=>dlg.style.display='none'};
 const add=h=>{const sl=$('#frame .slide');if(!sl)return;const d=document.createElement('div');d.innerHTML=h;sl.appendChild(d.firstChild);commit()};
 /* ---- interactive hotspots / branching ---- */
-B('🎯 Hotspot',()=>{const r0=prompt('Jump to which slide number when clicked? (1–'+deck.slides.length+', or 0 = go back to where you came from)');if(r0===null||r0.trim()==='')return;const n=+r0;if(!(n>=0&&n<=deck.slides.length))return;const l=prompt('Button label',n?'Go to slide '+n:'↩ Back');if(l===null)return;
+B('Hotspot',async ()=>{const r0=(await sfPrompt('Jump to which slide number when clicked? (1–'+deck.slides.length+', or 0 = go back to where you came from)'));if(r0===null||r0.trim()==='')return;const n=+r0;if(!(n>=0&&n<=deck.slides.length))return;const l=(await sfPrompt('Button label',n?'Go to slide '+n:'↩ Back'));if(l===null)return;
  add(`<div class="fx" data-go="${n}" style="left:${140+Math.random()*300|0}px;top:${330+Math.random()*80|0}px;width:300px;height:90px"><span${CE}>${l.replace(/</g,'&lt;')}</span></div>`);say2('Hotspot added. In the show, click it to jump. Tip: use it for "choose your route" and do not hide the target slides')});
 const HS=[];pres.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(!g)return;e.stopPropagation();e.preventDefault();const t=+g.dataset.go;let to=t===0?(HS.length?HS.pop():pi):(HS.push(pi),t-1);to=Math.max(0,Math.min(deck.slides.length-1,to));const h=deck.slides[to],w=h&&h.hide;if(w)h.hide=false;pi=to;show();if(w)h.hide=true},true);
 /* ---- live data binding (CSV / Google Sheet) ---- */
@@ -676,7 +672,7 @@ const draw=(el,rows)=>{if(rows.length&&isNaN(+rows[0][1]))rows=rows.slice(1);row
 const hydrate=root=>root.querySelectorAll('[data-csv]').forEach(el=>{if(el._l)return;el._l=1;fetch(url(el.dataset.csv),{cache:'no-store'}).then(r=>r.text()).then(t=>{draw(el,csv(t));el.title='Live data: refreshed '+new Date().toLocaleTimeString()}).catch(()=>{el.title='Could not refresh (offline or blocked): showing saved data'})});
 new MutationObserver(m=>{if(pres.classList.contains('on'))m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('slide'))hydrate(n)}))}).observe(pres,{childList:true});
 new MutationObserver(()=>hydrate($('#frame'))).observe($('#frame'),{childList:true});
-B('🔗 Live data',()=>{const u=prompt('CSV link or Google Sheet link (Share > anyone with the link can view). Two columns: label, number.');if(!u)return;
+B('Live data',async ()=>{const u=(await sfPrompt('CSV link or Google Sheet link (Share > anyone with the link can view). Two columns: label, number.'));if(!u)return;
  add(`<div class="fx" data-csv="${u.replace(/"/g,'')}" style="left:80px;top:150px;width:800px"><div class="csvc"><div class="r"><i>Loading…</i></div></div></div>`);say2('Live chart added. It refreshes each time the slide is shown (in the editor and the show)')});
 /* ---- version history with visual diff ---- */
 const K='sfvh',ld=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}};
@@ -688,7 +684,7 @@ function vh(){const a=ld();D(`<h3>Version history</h3><p><button class="btn p" i
  dlg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=a[+b.dataset.v],n=Math.max(v.s.length,deck.slides.length);let h=`<h3>${new Date(v.t).toLocaleString()} vs now</h3><p><button class="btn" id="vb">◀ Back</button></p>`,c=0;
   for(let i=0;i<n;i++){const o=v.s[i],w=deck.slides[i];if(o&&w&&o.h===w.h&&(o.n||'')===(w.n||''))continue;c++;h+=`<div class="vr"><b>Slide ${i+1}</b>${o&&w?'changed':o?'deleted since':'added since'}</div><div class="vr"><div>Then${th(o)}</div><div>Now${th(w)}</div>${o?`<button class="btn" data-r="${i}">Restore this slide</button>`:''}</div>`}
   if(!c)h+='<p>No differences.</p>';D(h);$('#vb').onclick=vh;dlg.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const i=+r.dataset.r;sv('Before restore');deck.slides[i]=JSON.parse(JSON.stringify(v.s[i]));render();go(Math.min(i,deck.slides.length-1));dlg.style.display='none';say2('Slide '+(i+1)+' restored')})})}
-B('🕘 Versions',vh);
+B('Versions',vh);
 setInterval(()=>sv('Auto'),300000);
 setInterval(()=>{if(pres.classList.contains('on')){pres.querySelectorAll('[data-csv]').forEach(x=>x._l=0);hydrate(pres)}},30000);
 })();

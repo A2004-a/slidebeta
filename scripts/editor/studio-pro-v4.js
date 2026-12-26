@@ -675,7 +675,7 @@
     }, true);
     document.addEventListener('pointerup', () => { dragging = false; clearGaps(); }, true);
     document.addEventListener('pointermove', () => {
-      if (!dragging || !window.sfq5 || !window.sfq5.P || !window.sfq5.P.snap || raf) return;
+      if (!(dragging || document.body.classList.contains('sfq-body')) || !window.sfq5 || !window.sfq5.P || !window.sfq5.P.snap || raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
         clearGaps();
@@ -971,7 +971,7 @@
       grid = document.createElement('div');
       grid.id = 'sfv4_pres_grid';
       grid.innerHTML =
-        '<div class="pg-hd"><b style="font-size:17px">All Slides — Click to Jump (G / Esc to close)</b><button type="button" class="btn" id="sfv4_pg_x" style="color:#fff;border-color:#475569">✕ Close</button></div>' +
+        '<div class="pg-hd"><b style="font-size:17px">All Slides — Click to Jump (G / Esc to close)</b><button type="button" class="btn" id="sfv4_pg_x" style="color:#fff;border-color:#475569">Close</button></div>' +
         '<div class="pg-cards"></div>';
       pres.appendChild(grid);
       grid.onclick = (e) => e.stopPropagation();
@@ -988,7 +988,7 @@
         card.type = 'button';
         card.className = 'pg-card' + (idx === window.pi ? ' cur' : '');
         const pl = typeof window.plain === 'function' ? window.plain(s.h) : s.h;
-        card.innerHTML = `<div class="pg-th"><div class="slide" data-th="${esc(s.th || window.deck.theme || 'ocean')}" style="width:${sw}px;height:${sh}px;transform:scale(${k.toFixed(3)})">${pl}</div></div><div style="margin-top:5px;font-size:12px;font-weight:600">Slide ${idx + 1}</div>`;
+        card.innerHTML = `<div class="pg-th"><div class="slide" data-th="${esc(s.th || window.deck.theme || 'white')}" style="width:${sw}px;height:${sh}px;transform:scale(${k.toFixed(3)})">${pl}</div></div><div style="margin-top:5px;font-size:12px;font-weight:600">Slide ${idx + 1}</div>`;
         card.onclick = (ev) => {
           ev.stopPropagation();
           grid.classList.remove('on');
@@ -1007,7 +1007,7 @@
       gbtn.id = 'sfv4_pc_g'; gbtn.textContent = '▦ Slides (G)';
       gbtn.onclick = (e) => { e.stopPropagation(); openPresGrid(); };
       const pbtn = document.createElement('button');
-      pbtn.id = 'sfv4_pc_pv'; pbtn.textContent = '🗒 Presenter';
+      pbtn.id = 'sfv4_pc_pv'; pbtn.textContent = 'Presenter';
       pbtn.onclick = (e) => { e.stopPropagation(); openDockedPresenter(); };
       pctl.append(gbtn, pbtn);
     }
@@ -1037,7 +1037,7 @@
       dock.setAttribute('aria-label', 'Presenter View');
       dock.innerHTML =
         '<div class="sfv4-pd-top">' +
-        '<b>🗒 Presenter View</b>' +
+        '<b>Presenter View</b>' +
         '<span id="sfv4_pd_slide" style="font-weight:700;color:#60a5fa"></span>' +
         '<span id="sfv4_pd_timer" style="font:700 18px ui-monospace,monospace;margin-left:10px">00:00</span>' +
         '<button type="button" class="btn" id="sfv4_pd_rst" style="padding:3px 8px">Reset timer</button>' +
@@ -1072,7 +1072,7 @@
       const pl = typeof window.plain === 'function' ? window.plain(s.h) : s.h;
       const w = box.clientWidth || 480;
       const k = w / sw;
-      box.innerHTML = `<div class="slide" data-th="${esc(s.th || window.deck.theme || 'ocean')}" style="width:${sw}px;height:${sh}px;transform:scale(${k.toFixed(4)})">${pl}</div>`;
+      box.innerHTML = `<div class="slide" data-th="${esc(s.th || window.deck.theme || 'white')}" style="width:${sw}px;height:${sh}px;transform:scale(${k.toFixed(4)})">${pl}</div>`;
     }
 
     function refreshDockedPresenter() {
@@ -1141,7 +1141,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.id = 'sf_v4_dp_rb';
-        b.textContent = '🗒 Docked Presenter';
+        b.textContent = 'Docked Presenter';
         b.title = 'Open inline dual-pane Presenter View (no popup required)';
         b.onclick = () => V4.openDockedPresenter();
         gi.appendChild(b);

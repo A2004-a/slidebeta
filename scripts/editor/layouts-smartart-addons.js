@@ -62,7 +62,7 @@ const G={
 ['Agenda',(t,s,b)=>top(t,gr(2,pk(b,6).map((v,i)=>cd(`<div style="display:flex;gap:14px;align-items:center">${big(String(i+1).padStart(2,'0'),'font-size:30px;flex:none')}${T(v,'font-size:19px;min-width:0;overflow-wrap:anywhere')}</div>`,'padding:12px 16px')).join(''),'gap:12px')),'6,6,30,10;40,6,30,10;6,20,30,10;40,20,30,10;6,34,30,8;40,34,30,8'],
 ['Thank you',()=>`${ctr}<h1${ce}>Thank you</h1><p${ce}>Questions and feedback are welcome</p><p${ce} style="font-size:20px;color:var(--ac)">name@example.com · +00 000 000 000</p></div>`,'14,12,48,8f;22,26,32,4;28,34,20,3f'],
 ['Q&A',()=>`${ctr}<h1${ce}>Questions?</h1><p${ce}>Ask now, or reach me afterwards</p></div>`,'c,38,16,9f;20,32,36,5'],
-['Contact',t=>top(t,['✉  name@example.com','☎  +00 000 000 000','🌐  www.example.com'].map(v=>cd(T(v,'font-size:24px'),'margin-bottom:12px;padding:14px 22px')).join('')),'8,6,30,5;8,18,40,5f;8,27,40,5f;8,36,40,5f']],
+['Contact',t=>top(t,['✉  name@example.com','+00 000 000 000','🌐  www.example.com'].map(v=>cd(T(v,'font-size:24px'),'margin-bottom:12px;padding:14px 22px')).join('')),'8,6,30,5;8,18,40,5f;8,27,40,5f;8,36,40,5f']],
 'Sections':[
 ['Section: number',t=>`<div class="s"><div${ce} style="font:900 150px/1 Georgia,serif;color:var(--ac)">01</div><h1${ce}>${esc(t)}</h1></div>`,'8,6,22,16f;8,26,50,6;8,36,30,3f'],
 ['Section: split',t=>`<div class="s" style="flex-direction:row;padding:0"><div${ce} style="flex:none;width:300px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--ac),var(--ac2));font:900 120px Georgia,serif;color:#fff">02</div><div style="flex:1;padding:0 50px;display:flex;align-items:center"><h1${ce}>${esc(t)}</h1></div></div>`,'4,4,24,38f;34,16,36,6;34,28,24,4f'],
@@ -105,7 +105,7 @@ const G={
 ['Four stats',(t,s,b)=>top(t,stats(4,b,40)),'4,10,15,20f;21,10,15,20;38,10,15,20f;55,10,15,20;4,34,15,3;21,34,15,3;38,34,15,3;55,34,15,3'],
 ['KPI + bullets',(t,s,b)=>top(t,`<div style="display:flex;gap:36px;align-items:center">${cd(big('42%','font-size:96px')+T('what it measures','font-size:18px;opacity:.8'),'text-align:center;flex:none;padding:26px 34px')}<div>${ul(b.slice(0,4))}</div></div>`),'6,10,24,24;36,8,34,3;36,16,34,3;36,24,34,3'],
 ['Before / After',(t,s,b)=>{const[x,y]=hv(b);return top(t,`<div style="display:flex;gap:18px;align-items:center">${cd(`<h3${ce} style="opacity:.7">Before</h3>${ul(x)}`,'flex:1')}<span style="font-size:44px;color:var(--ac)">➜</span>${cd(`<h3${ce} style="color:var(--ac2)">After</h3>${ul(y)}`,'flex:1;border-color:var(--ac2)')}</div>`)},'6,8,26,30;46,8,24,30f;33,21,10,3f'],
-['Pros and cons',(t,s,b)=>{const[x,y]=hv(b);return top(t,gr(2,cd(`<h3${ce} style="color:var(--ac2)">✔ Pros</h3>${ul(x)}`)+cd(`<h3${ce} style="color:#e5484d">✖ Cons</h3>${ul(y)}`)))},'6,6,30,6f;6,16,30,3;6,23,30,3;40,6,30,6;40,16,30,3;40,23,30,3'],
+['Pros and cons',(t,s,b)=>{const[x,y]=hv(b);return top(t,gr(2,cd(`<h3${ce} style="color:var(--ac2)">Pros</h3>${ul(x)}`)+cd(`<h3${ce} style="color:#e5484d">Cons</h3>${ul(y)}`)))},'6,6,30,6f;6,16,30,3;6,23,30,3;40,6,30,6;40,16,30,3;40,23,30,3'],
 ['Do and dont',(t,s,b)=>{const[x,y]=hv(b);return top(t,gr(2,cd(`<h3${ce} style="color:var(--ac2)">Do</h3>${ul(x)}`,'border-color:var(--ac2)')+cd(`<h3${ce} style="color:#e5484d">Don\u2019t</h3>${ul(y)}`,'border-color:#e5484d')))},'c,12,12,4f;20,11,16,3;c,46,12,4;54,11,16,3;6,24,30,3;40,24,30,3'],
 ['Problem to solution',(t,s,b)=>{const[x,y]=hv(b);return top(t,gr(2,cd(`<h3${ce}>The problem</h3>${ul(x)}`)+cd(`<h3${ce} style="color:var(--ac2)">Our solution</h3>${ul(y)}`,'border-color:var(--ac2)')))},'6,8,30,30;40,8,30,30f'],
 ['Timeline 4',(t,s,b)=>top(t,`<div class="tl" style="grid-template-columns:repeat(4,1fr);margin-top:60px">${pk(b,4).map((v,i)=>`<div style="position:relative;padding-top:20px"><i style="position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--ac2)"></i><b${ce} style="font-size:20px">Step ${i+1}</b>${T(v,'font-size:17px;margin-top:4px')}</div>`).join('')}</div>`),'6,22,64,3;c,10,23,4f;c,28,23,4f;c,46,23,4f;c,64,23,4f;4,30,12,3;22,30,12,3;40,30,12,3;58,30,12,3'],
@@ -152,13 +152,15 @@ $('#pxlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b
  deck.slides[cur].h=LAY[k](title,sub,b2)+g.keep;layD.close();render();st('Layout applied: '+k+' (Undo brings the old one back)')};
 /* ---------- 2. SmartArt from the bullet list ---------- */
 const fsz=n=>n<=3?24:n<=4?21:n==5?18:16;
+/* "Jan: Vote" on every line gives the timeline its own labels */
+const dated=a=>a.length>1&&a.every(v=>/^[^:]{1,16}:\s+\S/.test(v));
 const ART={
 Process:a=>`<div style="display:flex;align-items:stretch;gap:10px;margin-top:26px">${a.map((v,i)=>(i?'<span style="font-size:32px;color:var(--ac);flex:none;align-self:center">➜</span>':'')+`<div class="card" style="flex:1;text-align:center;padding:22px 8px;min-width:0"><div style="font:800 34px Georgia,serif;color:var(--ac)">${i+1}</div><div${ce} style="font-size:${fsz(a.length)}px;overflow-wrap:anywhere">${esc(v)}</div></div>`).join('')}</div>`,
 Cycle:a=>{const n=a.length,rx=290,ry=118;return `<div style="position:relative;height:330px;margin-top:6px"><div style="position:absolute;left:50%;top:50%;width:${2*rx}px;height:${2*ry}px;transform:translate(-50%,-50%);border:4px dashed var(--ac);border-radius:50%;opacity:.45"></div><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:52px;color:var(--ac)">↻</span>${a.map((v,i)=>{const t=-Math.PI/2+2*Math.PI*i/n;return `<div class="card" style="position:absolute;left:calc(50% + ${Math.round(Math.cos(t)*rx)}px - 92px);top:calc(50% + ${Math.round(Math.sin(t)*ry)}px - 30px);width:184px;box-sizing:border-box;text-align:center;padding:10px 8px"><b style="color:var(--ac)">${i+1}</b> <span${ce} style="font-size:17px">${esc(v)}</span></div>`}).join('')}</div>`},
 Pyramid:a=>`<div style="margin-top:18px">${a.map((v,i)=>`<div${ce} style="width:${Math.round(34+66*i/Math.max(1,a.length-1))}%;margin:0 auto 6px;padding:11px 12px;text-align:center;color:#fff;font-weight:700;font-size:20px;border-radius:8px;box-sizing:border-box;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:${(1-i*.07).toFixed(2)}">${esc(v)}</div>`).join('')}</div>`,
 Funnel:a=>`<div style="margin-top:18px">${a.map((v,i)=>`<div${ce} style="width:${Math.round(100-60*i/Math.max(1,a.length-1))}%;margin:0 auto 6px;padding:11px 12px;text-align:center;color:#fff;font-weight:700;font-size:20px;border-radius:8px;box-sizing:border-box;background:linear-gradient(90deg,var(--ac),var(--ac2));opacity:${(1-i*.07).toFixed(2)}">${esc(v)}</div>`).join('')}</div>`,
 Cards:a=>`<div style="display:grid;grid-template-columns:repeat(${a.length>4?3:Math.min(a.length,3)},1fr);gap:16px;margin-top:20px">${a.map((v,i)=>`<div class="card"><div style="font:800 34px Georgia,serif;color:var(--ac)">${String(i+1).padStart(2,'0')}</div><p${ce} style="font-size:${a.length>4?18:21}px;margin:4px 0 0">${esc(v)}</p></div>`).join('')}</div>`,
-Timeline:a=>`<div class="tl" style="grid-template-columns:repeat(${a.length},1fr);margin-top:40px">${a.map((v,i)=>`<div style="position:relative;padding-top:20px"><i style="position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--ac2)"></i><b${ce} style="font-size:20px">Step ${i+1}</b><p${ce} style="font-size:${a.length>4?15:18}px;margin:4px 0 0">${esc(v)}</p></div>`).join('')}</div>`,
+Timeline:a=>`<div class="tl" style="grid-template-columns:repeat(${a.length},1fr);margin-top:40px">${a.map((v,i)=>`<div style="position:relative;padding-top:20px"><i style="position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--ac2)"></i><b${ce} style="font-size:20px">${esc(dated(a)?v.split(/:\s+/)[0]:'Step '+(i+1))}</b><p${ce} style="font-size:${a.length>4?15:18}px;margin:4px 0 0">${esc(dated(a)?v.replace(/^[^:]*:\s+/,''):v)}</p></div>`).join('')}</div>`,
 Hierarchy:a=>{const k=a.length-1;return `<div style="text-align:center;margin-top:16px"><div class="card" style="display:inline-block;padding:14px 34px;font-size:24px;font-weight:700"${ce}>${esc(a[0])}</div><div style="width:4px;height:24px;background:var(--ac);margin:0 auto"></div><div style="border-top:4px solid var(--ac);margin:0 ${(50/k).toFixed(2)}%"></div><div style="display:flex;gap:14px">${a.slice(1).map(v=>`<div style="flex:1;min-width:0"><div style="width:4px;height:22px;background:var(--ac);margin:0 auto"></div><div class="card" style="padding:14px 8px;font-size:${k>3?16:19}px;overflow-wrap:anywhere"${ce}>${esc(v)}</div></div>`).join('')}</div></div>`},
 Venn:a=>{const n=a.slice(0,3).length,P=n==2?[['calc(50% - 200px)','55px','0 90px 0 0'],['calc(50% - 30px)','55px','0 0 0 90px']]:[['calc(50% - 115px)','0','0 0 100px 0'],['calc(50% - 210px)','110px','70px 90px 0 0'],['calc(50% - 20px)','110px','70px 0 0 90px']];return `<div style="position:relative;height:340px;margin-top:4px">${a.slice(0,3).map((v,i)=>`<div style="position:absolute;left:${P[i][0]};top:${P[i][1]};width:230px;height:230px;border-radius:50%;box-sizing:border-box;padding:${P[i][2]};display:flex;align-items:center;justify-content:center;text-align:center;background:${i==1?'var(--ac2)':'var(--ac)'};opacity:.72;color:#fff;font-weight:700;font-size:19px"><span${ce}>${esc(v)}</span></div>`).join('')}</div>`}};
 const ANAME={Process:'Process',Cycle:'Cycle',Pyramid:'Pyramid',Funnel:'Funnel',Cards:'Numbered cards',Timeline:'Timeline',Hierarchy:'Hierarchy',Venn:'Venn'};
@@ -215,6 +217,7 @@ Spotlight:a=>{const r=a.slice(1);return `<div style="display:flex;gap:20px;margi
 DefList:a=>`<div style="margin-top:12px">${a.map((v,i)=>{const m=v.match(/^(.{1,40}?)\s*[:\u2013\u2014-]\s+(.+)$/),t=m?m[1]:v,d=m?m[2]:'Add a description';return `<div style="display:flex;gap:22px;align-items:baseline;padding:9px 0;border-bottom:2px solid ${tn(20,'var(--fg)')}"><div${ce} style="flex:none;width:210px;font:800 ${a.length>4?19:22}px Georgia,serif;color:${alt(i)};overflow-wrap:anywhere">${esc(t)}</div><div${ce} style="flex:1;font-size:${a.length>4?17:20}px;overflow-wrap:anywhere;line-height:1.25">${esc(d)}</div></div>`}).join('')}</div>`
 });
 Object.assign(ANAME,{Chevrons:'Chevron process',VSteps:'Vertical steps',StepGrid:'Step grid',Staircase:'Staircase',BigArrow:'Big arrow',Checklist:'Checklist',Agenda:'Agenda',Zigzag:'Zigzag timeline',Roadmap:'Roadmap',Gantt:'Gantt bars',Hub:'Hub & spokes',Cross:'Cross (centre + 4)',Onion:'Onion rings',LVenn:'Linear Venn',Bubbles:'Bubbles',Honey:'Honeycomb',Arc:'Arc',Converge:'Many to one',Branch:'One to many',Donut:'Segmented donut',Matrix:'2 × 2 matrix',SWOT:'SWOT',ProCon:'Pros & cons',Versus:'Versus',BeforeAfter:'Before / after',Pillars:'Pillars',Layers:'Stacked layers',NumList:'Numbered list',Ribbons:'Ribbons',IconCircles:'Number circles',Sticky:'Sticky notes',Chat:'Conversation',Spotlight:'Spotlight',DefList:'Term list'});
+window.sfSmartArt={names:ANAME,html:(k,a)=>ART[k](a),limits:k=>{const M=AMETA[k]||{};return{min:Math.max(2,M.min||0,k==='Cycle'||k==='Hierarchy'?3:0),max:M.max||(k==='Venn'?3:6)}}};
 const hexP=(cx,cy,r)=>`<polygon points="${[[-.5,-.87],[.5,-.87],[1,0],[.5,.87],[-.5,.87],[-1,0]].map(p=>(cx+p[0]*r).toFixed(1)+','+(cy+p[1]*r).toFixed(1)).join(' ')}"/>`;
 Object.assign(AICO,{
 Chevrons:'<path d="M4 14h14l6 9-6 9H4l6-9z"/><path d="M28 14h14l6 9-6 9H28l6-9z"/><path d="M52 14h14l6 9-6 9H52l6-9z" class="f"/>',
@@ -351,17 +354,19 @@ const saD=dlg('pxa',`<h3>Convert bullets to SmartArt</h3><p class="h">Turns the 
 $('#pxag').innerHTML=AGRP.map(([g,ks])=>`<h4 style="grid-column:1/-1;margin:10px 0 0;font-size:13px;opacity:.7">${g}</h4>`+ks.map(k=>`<button data-a="${k}"><svg viewBox="0 0 76 46">${AICO[k]}</svg>${ANAME[k]}</button>`).join('')).join('');
 $('#pxax').onclick=()=>saD.close();
 $('#pxag').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a,g=grab(),s=g.s;let items=g.lis.slice(),usedList=items.length>0;
- const M=AMETA[k]||{},mx=M.max||(k==='Venn'?3:6);
+ const M=AMETA[k]||{},mx=sfSmartArt.limits(k).max;
  if(items.length<2){const sm=M.sample||['First idea','Second idea','Third idea','Fourth idea'];items=sm.slice(0,k==='Venn'?3:M.sample?sm.length:4);usedList=false}
+ /* points that do not fit are kept in the notes, not thrown away */
+ const extra=usedList?items.slice(mx):[];if(extra.length)deck.slides[cur].n=((deck.slides[cur].n||'')+'\n'+extra.join('\n')).trim();
  items=items.slice(0,mx);while(items.length<Math.max(M.min||0,(k==='Cycle'||k==='Hierarchy')?3:0))items.push(k==='Cycle'?'Another step':'Another item');
  const art=ART[k](items);
  if(usedList)s.querySelectorAll('ul,ol').forEach(x=>x.remove());
  let root=g.d.querySelector('.s');
  if(!root){g.d.insertAdjacentHTML('afterbegin',`<div class="s" style="justify-content:flex-start;padding-top:64px">${art}</div>`)}else{root.style.justifyContent='flex-start';if(!root.style.paddingTop)root.style.paddingTop='64px';root.insertAdjacentHTML('beforeend',art)}
- deck.slides[cur].h=g.d.innerHTML;saD.close();render();st('SmartArt added: '+ANAME[k]+'. Click any text to edit it.')};
+ deck.slides[cur].h=g.d.innerHTML;saD.close();render();st('SmartArt added: '+ANAME[k]+'. Click any text to edit it.'+(extra.length?' '+ANAME[k]+' holds '+mx+' points; the other '+extra.length+' are in the notes.':''))};
 /* ---------- 3. Slide links (action buttons) ---------- */
-const linkB=()=>{if(!sel){st('Select an item first (tap a shape, box or text block), then use Slide link');return}
- const cv=sel.dataset.goto||'',v=prompt('When presenting, clicking this item jumps to slide number (1–'+deck.slides.length+').\nLeave empty to remove the link.',cv);if(v===null)return;
+const linkB=async ()=>{if(!sel){st('Select an item first (tap a shape, box or text block), then use Slide link');return}
+ const cv=sel.dataset.goto||'',v=(await sfPrompt('When presenting, clicking this item jumps to slide number (1–'+deck.slides.length+').\nLeave empty to remove the link.',cv));if(v===null)return;
  const n=parseInt(v,10);if(!v.trim()){delete sel.dataset.goto;commit();st('Slide link removed');return}
  if(!(n>=1&&n<=deck.slides.length)){st('Enter a slide number between 1 and '+deck.slides.length);return}
  sel.dataset.goto=String(n);commit();st('Linked: clicking this item in the show jumps to slide '+n)};
@@ -376,14 +381,14 @@ const secs=()=>deck.slides.map((s,i)=>s.sec?{n:s.sec,i}:null).filter(Boolean).ma
 const secD=dlg('pxs2',`<h3>Sections</h3><p class="h">Group slides like PowerPoint sections. A section starts at the slide where you create it and runs until the next section.</p><div id="pxsl"></div><p style="margin:12px 0 0"><button class="btn p" id="pxsa">+ New section at this slide</button> <button class="btn" id="pxsx" style="float:right">Close</button></p>`);
 const drawSec=()=>{const a=secs();$('#pxsl').innerHTML=a.length?a.map((s,k)=>`<div class="pxr"><span><b>${esc(s.n)}</b><small>Slides ${s.from+1}–${s.to+1} · ${s.to-s.from+1} slide${s.to>s.from?'s':''}</small></span><button class="btn" data-g="${k}">Go</button><button class="btn" data-p="${k}">▶ Present</button><button class="btn" data-r="${k}">Rename</button><button class="btn" data-d="${k}">✕</button></div>`).join(''):'<p style="opacity:.7">No sections yet.</p>'};
 $('#pxsx').onclick=()=>secD.close();
-$('#pxsa').onclick=()=>{const v=prompt('Name for the new section, starting at slide '+(cur+1),deck.slides[cur].sec||'');if(v&&v.trim()){deck.slides[cur].sec=v.trim().slice(0,40);save();side();drawSec()}};
-$('#pxsl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=secs(),k=+(b.dataset.g??b.dataset.p??b.dataset.r??b.dataset.d),s=a[k];if(!s)return;
+$('#pxsa').onclick=async ()=>{const v=(await sfPrompt('Name for the new section, starting at slide '+(cur+1),deck.slides[cur].sec||''));if(v&&v.trim()){deck.slides[cur].sec=v.trim().slice(0,40);save();side();drawSec()}};
+$('#pxsl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=secs(),k=+(b.dataset.g??b.dataset.p??b.dataset.r??b.dataset.d),s=a[k];if(!s)return;
  if(b.dataset.g!=null){secD.close();go(s.from)}
  else if(b.dataset.p!=null){secD.close();startShow(Array.from({length:s.to-s.from+1},(_,i)=>s.from+i),'Presenting section: '+s.n)}
- else if(b.dataset.r!=null){const v=prompt('Rename section',s.n);if(v&&v.trim()){deck.slides[s.from].sec=v.trim().slice(0,40);save();side();drawSec()}}
+ else if(b.dataset.r!=null){const v=(await sfPrompt('Rename section',s.n));if(v&&v.trim()){deck.slides[s.from].sec=v.trim().slice(0,40);save();side();drawSec()}}
  else{delete deck.slides[s.from].sec;save();side();drawSec()}};
 /* ---------- 5. Comments ---------- */
-const who=()=>{let a='';try{a=localStorage.getItem('slidebeta-author')||''}catch(_){}if(!a){a=(prompt('Your name for comments (saved in this browser)','')||'').trim().slice(0,30)||'Me';try{localStorage.setItem('slidebeta-author',a)}catch(_){}}return a};
+const who=async ()=>{let a='';try{a=localStorage.getItem('slidebeta-author')||''}catch(_){}if(!a){a=((await sfPrompt('Your name for comments (saved in this browser)',''))||'').trim().slice(0,30)||'Me';try{localStorage.setItem('slidebeta-author',a)}catch(_){}}return a};
 const cmD=dlg('pxcm',`<h3>Comments</h3><p class="h" id="pxch"></p><div id="pxcl"></div><textarea id="pxci" rows="3" placeholder="Write a comment or a to-do for this slide" style="width:100%;margin-top:6px"></textarea><p style="margin:8px 0 0"><button class="btn p" id="pxca">Add comment</button> <button class="btn" id="pxcx" style="float:right">Close</button></p><h3 style="margin-top:16px">Open comments in the deck</h3><div id="pxcall"></div>`);
 const cmt=i=>deck.slides[i].cm||[];
 const drawCm=()=>{$('#pxch').textContent='Slide '+(cur+1)+' of '+deck.slides.length;const L=$('#pxcl');L.textContent='';
@@ -393,18 +398,18 @@ const drawCm=()=>{$('#pxch').textContent='Slide '+(cur+1)+' of '+deck.slides.len
  if(!cmt(cur).length)L.innerHTML='<p style="opacity:.7;margin:4px 0">No comments on this slide.</p>';
  const A=$('#pxcall');A.textContent='';let any=0;deck.slides.forEach((s,i)=>{const o=cmt(i).filter(c=>!c.done).length;if(!o)return;any=1;const b=document.createElement('button');b.className='btn';b.style.cssText='margin:0 6px 6px 0';b.textContent='Slide '+(i+1)+' · '+o;b.onclick=()=>{go(i);drawCm()};A.appendChild(b)});if(!any)A.innerHTML='<p style="opacity:.7;margin:4px 0">Nothing open.</p>'};
 $('#pxcx').onclick=()=>cmD.close();
-$('#pxca').onclick=()=>{const v=$('#pxci').value.trim();if(!v)return;const a=who();(deck.slides[cur].cm=deck.slides[cur].cm||[]).push({a,t:v.slice(0,1000),ts:Date.now()});$('#pxci').value='';save();drawCm();side()};
+$('#pxca').onclick=async()=>{const v=$('#pxci').value.trim();if(!v)return;const a=await who();(deck.slides[cur].cm=deck.slides[cur].cm||[]).push({a,t:v.slice(0,1000),ts:Date.now()});$('#pxci').value='';save();drawCm();side()};
 $('#pxci').addEventListener('keydown',e=>e.stopPropagation());
 /* ---------- badges in the slide list ---------- */
 const _sd=side;side=function(){_sd();document.querySelectorAll('#side .item').forEach((el,i)=>{const s=deck.slides[i];if(!s)return;
  if(s.sec){const b=document.createElement('span');b.className='pxs';b.textContent='§ '+s.sec;el.appendChild(b)}
  const o=(s.cm||[]).filter(c=>!c.done).length;if(o){const b=document.createElement('span');b.className='pxn';b.textContent='💬 '+o;el.appendChild(b)}});
- if(cb)cb.textContent='💬 Comments'+(cmt(cur).length?' ('+cmt(cur).filter(c=>!c.done).length+')':'')};
+ if(cb)cb.textContent='Comments'+(cmt(cur).length?' ('+cmt(cur).filter(c=>!c.done).length+')':'')};
 /* ---------- buttons ---------- */
-mkb('▦ Layout',()=>layD.showModal(),tools);mkb('✦ SmartArt',()=>saD.showModal(),tools);
-mkb('↪ Slide link',linkB,t2);mkb('▶ Custom show…',()=>{const v=prompt('Slides to present, for example  1-3, 6, 9-12   (the deck has '+deck.slides.length+' slides)','1-'+Math.min(3,deck.slides.length));if(v===null)return;const s=parseRange(v,deck.slides.length);if(!s.size){st('Type slide numbers like 1-3, 6');return}startShow(s,'Custom show: '+s.size+' slide'+(s.size>1?'s':''))},t2);
+mkb('▦ Layout',()=>layD.showModal(),tools);mkb('SmartArt',()=>saD.showModal(),tools);
+mkb('↪ Slide link',linkB,t2);mkb('▶ Custom show…',async ()=>{const v=(await sfPrompt('Slides to present, for example  1-3, 6, 9-12   (the deck has '+deck.slides.length+' slides)','1-'+Math.min(3,deck.slides.length)));if(v===null)return;const s=parseRange(v,deck.slides.length);if(!s.size){st('Type slide numbers like 1-3, 6');return}startShow(s,'Custom show: '+s.size+' slide'+(s.size>1?'s':''))},t2);
 mkb('§ Sections',()=>{drawSec();secD.showModal()},t2);
-let cb=mkb('💬 Comments',()=>{drawCm();cmD.showModal()},t2);
+let cb=mkb('Comments',()=>{drawCm();cmD.showModal()},t2);
 side();
 }catch(err){console.error('PowerPoint-style additions failed to load',err)}})();
 ;
@@ -539,5 +544,5 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  if((e.altKey||(e.ctrlKey&&e.shiftKey))&&k==='j'){e.preventDefault();openGT()}
 });
 
-const hp=$('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Pro+ tools</h4><table><tr><td>Alt + J / Ctrl+Shift+J</td><td>Find any slide by title or word</td></tr><tr><td>Ctrl/⌘ + J</td><td>Toggle AI Assistant panel</td></tr><tr><td>T (presenting)</td><td>Show / hide the talk clock</td></tr><tr><td>Insights</td><td>Words, talk time and pacing for your deck</td></tr><tr><td>Quick fill</td><td>Fill name, role, email and date on every slide</td></tr><tr><td>Brand logo</td><td>Put your logo in a corner of every slide</td></tr><tr><td>Auto agenda</td><td>Build an agenda slide from your slide titles</td></tr></table>');
+const hp=$('#hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>Pro+ tools</h4><table><tr><td>Alt + J / Ctrl+Shift+J</td><td>Find any slide by title or word</td></tr><tr><td>T (presenting)</td><td>Show / hide the talk clock</td></tr><tr><td>Insights</td><td>Words, talk time and pacing for your deck</td></tr><tr><td>Quick fill</td><td>Fill name, role, email and date on every slide</td></tr><tr><td>Brand logo</td><td>Put your logo in a corner of every slide</td></tr><tr><td>Auto agenda</td><td>Build an agenda slide from your slide titles</td></tr></table>');
 }catch(err){console.error('Pro+ tools failed to load',err)}})();

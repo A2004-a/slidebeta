@@ -15,6 +15,19 @@
     "test:v4": "python -u tests/verify_v4_studio.py",
     "test:v3": "python -u tests/verify_v3_features.py",
     "test:unit": "python -u tests/run_unit_and_integration.py",
+    "test:modern": "python -u tests/verify_modern.py",
+    "build:css": "node styles/build-export-css.mjs",
+    "test:parity": "python -u tests/verify_parity.py",
+    "test:depth": "python -u tests/verify_depth.py",
+    "test:controls": "python -u tests/verify_controls.py",
+    "test:editor": "python -u tests/verify_editor.py",
+    "test:live": "python -u tests/mcp/test_live_editor.py",
+    "test:galleries": "python -u tests/verify_galleries.py",
+    "test:project": "python -u tests/mcp/test_real_project.py",
+    "test:roundtrip": "python -u tests/verify_roundtrip.py",
+    "test:agent": "python -u tests/mcp/test_agent_tools.py",
+    "test:mac": "tests/mac/run.sh",
+    "build:mac": "desktop/build_dmg.sh",
     "test:e2e": "python -u tests/e2e_powerpoint_parity.py"
   }
 }

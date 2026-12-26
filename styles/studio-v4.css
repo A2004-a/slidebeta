@@ -39,45 +39,27 @@
  * ========================================================================= */
 
 /* 1. Operate-mode Header Restraint: ONLY #play (Present) holds solid primary accent */
-header #cbt,
-header #sf_powers_btn,
-header #sfagbtn {
+header #sf_powers_btn{
   background: var(--ub, #fff) !important;
   color: var(--uf, #161a26) !important;
   border: 1px solid var(--ul, #cbd5e1) !important;
   box-shadow: none !important;
   font-weight: 600 !important;
 }
-header #cbt:hover,
-header #sf_powers_btn:hover,
-header #sfagbtn:hover {
+header #sf_powers_btn:hover{
   border-color: var(--up, #2d5bff) !important;
   background: rgba(59, 91, 255, 0.08) !important;
 }
-header #cbt[aria-pressed="true"],
-header #cbt.active-panel {
-  border-color: var(--up, #2d5bff) !important;
-  background: rgba(59, 91, 255, 0.12) !important;
-  color: #1d4ed8 !important;
-}
-html[data-theme="dark"] header #cbt[aria-pressed="true"],
-html[data-mode="dark"] header #cbt[aria-pressed="true"],
-html[data-theme="dark"] header #cbt.active-panel {
-  color: #93c5fd !important;
-  background: rgba(147, 197, 253, 0.14) !important;
-}
+
+
 header #play {
   background: #254bdb !important;
   border-color: #254bdb !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }
-html[data-theme="dark"] header #cbt,
-html[data-mode="dark"] header #cbt,
 html[data-theme="dark"] header #sf_powers_btn,
-html[data-mode="dark"] header #sf_powers_btn,
-html[data-theme="dark"] header #sfagbtn,
-html[data-mode="dark"] header #sfagbtn {
+html[data-mode="dark"] header #sf_powers_btn{
   color: #e6e9f2 !important;
   background: #1a1f2c !important;
   border-color: #334155 !important;
@@ -91,11 +73,7 @@ html[data-mode="dark"] header #play {
 header #play:hover {
   background: #1e3fc0 !important;
 }
-@media (max-width: 720px) {
-  main.sf-chat-min #chat {
-    display: none !important;
-  }
-}
+
 
 /* 2. Mobile 390x844 Header Fix (zero overflow, Present always visible) */
 @media (max-width: 600px) {
@@ -141,7 +119,7 @@ header #play:hover {
     position: static !important;
     box-shadow: none !important;
   }
-  header #theme, header #tr, header #mode, header #cbt, header #sf_powers_btn, header #sfagbtn, header #sf_hmore, header #sf_qat_bar {
+  header #theme, header #tr, header #mode, header #sf_powers_btn, header #sf_hmore, header #sf_qat_bar{
     display: none !important;
   }
   #sfp.on {
@@ -180,42 +158,6 @@ html[data-mode="dark"] #sf_nbar {
 }
 #sf_rb .gl {
   opacity: 0.78 !important;
-}
-
-/* Dark Dialog Button Contrast (fixes white-on-white in Equation Builder, Design Intel, Compat) */
-#sf_eq_dlg,
-#sf_intel_dlg,
-#sf_compat_dlg,
-#sf_mcp_dlg {
-  background: #0f172a !important;
-  color: #f1f5f9 !important;
-  border: 1px solid #334155 !important;
-}
-#sf_eq_dlg .btn,
-#sf_intel_dlg .btn,
-#sf_compat_dlg .btn,
-#sf_mcp_dlg .btn {
-  background: #1e293b !important;
-  color: #f1f5f9 !important;
-  border: 1px solid #475569 !important;
-  border-radius: 7px;
-  cursor: pointer;
-}
-#sf_eq_dlg .btn:hover,
-#sf_intel_dlg .btn:hover,
-#sf_compat_dlg .btn:hover,
-#sf_mcp_dlg .btn:hover {
-  background: #334155 !important;
-  border-color: #60a5fa !important;
-}
-#sf_eq_dlg .btn.p,
-#sf_intel_dlg .btn.p,
-#sf_compat_dlg .btn.p,
-#sf_mcp_dlg .btn.p {
-  background: #254bdb !important;
-  border-color: #3b5bff !important;
-  color: #ffffff !important;
-  font-weight: 700;
 }
 
 /* 4. Non-Blocking Bottom Toast (overrides top:112px covering ribbons & presenter!) */
@@ -281,9 +223,7 @@ body.sf-rb #sfrec {
     border: 1px solid var(--ul, #cbd5e1) !important;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
   }
-  body:not(.sf-chat-min) #sfp {
-    right: calc(var(--sf-chat-w, 316px) + 12px) !important;
-  }
+  
 }
 #sfp .r {
   gap: 5px !important;
@@ -311,12 +251,8 @@ body.sf-rb #sfrec {
   background: rgba(128, 128, 128, 0.16) !important;
 }
 
-/* 7. Eliminate duplicate right-edge floating AI tabs (header button toggles cleanly) */
-#sf_unhide_panel_tab,
-#sf_unhide_fab,
-#sf_chat_tab {
-  display: none !important;
-}
+/* 7. Eliminate duplicate right-edge floating tabs */
+
 
 /* 8. Ribbon Scroll Chevrons & Edge Fade */
 #sf_rb .rb-wrap {
@@ -382,9 +318,7 @@ html[data-theme="dark"] #sf_rb .rb-arr:hover {
   body.sf-side-min main {
     grid-template-columns: 0px 1fr !important;
   }
-  body.sf-side-min main.chat:not(.sf-chat-min):not(.sf-nochat) {
-    grid-template-columns: 0px 1fr var(--sf-chat-w, 316px) !important;
-  }
+  
   body.sf-side-min #side {
     padding: 0 !important;
     border-right: 0 !important;
@@ -930,3 +864,6 @@ html[data-theme="dark"] #sf_rb .rb-arr:hover {
   white-space: pre-wrap;
   line-height: 1.55;
 }
+
+/* the radius handle sits on the first letters, so it steps aside while text is being edited */
+#stagebox:has(.fx:focus:not(:empty)) #sfv4_rad { visibility: hidden; }

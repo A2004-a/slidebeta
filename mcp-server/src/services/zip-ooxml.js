@@ -1,4 +1,7 @@
 import zlib from 'node:zlib';
+import { BUILTIN_THEMES } from './deck-catalogs.js';
+import { readBackground, toHex, toRgb } from './slide-edit.js';
+import { kit } from '../live/shapes.js';
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -142,25 +145,31 @@ const TRANS_XML = {
   mo: '<p:transition spd="slow"><p:fade/></p:transition>'
 };
 
-const PALETTES = {
-  ocean: ['0B1E3D', 'F8FAFC', '2D5BFF', '00B3A4'],
-  dusk: ['2B1055', 'F8FAFC', 'FF6B6B', 'A78BFA'],
-  moss: ['0B3D2E', 'F0FFF4', '34D399', 'FDE047'],
-  paper: ['F8FAFC', '0F172A', '2563EB', '0D9488'],
-  ink: ['0F172A', 'F1F5F9', '60A5FA', '34D399'],
-  sunset: ['3A0A12', 'FFF5F5', 'FF512F', 'FFE29F'],
-  midnight: ['0A0E27', 'EEF0FF', '6C8CFF', 'B388FF'],
-  slate: ['1E293B', 'F1F5F9', '38BDF8', 'A78BFA']
-};
+const hex6 = (c, d) => (toHex(c) || d).slice(1).toUpperCase();
+/* background, text and two accents of the theme a slide shows */
+function paletteOf(deck, slide) {
+  const own = slide && slide.th && BUILTIN_THEMES[slide.th], c = deck.cfg || {};
+  const t = own || (deck.theme === 'custom' ? { bg: c.b1 || '#0f172a', fg: c.fg || '#f8fafc', ac: c.ac || '#38bdf8', ac2: c.ac2 || '#a78bfa' } : BUILTIN_THEMES[deck.theme] || BUILTIN_THEMES.white);
+  const bg = (slide && readBackground(slide.h)) || t.bg;
+  return [hex6(bg, '#ffffff'), hex6(t.fg, '#1f2430'), hex6(t.ac, '#1f5fd1'), hex6(t.ac2, '#c2500f')];
+}
+const PRST = { Oval: 'ellipse', 'Rounded rectangle': 'roundRect', Diamond: 'diamond', Triangle: 'triangle', Hexagon: 'hexagon', Star: 'star5', Heart: 'heart', Arrow: 'rightArrow', Chevron: 'chevron', Cloud: 'cloud', Plus: 'mathPlus', Cube: 'cube', Can: 'can', 'Right triangle': 'rtTriangle', Pentagon: 'pentagon', Octagon: 'octagon', Parallelogram: 'parallelogram', Trapezoid: 'trapezoid', Donut: 'donut' };
+/* what these simple exporters can draw; a group's parts are listed on their own */
+const drawn = (ps) => ps.objects.filter((o) => o.type !== 'group' && !o.hidden).map((o, i, all) => {
+  if (!o.inFlow) return o;
+  const before = all.slice(0, i).filter((p) => p.inFlow).reduce((y, p) => y + (p.type === 'text' ? Math.max(1, (p.text || '').split('\n').length) * (p.kind === 'heading' ? 46 : 28) + 12 : 220), 56);
+  return { ...o, x: 60, y: before, w: 840, h: o.type === 'text' ? Math.max(1, (o.text || '').split('\n').length) * (o.kind === 'heading' ? 46 : 28) : 200, fontSize: o.kind === 'heading' ? 34 : 20 };
+});
 
 function buildChartXml(chartObj, chartIdx) {
   const ct = chartObj.chartType || 'bar';
   const labels = chartObj.labels && chartObj.labels.length ? chartObj.labels : ['Q1', 'Q2', 'Q3', 'Q4'];
   const values = chartObj.values && chartObj.values.length ? chartObj.values : [25, 48, 72, 95];
   const s2 = chartObj.series2 && chartObj.series2.length ? chartObj.series2 : null;
+  const group = s2 && { stacked: 'stacked', percent: 'percentStacked' }[chartObj.stacking];
   const tagMap = {
-    line: '<c:lineChart><c:grouping val="standard"/>',
-    area: '<c:areaChart><c:grouping val="standard"/>',
+    line: `<c:lineChart><c:grouping val="${group || 'standard'}"/>`,
+    area: `<c:areaChart><c:grouping val="${group || 'standard'}"/>`,
     pie: '<c:pieChart>',
     donut: '<c:doughnutChart>',
     scatter: '<c:scatterChart><c:scatterStyle val="lineMarker"/>',
@@ -174,7 +183,7 @@ function buildChartXml(chartObj, chartIdx) {
     scatter: '</c:scatterChart>',
     radar: '</c:radarChart>'
   };
-  const openTag = tagMap[ct] || `<c:barChart><c:barDir val="${ct === 'hbar' ? 'bar' : 'col'}"/><c:grouping val="clustered"/>`;
+  const openTag = tagMap[ct] || `<c:barChart><c:barDir val="${ct === 'hbar' ? 'bar' : 'col'}"/><c:grouping val="${group || 'clustered'}"/>`;
   const closeTag = closeMap[ct] || '</c:barChart>';
 
   const mkPts = (arr, isNum) =>
@@ -183,7 +192,7 @@ function buildChartXml(chartObj, chartIdx) {
       .join('');
 
   const buildSer = (serIdx, serName, vals) => {
-    const col = serIdx === 0 ? '2D5BFF' : '14B8A6';
+    const col = ['2D5BFF', '14B8A6', 'F59E0B', 'EF4444', '8B5CF6', '10B981', 'EC4899', '64748B', '0EA5E9', 'EAB308', '3B82F6', 'F97316'][serIdx % 12];
     const xTag = ct === 'scatter' ? 'xVal' : 'cat';
     const yTag = ct === 'scatter' ? 'yVal' : 'val';
     const xRef = ct === 'scatter'
@@ -198,6 +207,8 @@ function buildChartXml(chartObj, chartIdx) {
 
   let sers = buildSer(0, (chartObj.seriesNames && chartObj.seriesNames[0]) || 'Series 1', values);
   if (s2) sers += buildSer(1, (chartObj.seriesNames && chartObj.seriesNames[1]) || 'Series 2', s2);
+  if (s2) (chartObj.moreSeries || []).forEach((v, i) => { sers += buildSer(i + 2, (chartObj.seriesNames && chartObj.seriesNames[i + 2]) || `Series ${i + 3}`, v); });
+  if (group && openTag.startsWith('<c:barChart>')) sers += '<c:gapWidth val="60"/><c:overlap val="100"/>';
 
   const isRadial = ct === 'pie' || ct === 'donut';
   const axesXml = isRadial
@@ -226,7 +237,7 @@ export function buildPptxBuffer(deck, parsedSlides) {
   const relsXml = (items) =>
     H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([i, t, g]) => `<Relationship Id="${i}" Type="${R}/${t}" Target="${g}"/>`).join('')}</Relationships>`;
 
-  const themePal = PALETTES[deck.theme] || PALETTES.ocean;
+  const themePal = paletteOf(deck);
   const files = [];
   const ctOverrides = [];
   const presRels = [];
@@ -238,15 +249,15 @@ export function buildPptxBuffer(deck, parsedSlides) {
   parsedSlides.forEach((ps, sIdx) => {
     const n = sIdx + 1;
     const rawSlide = deck.slides[sIdx] || {};
-    const slidePal = PALETTES[rawSlide.th || deck.theme] || themePal;
-    const bgHex = cleanHex(rawSlide.bgColor || slidePal[0], slidePal[0]);
+    const slidePal = paletteOf(deck, rawSlide);
+    const bgHex = slidePal[0];
     const fgHex = cleanHex(slidePal[1], 'F8FAFC');
 
     const sRels = [['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml']];
     let spId = 2;
     let shapesXml = '';
 
-    for (const obj of ps.objects) {
+    for (const obj of drawn(ps)) {
       const id = spId++;
       const x = Math.round((obj.x || 40) * E);
       const y = Math.round((obj.y || 40) * E);
@@ -254,7 +265,12 @@ export function buildPptxBuffer(deck, parsedSlides) {
       const h = Math.max(20 * E, Math.round((obj.h || 60) * E));
       const rotAttr = obj.rotation ? ` rot="${Math.round(obj.rotation * 60000)}"` : '';
 
-      if (obj.type === 'image' && obj.src && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(obj.src)) {
+      if (obj.type === 'line') {
+        const p = obj.start, q = obj.end, end = (n, h) => (h && h !== 'none' ? `<a:${n} type="${{ arrow: 'triangle', open: 'arrow', dot: 'oval', diamond: 'diamond' }[h]}"/>` : '');
+        shapesXml += `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${xe(obj.name || 'Line')}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${q.x < p.x ? ' flipH="1"' : ''}${q.y < p.y ? ' flipV="1"' : ''}><a:off x="${Math.round(Math.min(p.x, q.x) * E)}" y="${Math.round(Math.min(p.y, q.y) * E)}"/><a:ext cx="${Math.round(Math.abs(q.x - p.x) * E)}" cy="${Math.round(Math.abs(q.y - p.y) * E)}"/></a:xfrm><a:prstGeom prst="${{ elbow: 'bentConnector3', curved: 'curvedConnector3' }[obj.lineType] || 'line'}"><a:avLst/></a:prstGeom><a:ln w="${Math.round(obj.width * 12700)}"><a:solidFill><a:srgbClr val="${hex6(obj.color, '#' + slidePal[2])}"/></a:solidFill>${obj.dash === 'solid' ? '' : `<a:prstDash val="${obj.dash === 'dashed' ? 'dash' : 'sysDot'}"/>`}${end('headEnd', obj.startArrow)}${end('tailEnd', obj.endArrow)}</a:ln></p:spPr></p:cxnSp>`;
+      } else if (obj.type === 'icon' || obj.type === 'media' || (obj.type === 'image' && !/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(obj.src || ''))) {
+        /* needs the window's exporter */
+      } else if (obj.type === 'image' && obj.src && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(obj.src)) {
         mediaCounter++;
         const extM = /^data:image\/(png|jpe?g|gif|webp);base64,(.+)$/i.exec(obj.src);
         const ext = extM[1].toLowerCase() === 'jpeg' ? 'jpg' : extM[1].toLowerCase();
@@ -280,14 +296,14 @@ export function buildPptxBuffer(deck, parsedSlides) {
         files.push([chPath, Buffer.from(buildChartXml(obj, chartCounter), 'utf8')]);
         ctOverrides.push(`<Override PartName="/${chPath}" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`);
         sRels.push([rId, 'chart', `../charts/chart${chartCounter}.xml`]);
-        shapesXml += `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${xe(obj.title || 'Chart ' + chartCounter)}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm${rotAttr}><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="${R}" r:id="${rId}"/></a:graphicData></a:graphic></p:graphicFrame>`;
+        shapesXml += `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${xe(obj.title || 'Chart ' + chartCounter)}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm${rotAttr}><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="${R}" r:id="${rId}"/></a:graphicData></a:graphic></p:graphicFrame>`;
       } else {
-        const prst = obj.shapeType === 'ellipse' || obj.shapeType === 'circle' ? 'ellipse' : obj.shapeType === 'diamond' ? 'diamond' : 'rect';
-        const fillXml = obj.fill ? `<a:solidFill><a:srgbClr val="${cleanHex(obj.fill, slidePal[2])}"/></a:solidFill>` : '<a:noFill/>';
+        const prst = PRST[obj.shapeType] || 'rect';
+        const fillXml = obj.fill && !/transparent|none/.test(obj.fill) ? `<a:solidFill><a:srgbClr val="${hex6(obj.fill, '#' + slidePal[/--ac2/.test(obj.fill) ? 3 : 2])}"/></a:solidFill>` : '<a:noFill/>';
         const lnXml = obj.stroke ? `<a:ln w="19050"><a:solidFill><a:srgbClr val="${cleanHex(obj.stroke, fgHex)}"/></a:solidFill></a:ln>` : '';
         const textLines = (obj.text || '').split('\n');
         const sz = Math.round(Math.max(10, Math.min(72, obj.fontSize || (obj.kind === 'heading' ? 32 : 18))) * 100);
-        const txtCol = cleanHex(obj.color, fgHex);
+        const txtCol = hex6(obj.color, '#' + (obj.type === 'shape' && obj.fill && !obj.color ? 'FFFFFF' : fgHex));
         const algn = { center: 'ctr', right: 'r', justify: 'just' }[obj.textAlign] || 'l';
         const psXml = textLines
           .map((line) => `<a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="en-US" sz="${sz}" b="${obj.bold ? 1 : 0}" i="${obj.italic ? 1 : 0}"><a:solidFill><a:srgbClr val="${txtCol}"/></a:solidFill><a:latin typeface="${xe(obj.fontFamily || 'Calibri')}"/></a:rPr><a:t>${xe(line)}</a:t></a:r></a:p>`)
@@ -384,29 +400,30 @@ export function buildPdfBuffer(deck, parsedSlides) {
 
   const pageIds = [];
   parsedSlides.forEach((ps, sIdx) => {
-    let stream = '0.06 0.09 0.16 rg 0 0 960 540 re f\n';
-    stream += '0.97 0.98 0.99 rg\n';
-    for (const obj of ps.objects) {
+    const pal = paletteOf(deck, deck.slides[sIdx]), rg = (c, d) => `${(toRgb(c) || toRgb(`#${d}`)).map((v) => (v / 255).toFixed(3)).join(' ')} rg`;
+    let stream = `${rg('', pal[0])} 0 0 960 540 re f\n`;
+    for (const obj of drawn(ps)) {
       const x = Math.round(obj.x || 40);
       const w = Math.round(obj.w || 300);
       const h = Math.round(obj.h || 60);
       const yTop = Math.round(540 - (obj.y || 40) - 20);
       if (obj.type === 'shape' || obj.type === 'chart' || obj.type === 'table') {
-        stream += `0.15 0.22 0.35 rg ${x} ${Math.max(10, 540 - (obj.y || 40) - h)} ${w} ${h} re f\n`;
+        if (obj.type === 'shape' ? obj.fill && !/transparent|none/.test(obj.fill) : false) stream += `${rg(obj.fill, pal[2])} ${x} ${Math.max(10, 540 - (obj.y || 40) - h)} ${w} ${h} re f\n`;
       }
-      const lines = (obj.text || (obj.type === 'chart' ? `[Chart: ${obj.title || obj.chartType}]` : ''))
+      const lines = (obj.text || (obj.type === 'chart' ? [obj.title || 'Chart', ...obj.labels.map((l, k) => `${l}: ${obj.values[k]}`)].join('\n') : obj.type === 'table' ? obj.rows.map((r) => r.join('   |   ')).join('\n') : ''))
         .split('\n')
         .filter(Boolean)
-        .slice(0, 8);
+        .slice(0, 20);
       const fSize = Math.max(10, Math.min(34, obj.fontSize || (obj.kind === 'heading' ? 24 : 14)));
       const fRef = obj.kind === 'heading' || obj.bold ? '/F2' : '/F1';
-      stream += '0.96 0.97 0.99 rg\n';
+      stream += `${rg(obj.color, obj.type === 'shape' && obj.fill ? 'FFFFFF' : pal[1])}\n`;
       lines.forEach((ln, li) => {
         const ty = Math.max(18, yTop - li * (fSize + 4));
         stream += `BT ${fRef} ${fSize} Tf ${x + 8} ${ty} Td (${pdfEsc(ln.slice(0, 96))}) Tj ET\n`;
       });
     }
     const rawSlide = deck.slides[sIdx] || {};
+    stream += `${rg('', pal[1])}\n`;
     stream += `BT /F1 10 Tf 24 14 Td (${pdfEsc((deck.name || 'Presentation') + ' - Slide ' + (sIdx + 1))}) Tj ET\n`;
     if (rawSlide.n) {
       stream += `BT /F1 9 Tf 24 28 Td (Notes: ${pdfEsc(rawSlide.n.replace(/\s+/g, ' ').slice(0, 110))}) Tj ET\n`;
@@ -434,26 +451,29 @@ export function buildPdfBuffer(deck, parsedSlides) {
   return Buffer.from(out, 'latin1');
 }
 
-export function buildSlideSvgString(slideObj, slideParsed, deckTheme) {
-  const pal = PALETTES[slideObj.th || deckTheme] || PALETTES.ocean;
-  const bg = slideObj.bgColor || ('#' + pal[0]);
+export function buildSlideSvgString(slideObj, slideParsed, deck) {
+  const pal = paletteOf(typeof deck === 'string' ? { theme: deck } : deck || {}, slideObj);
+  const bg = '#' + pal[0], solid = (c, d) => toHex(c) || (/--ac2/.test(c) ? '#' + pal[3] : /--ac/.test(c) ? '#' + pal[2] : /transparent|none/.test(c) ? 'none' : d);
   const fg = '#' + pal[1];
   let inner = `<rect width="960" height="540" fill="${xe(bg)}"/>`;
 
-  for (const obj of slideParsed.objects) {
+  for (const obj of drawn(slideParsed)) {
+    if (obj.type === 'line') { inner += `<line x1="${obj.start.x}" y1="${obj.start.y}" x2="${obj.end.x}" y2="${obj.end.y}" stroke="${solid(obj.color, '#' + pal[2])}" stroke-width="${obj.width}"/>`; continue; }
     const x = obj.x || 40;
     const y = obj.y || 40;
     const w = obj.w || 300;
     const h = obj.h || 60;
     const tf = obj.rotation ? ` transform="rotate(${obj.rotation} ${x + w / 2} ${y + h / 2})"` : '';
     inner += `<g${tf}>`;
-    if (obj.type === 'shape' || obj.fill || obj.stroke) {
-      const fill = obj.fill || 'rgba(255,255,255,0.08)';
-      const stroke = obj.stroke || 'rgba(255,255,255,0.22)';
-      if (obj.shapeType === 'ellipse' || obj.shapeType === 'circle') {
+    if (obj.fill || obj.stroke) {
+      const fill = solid(obj.fill || 'none', '#' + pal[2]);
+      const stroke = solid(obj.stroke || 'none', 'none');
+      if (obj.type === 'shape' && kit.list[obj.shapeType] && !/^(Rectangle|Rounded rectangle|Oval)$/.test(obj.shapeType)) {
+        inner += `<g color="${fill}">${kit.svg(obj.shapeType, w, h).replace(/^<svg\b[^>]*?viewBox="([^"]*)"[^>]*>/, (_, vb) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="none">`)}</g>`;
+      } else if (obj.shapeType === 'Oval') {
         inner += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${xe(fill)}" stroke="${xe(stroke)}" stroke-width="2"/>`;
       } else {
-        inner += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${xe(fill)}" stroke="${xe(stroke)}" stroke-width="2"/>`;
+        inner += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${obj.shapeType === 'Rounded rectangle' ? 12 : 0}" fill="${xe(fill)}" stroke="${xe(stroke)}" stroke-width="2"/>`;
       }
     }
     if (obj.type === 'image' && obj.src) {
@@ -462,7 +482,7 @@ export function buildSlideSvgString(slideObj, slideParsed, deckTheme) {
       const vals = obj.values && obj.values.length ? obj.values : [20, 45, 70, 90];
       const maxV = Math.max(1, ...vals.map((v) => Math.abs(v)));
       const bw = Math.max(12, (w - 40) / vals.length - 10);
-      inner += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="rgba(15,23,42,0.45)" stroke="rgba(148,163,184,0.35)"/>`;
+      inner += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="rgba(148,163,184,0.35)"/>`;
       if (obj.title) inner += `<text x="${x + 14}" y="${y + 22}" fill="${fg}" font-family="system-ui" font-size="14" font-weight="700">${xe(obj.title)}</text>`;
       vals.forEach((v, idx) => {
         const bh = Math.max(6, (Math.abs(v) / maxV) * (h - 60));
@@ -470,9 +490,12 @@ export function buildSlideSvgString(slideObj, slideParsed, deckTheme) {
         const by = y + h - 24 - bh;
         inner += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="#${pal[2]}"/>`;
       });
+    } else if (obj.type === 'table') {
+      const rh = h / obj.rows.length, cw = w / Math.max(1, ...obj.rows.map((r) => r.length));
+      obj.rows.forEach((r, i) => r.forEach((c, k) => { inner += `<rect x="${x + k * cw}" y="${y + i * rh}" width="${cw}" height="${rh}" fill="${i ? 'none' : '#' + pal[2]}" stroke="rgba(148,163,184,0.5)"/><text x="${x + k * cw + 10}" y="${y + i * rh + rh / 2 + 5}" fill="${i ? fg : '#ffffff'}" font-family="system-ui" font-size="15">${xe(c)}</text>`; }));
     } else if (obj.text) {
       const fz = obj.fontSize || (obj.kind === 'heading' ? 30 : 18);
-      const col = obj.color || fg;
+      const col = solid(obj.color || '', obj.type === 'shape' && obj.fill ? '#ffffff' : fg);
       const lines = obj.text.split('\n');
       lines.forEach((ln, li) => {
         inner += `<text x="${x + 10}" y="${y + fz + 8 + li * (fz + 6)}" fill="${xe(col)}" font-family="${xe(obj.fontFamily || 'system-ui')}" font-size="${fz}" font-weight="${obj.bold ? 700 : 400}">${xe(ln)}</text>`;

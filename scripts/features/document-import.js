@@ -1,12 +1,10 @@
-;
-/* Milestone 7: Local PDF & DOCX Ingestion -> Slide Deck Generation + AI Token Telemetry, Rate-Limit Retry & Streaming Helper */
+/* Import text from Word, PDF, text and Markdown files and turn it into editable slides. Files are read on this device. */
 (() => {
   try {
     if (window.sfDocIngest) return;
     const q = (s, r) => (r || document).querySelector(s);
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const toast = (m) => { try { if (window.sfToast) return window.sfToast(m); const st = q('#stat'); if (st) st.textContent = m; } catch (_) {} };
-    const scrub = (s) => (window.sfSec && window.sfSec.scrubSecrets) ? window.sfSec.scrubSecrets(s) : String(s || '');
 
     // ---- 1. LOCAL DOCX EXTRACTOR ----
     async function extractDocxText(arrayBuffer) {
@@ -182,108 +180,7 @@
       return built.length;
     }
 
-    // ---- 3. AI TELEMETRY, STREAMING SSE READER & RATE-LIMIT BACKOFF ----
-    const telemetry = {
-      requests: 0,
-      promptTokens: 0,
-      completionTokens: 0,
-      rateLimits: 0,
-      errors: 0,
-      lastLatencyMs: 0,
-      activeControllers: new Set(),
-      approxTokens: (txt) => Math.max(1, Math.ceil(String(txt || '').length / 4)),
-      recordUsage(pTxt, cTxt, usageObj, latencyMs) {
-        this.requests++;
-        this.lastLatencyMs = latencyMs || 0;
-        if (usageObj && typeof usageObj === 'object') {
-          this.promptTokens += +usageObj.prompt_tokens || +usageObj.input_tokens || this.approxTokens(pTxt);
-          this.completionTokens += +usageObj.completion_tokens || +usageObj.output_tokens || this.approxTokens(cTxt);
-        } else {
-          this.promptTokens += this.approxTokens(pTxt);
-          this.completionTokens += this.approxTokens(cTxt);
-        }
-      },
-      cancelAll() {
-        this.activeControllers.forEach((c) => { try { c.abort(); } catch (_) {} });
-        this.activeControllers.clear();
-      },
-      stats() {
-        return {
-          requests: this.requests,
-          promptTokens: this.promptTokens,
-          completionTokens: this.completionTokens,
-          totalTokens: this.promptTokens + this.completionTokens,
-          rateLimits: this.rateLimits,
-          errors: this.errors,
-          lastLatencyMs: this.lastLatencyMs
-        };
-      }
-    };
-
-    async function streamChat({ url, headers, body, signal, onToken }) {
-      const ctrl = new AbortController();
-      telemetry.activeControllers.add(ctrl);
-      if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
-      const t0 = Date.now();
-      let res = null;
-      try {
-        for (let attempt = 0; attempt < 3; attempt++) {
-          res = await fetch(url, {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}),
-            body: JSON.stringify(Object.assign({}, body || {}, { stream: true })),
-            signal: ctrl.signal
-          });
-          if (res.status === 429) {
-            telemetry.rateLimits++;
-            await new Promise((r) => setTimeout(r, 400 * Math.pow(2, attempt)));
-            continue;
-          }
-          break;
-        }
-        if (!res || !res.ok) {
-          telemetry.errors++;
-          throw new Error(scrub(`AI request failed (${res ? res.status : 'network'})`));
-        }
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        let full = '';
-        if (ct.includes('text/event-stream') && res.body && res.body.getReader) {
-          const reader = res.body.getReader();
-          const dec = new TextDecoder();
-          let buf = '';
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += dec.decode(value, { stream: true });
-            const lines = buf.split('\n');
-            buf = lines.pop() || '';
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith('data:')) continue;
-              const payload = trimmed.slice(5).trim();
-              if (payload === '[DONE]') continue;
-              try {
-                const j = JSON.parse(payload);
-                const tok = (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || (j.delta && j.delta.text) || '';
-                if (tok) { full += tok; onToken && onToken(tok, full); }
-              } catch (_) {}
-            }
-          }
-        } else {
-          const j = await res.json();
-          full = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || j.text || '';
-          onToken && onToken(full, full);
-          telemetry.recordUsage(JSON.stringify(body), full, j.usage, Date.now() - t0);
-          return full;
-        }
-        telemetry.recordUsage(JSON.stringify(body), full, null, Date.now() - t0);
-        return full;
-      } finally {
-        telemetry.activeControllers.delete(ctrl);
-      }
-    }
-
-    // ---- 4. DOCUMENT INGESTION MODAL ----
+    // ---- 3. IMPORT WINDOW ----
     let ingDlg = null;
     function openIngestDialog() {
       if (!ingDlg) {
@@ -295,22 +192,19 @@
       let currentDoc = null;
       ingDlg.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ul,#8883);padding-bottom:8px;margin-bottom:10px">' +
-        '<b>📄 Generate Presentation from PDF / DOCX / Research Paper</b>' +
+        '<b>Slides from a document</b>' +
         '<button type="button" class="btn" id="sfi_x">Close</button></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
         '<button type="button" class="btn p" id="sfi_pick">Choose .pdf / .docx / .txt…</button>' +
         '<input type="file" id="sfi_file" accept=".pdf,.docx,.txt,.md" hidden>' +
         '<label style="font-size:12.5px">Slides: <input type="number" id="sfi_n" value="6" min="2" max="20" style="width:52px"></label>' +
-        '<span id="sfi_tel" style="font-size:11.5px;opacity:.75;margin-left:auto"></span>' +
-        '</div>' +
-        '<textarea id="sfi_txt" rows="7" placeholder="Or paste research paper abstract / article text here..." style="width:100%;box-sizing:border-box;border:1px solid var(--ul,#8885);border-radius:8px;padding:8px;background:var(--ui,#1f2937);color:inherit"></textarea>' +
-        '<div id="sfi_meta" style="font-size:12px;margin:8px 0;opacity:.85">Ready (100% local extraction — files never leave your browser unless AI enrichment is explicitly triggered).</div>' +
+                '</div>' +
+        '<textarea id="sfi_txt" rows="7" placeholder="Or paste text here. Start a slide title with #." style="width:100%;box-sizing:border-box;border:1px solid var(--ul,#8885);border-radius:8px;padding:8px;background:var(--ui,#1f2937);color:inherit"></textarea>' +
+        '<div id="sfi_meta" style="font-size:12px;margin:8px 0;opacity:.85">Files are read on this device and are not uploaded.</div>' +
         '<div style="display:flex;gap:8px;justify-content:flex-end">' +
-        '<button type="button" class="btn p" id="sfi_build">Generate editable slides</button>' +
+        '<button type="button" class="btn p" id="sfi_build">Make slides</button>' +
         '</div>';
 
-      const st = telemetry.stats();
-      q('#sfi_tel', ingDlg).textContent = `AI session tokens: ${st.totalTokens} (${st.requests} reqs)`;
       const fIn = q('#sfi_file', ingDlg), ta = q('#sfi_txt', ingDlg), meta = q('#sfi_meta', ingDlg);
       ta.addEventListener('keydown', (e) => e.stopPropagation());
       q('#sfi_pick', ingDlg).onclick = () => fIn.click();
@@ -333,7 +227,7 @@
         }
       };
       q('#sfi_build', ingDlg).onclick = () => {
-        const info = (currentDoc && ta.value === currentDoc.fullText) ? currentDoc : parsePlainTextDoc(ta.value, 'Research Summary');
+        const info = (currentDoc && ta.value === currentDoc.fullText) ? currentDoc : parsePlainTextDoc(ta.value, 'Imported text');
         if (!info.paragraphs.length) { meta.textContent = 'Choose a document or paste text first.'; return; }
         buildSlidesFromDoc(info, +q('#sfi_n', ingDlg).value || 6);
         ingDlg.close();
@@ -341,13 +235,13 @@
       if (!ingDlg.open) ingDlg.showModal();
     }
 
-    // Wire button cleanly into #tools + Ribbon Insert -> Slides & Review -> AI review
+    // Wire button cleanly into #tools + Ribbon Insert -> Slides
     const tools = q('#tools');
     if (tools && !q('#sfi_btn')) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'btn'; b.id = 'sfi_btn';
-      b.textContent = '📄 From PDF/DOCX';
-      b.title = 'Extract PDF, DOCX or research text locally and generate editable presentation slides';
+      b.textContent = 'From document';
+      b.title = 'Turn a Word, PDF, text or Markdown file into slides';
       b.onclick = openIngestDialog;
       tools.appendChild(b);
     }
@@ -356,8 +250,6 @@
       if (rb && rb.tabs) {
         const ig = rb.tabs.Insert && rb.tabs.Insert.find((g) => g[0] === 'Slides');
         if (ig && ig[1].indexOf('#sfi_btn') < 0) ig[1].push('#sfi_btn');
-        const rg = rb.tabs.Review && rb.tabs.Review.find((g) => g[0] === 'AI review');
-        if (rg && rg[1].indexOf('#sfi_btn') < 0) rg[1].push('#sfi_btn');
         rb.render && rb.render();
       }
     } catch (_) {}
@@ -369,8 +261,6 @@
       buildSlidesFromDoc,
       openDialog: openIngestDialog
     };
-    window.sfAiTelemetry = telemetry;
-    window.sfAiStreamChat = streamChat;
   } catch (err) {
     console.warn('sfDocIngest init:', err);
   }

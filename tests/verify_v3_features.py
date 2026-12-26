@@ -271,7 +271,7 @@ def main():
           const impHtml = (deck.slides[cur] && deck.slides[cur].h) || '';
           document.querySelectorAll('dialog[open]').forEach(d => d.close());
           const hasDeadWarn = valExp.warnings.some(w => /broken slide link/i.test(w));
-          return hasDeadWarn && /data-sf-group="1"/.test(impHtml) && /Group Child A/.test(impHtml) && /data-sfr-line="1"/.test(impHtml) && impRes.warnings.some(w => /V3 Parser/.test(w.scope));
+          return hasDeadWarn && /class="sfgrp"/.test(impHtml) && /Group Child A/.test(impHtml) && (impHtml.match(/data-sfr-line=/g) || []).length === 1 && impRes.slides === 1;
         }""", pptx_v3_b64)
 
         # 11. Concurrent Two-Tab Per-Slide & Per-Object CRDT Sync + Viewer Role

@@ -215,7 +215,7 @@
       SFP.laserActive = typeof force === 'boolean' ? force : !SFP.laserActive;
       if (presEl) presEl.classList.toggle('sf-laser-on', SFP.laserActive);
       updateHudButtons();
-      toast(SFP.laserActive ? '🔴 Laser Pointer Active (Click to ping)' : 'Laser Pointer Off');
+      toast(SFP.laserActive ? 'Laser Pointer Active (Click to ping)' : 'Laser Pointer Off');
     }
 
     // Track mouse in present mode
@@ -257,7 +257,7 @@
       SFP.spotlightActive = typeof force === 'boolean' ? force : !SFP.spotlightActive;
       if (presEl) presEl.classList.toggle('sf-spotlight-on', SFP.spotlightActive);
       updateHudButtons();
-      toast(SFP.spotlightActive ? '🔦 Spotlight Torch Active (Use [ ] to resize)' : 'Spotlight Off');
+      toast(SFP.spotlightActive ? 'Spotlight Torch Active (Use [ ] to resize)' : 'Spotlight Off');
     }
 
     // ========================================================
@@ -279,7 +279,7 @@
       SFP.drawingActive = typeof force === 'boolean' ? force : !SFP.drawingActive;
       if (presEl) presEl.classList.toggle('sf-drawing-on', SFP.drawingActive);
       updateHudButtons();
-      toast(SFP.drawingActive ? '✍️ Digital Ink Active (Draw on slide)' : 'Drawing Ink Off');
+      toast(SFP.drawingActive ? 'Digital Ink Active (Draw on slide)' : 'Drawing Ink Off');
       if (SFP.drawingActive) resizeDrawCanvas();
     }
 
@@ -384,7 +384,7 @@
 
       teleprompterEl.innerHTML = 
         '<div class="sf-tp-header">' +
-          '<span style="font-weight:700">📜 PROMPTER &amp; PACER</span>' +
+          '<span style="font-weight:700">PROMPTER &amp; PACER</span>' +
           '<span>' + words + ' words · ~' + estSec + 's</span>' +
           '<button class="btn" style="padding:1px 6px;font-size:11px" onclick="window.sfPowerSuite.toggleTpScroll()">' + (SFP.tpAutoScroll ? '⏸ Pause' : '▶ Scroll') + '</button>' +
         '</div>' +
@@ -485,7 +485,7 @@
         poll.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,22,34,0.95);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.25);border-radius:18px;padding:24px;width:420px;color:#fff;z-index:999999;box-shadow:0 24px 60px rgba(0,0,0,0.8);font-family:sans-serif';
         poll.innerHTML = 
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
-            '<b style="font-size:16px;display:flex;align-items:center;gap:6px">📊 Live Audience Poll</b>' +
+            '<b style="font-size:16px;display:flex;align-items:center;gap:6px">Live Audience Poll</b>' +
             '<button type="button" class="sf-close-btn" style="width:28px;height:28px;font-size:14px" onclick="document.getElementById(\'sf_live_poll_overlay\')?.remove()">✕</button>' +
           '</div>' +
           '<p style="margin:0 0 12px;font-size:14px;color:#e2e8f0">Which superpower is most critical for your next keynote?</p>' +
@@ -555,7 +555,7 @@
       SFP.glassActive = typeof enable === 'boolean' ? enable : !SFP.glassActive;
       document.body.classList.toggle('sf-glass-active', SFP.glassActive);
       if (glassToggle) glassToggle.checked = SFP.glassActive;
-      toast(SFP.glassActive ? '🧊 Glassmorphism Cards Enabled' : 'Standard Cards Restored');
+      toast(SFP.glassActive ? 'Glassmorphism Cards Enabled' : 'Standard Cards Restored');
     }
 
     if (glassToggle) {
@@ -715,7 +715,7 @@
           res.innerHTML = '<span style="color:#f59e0b;font-weight:700">⚠ ' + stats.failed + ' of ' + stats.total + ' text element(s) fail WCAG (min ' + stats.minRatio + ':1): ' + sample.replace(/</g, '&lt;') + '</span>';
         }
       }
-      toast(stats.failed ? ('⚠ Found ' + stats.failed + ' low-contrast text item(s)') : ('✓ WCAG Verified (min ' + stats.minRatio + ':1)'));
+      toast(stats.failed ? ('Found ' + stats.failed + ' low-contrast text item(s)') : ('WCAG Verified (min ' + stats.minRatio + ':1)'));
       return stats;
     }
 
@@ -730,7 +730,7 @@
       if (typeof commit === 'function') commit();
       if (typeof hpush === 'function') hpush(true);
       auditContrast();
-      toast(stats.failures.length ? ('✨ Fixed ' + stats.failures.length + ' low-contrast element(s)') : '✓ All elements already readable');
+      toast(stats.failures.length ? ('Fixed ' + stats.failures.length + ' low-contrast element(s)') : 'All elements already readable');
     }
 
     // ========================================================
@@ -783,7 +783,7 @@
 
       injectIntoActiveSlide(cardHtml);
       closePowersModal();
-      toast('📊 Chart inserted into slide');
+      toast('Chart inserted into slide');
     }
 
     // Helper: Inject HTML card into active slide
@@ -814,7 +814,7 @@
       '</div>';
       injectIntoActiveSlide(card);
       closePowersModal();
-      toast('⚡ Animated Stat Card inserted');
+      toast('Animated Stat Card inserted');
     }
 
     // ========================================================
@@ -825,7 +825,7 @@
         '<div class="sf-split-pane left">' +
           '<span style="font-size:12px;font-weight:800;letter-spacing:.05em;color:#f43f5e;margin-bottom:6px">BEFORE / LEGACY</span>' +
           '<h2 contenteditable="true" style="margin:0">Slow, Static Slides</h2>' +
-          '<p contenteditable="true" style="opacity:.8;font-size:13px">Clunky bullet walls, missing transitions, and zero AI integration.</p>' +
+          '<p contenteditable="true" style="opacity:.8;font-size:13px">Clunky bullet walls, missing transitions, and no clear message.</p>' +
         '</div>' +
         '<div class="sf-split-pane right">' +
           '<span style="font-size:12px;font-weight:800;letter-spacing:.05em;color:#a78bfa;margin-bottom:6px">AFTER / SLIDEBETA</span>' +
@@ -882,14 +882,14 @@
           '</div>' +
           '<div style="display:flex;gap:8px;align-items:center">' +
             '<button type="button" class="sf-code-copy-btn" onclick="navigator.clipboard.writeText(this.closest(\'.sf-code-card\').querySelector(\'code\').innerText);this.textContent=\'Copied!\';setTimeout(()=>this.textContent=\'Copy\',1600)">Copy</button>' +
-            '<button type="button" class="sf-code-del-btn" onclick="window.sfPowerSuite.removeWidget(this)" title="Remove code block from slide">✕ Remove</button>' +
+            '<button type="button" class="sf-code-del-btn" onclick="window.sfPowerSuite.removeWidget(this)" title="Remove code block from slide">Remove</button>' +
           '</div>' +
         '</div>' +
         '<pre style="margin:0;padding:16px;overflow-x:auto"><code contenteditable="true" style="color:#e2e8f0;font-size:13px;line-height:1.6">' + escSnip + '</code></pre>' +
       '</div>';
       injectIntoActiveSlide(block);
       closePowersModal();
-      toast('💻 Code Block inserted (click ✕ Remove to delete)');
+      toast('Code Block inserted (click ✕ Remove to delete)');
     }
 
     function removeWidget(el) {
@@ -906,7 +906,7 @@
           if (tg) tg.textContent = 'Slide background';
           if (typeof commit === 'function') commit();
           if (typeof save === 'function') save();
-          toast('🗑️ Widget removed from slide');
+          toast('Widget removed from slide');
         }
       } catch(e) {
         console.error('removeWidget error:', e);
@@ -932,7 +932,7 @@
           if (typeof commit === 'function') commit();
           if (typeof save === 'function') save();
           closePowersModal();
-          toast('🗑️ Code block removed from slide');
+          toast('Code block removed from slide');
         } else {
           toast('ℹ️ No code block found on this slide');
         }
@@ -961,7 +961,7 @@
             var delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'sf-code-del-btn';
-            delBtn.textContent = '✕ Remove';
+            delBtn.textContent = 'Remove';
             delBtn.title = 'Remove code block from slide';
             delBtn.onclick = function(e) {
               e.stopPropagation();
@@ -1012,7 +1012,7 @@
       '</div>';
       injectIntoActiveSlide(stepper);
       closePowersModal();
-      toast('🗺️ Milestone Roadmap Stepper inserted');
+      toast('Milestone Roadmap Stepper inserted');
     }
 
     // ========================================================
@@ -1029,7 +1029,7 @@
         const pres = document.getElementById('pres');
         if (pres) pres.appendChild(bar);
       }
-      toast(SFP.breadcrumbsActive ? '🧭 Breadcrumb Navigation Active' : 'Breadcrumbs Off');
+      toast(SFP.breadcrumbsActive ? 'Breadcrumb Navigation Active' : 'Breadcrumbs Off');
     }
 
     function renderBreadcrumbs(bar) {
@@ -1042,194 +1042,6 @@
         const active = idx === curIdx ? 'active' : '';
         return '<span class="sf-bc-item ' + active + '" onclick="window.go(' + idx + ');window.sfPowerSuite.updateBreadcrumbs()">' + (idx+1) + '. ' + title + '</span>';
       }).join(' <span style="opacity:0.3">/</span> ');
-    }
-
-    function extractSlideData(s, idx) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = String((s && s.h) || '');
-      const hEl = tmp.querySelector('h1,h2,h3');
-      const title = (hEl ? hEl.textContent : '').replace(/\s+/g, ' ').trim() || ('Slide ' + ((idx || 0) + 1));
-      const pts = [...tmp.querySelectorAll('li,p')].map(n => n.textContent.replace(/\s+/g, ' ').trim()).filter(t => t && t !== title);
-      const nums = [];
-      (tmp.textContent || '').replace(/(\$|€|£)?\d+(?:[.,]\d+)?\s*(?:%|x|X|M|K|B|\+)?/g, m => { if (m.trim().length > 1 || /[%$€£x]/.test(m)) nums.push(m.trim()); });
-      const media = tmp.querySelectorAll('img,svg,table,.chart,video,audio').length;
-      return { title, pts, nums, media, notes: String((s && s.n) || '').trim(), rawText: tmp.textContent.replace(/\s+/g, ' ').trim() };
-    }
-    const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function generateExecSummary() {
-      if (!window.deck || !window.deck.slides || !window.deck.slides.length) return;
-      if (typeof hpush === 'function') hpush(true);
-      const parsed = window.deck.slides.map((s, i) => extractSlideData(s, i));
-      const titles = parsed.map((p, i) => (i + 1) + '. ' + p.title).slice(0, 6);
-      const highlights = parsed.flatMap(p => p.pts).slice(0, 5);
-      const metrics = [...new Set(parsed.flatMap(p => p.nums))].slice(0, 6);
-      const deckName = escHtml(window.deck.name || 'Presentation');
-      const summaryHtml = '<div class="s" style="padding-top:48px;justify-content:flex-start">' +
-        '<span class="sf-badge" style="width:fit-content;margin-bottom:8px">EXECUTIVE SUMMARY · ' + parsed.length + ' SLIDES</span>' +
-        '<h1 contenteditable="true" style="font-size:34px;margin:0 0 14px">' + deckName + ': Key Takeaways</h1>' +
-        '<div class="cols" style="gap:16px">' +
-          '<div class="card" style="padding:16px;background:rgba(255,255,255,0.06);border-radius:12px">' +
-            '<h3 contenteditable="true" style="color:var(--ac,#8b5cf6);margin:0 0 8px">Core Sections Covered</h3>' +
-            '<ul contenteditable="true" style="font-size:13px;line-height:1.5;margin:0;padding-left:18px">' + titles.map(t => '<li>' + escHtml(t) + '</li>').join('') + '</ul>' +
-          '</div>' +
-          '<div class="card" style="padding:16px;background:rgba(255,255,255,0.06);border-radius:12px">' +
-            '<h3 contenteditable="true" style="color:var(--ac,#8b5cf6);margin:0 0 8px">Extracted Key Findings</h3>' +
-            '<ul contenteditable="true" style="font-size:13px;line-height:1.5;margin:0;padding-left:18px">' + (highlights.length ? highlights.map(h => '<li>' + escHtml(h.slice(0, 110)) + '</li>').join('') : '<li>Structured narrative spanning ' + parsed.length + ' slides</li>') + '</ul>' +
-          '</div>' +
-          '<div class="card" style="padding:16px;background:rgba(255,255,255,0.06);border-radius:12px">' +
-            '<h3 contenteditable="true" style="color:var(--ac,#8b5cf6);margin:0 0 8px">Quantitative Highlights</h3>' +
-            '<p contenteditable="true" style="font-size:13px;line-height:1.5">' + (metrics.length ? ('Key figures referenced: <b>' + escHtml(metrics.join(' · ')) + '</b>.') : ('Add measurable targets across your ' + parsed.length + ' slides to anchor stakeholder decisions.')) + '</p>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-      const noteText = 'Executive summary distilled from ' + parsed.length + ' slides: ' + titles.join('; ');
-      window.deck.slides.unshift({ h: summaryHtml, n: noteText });
-      if (typeof hpush === 'function') hpush(true);
-      if (typeof window.go === 'function') window.go(0);
-      if (typeof window.render === 'function') window.render();
-      closePowersModal();
-      toast('⚡ Executive Summary generated from deck content');
-    }
-
-    // ========================================================
-    // FEATURE 18: AI DEEP-DIVE SLIDE EXPANDER (REAL CONTENT EXTRACTION)
-    // ========================================================
-    function expandSlideDeepDive() {
-      if (!window.deck || !window.deck.slides) return;
-      if (typeof hpush === 'function') hpush(true);
-      const curIdx = window.cur || 0;
-      const d = extractSlideData(window.deck.slides[curIdx], curIdx);
-      const safeTitle = escHtml(d.title);
-      const b1 = d.pts[0] || ('Core drivers and context behind ' + d.title);
-      const b2 = d.pts[1] || ('Operational constraints and dependencies for ' + d.title);
-      const b3 = d.pts[2] || ('Measurable validation criteria and deliverables');
-      const d1 = {
-        h: '<div class="s" style="padding-top:48px;justify-content:flex-start">' +
-          '<span class="sf-badge">DEEP DIVE 1 OF 3</span>' +
-          '<h1 contenteditable="true">' + safeTitle + ': Scope &amp; Background</h1>' +
-          '<ul contenteditable="true" style="font-size:18px;line-height:1.7">' +
-            '<li><b>Primary Focus:</b> ' + escHtml(b1) + '</li>' +
-            '<li><b>Context &amp; Notes:</b> ' + escHtml(d.notes || ('Derived from Slide ' + (curIdx + 1) + ' structure')) + '</li>' +
-            (d.nums.length ? '<li><b>Baseline Figures:</b> ' + escHtml(d.nums.join(', ')) + '</li>' : '') +
-          '</ul>' +
-        '</div>',
-        n: 'Deep dive 1 of 3 expanding on: ' + d.title
-      };
-      const d2 = {
-        h: '<div class="s" style="padding-top:48px;justify-content:flex-start">' +
-          '<span class="sf-badge">DEEP DIVE 2 OF 3</span>' +
-          '<h1 contenteditable="true">' + safeTitle + ': Key Analysis &amp; Tradeoffs</h1>' +
-          '<div class="cols" style="gap:16px">' +
-            '<div class="card" style="padding:16px;background:rgba(255,255,255,0.06);border-radius:12px">' +
-              '<h3 contenteditable="true">Detail Track A</h3>' +
-              '<p contenteditable="true" style="font-size:14px">' + escHtml(b2) + '</p>' +
-            '</div>' +
-            '<div class="card" style="padding:16px;background:rgba(255,255,255,0.06);border-radius:12px">' +
-              '<h3 contenteditable="true">Detail Track B</h3>' +
-              '<p contenteditable="true" style="font-size:14px">' + escHtml(b3) + '</p>' +
-            '</div>' +
-          '</div>' +
-        '</div>',
-        n: 'Deep dive 2 of 3 breaking down tradeoffs for: ' + d.title
-      };
-      const extraPts = d.pts.slice(3, 6);
-      const d3 = {
-        h: '<div class="s" style="padding-top:48px;justify-content:flex-start">' +
-          '<span class="sf-badge">DEEP DIVE 3 OF 3</span>' +
-          '<h1 contenteditable="true">' + safeTitle + ': Action Plan &amp; Next Steps</h1>' +
-          '<ul contenteditable="true" style="font-size:18px;line-height:1.7">' +
-            (extraPts.length ? extraPts.map(x => '<li>' + escHtml(x) + '</li>').join('') : '') +
-            '<li><b>Owner Verification:</b> Confirm target metrics and milestone owners for ' + safeTitle + '.</li>' +
-            '<li><b>Review Gate:</b> Align dependencies prior to stakeholder sign-off.</li>' +
-          '</ul>' +
-        '</div>',
-        n: 'Deep dive 3 of 3 establishing action plan for: ' + d.title
-      };
-      window.deck.slides.splice(curIdx + 1, 0, d1, d2, d3);
-      if (typeof hpush === 'function') hpush(true);
-      if (typeof window.go === 'function') window.go(curIdx + 1);
-      if (typeof window.render === 'function') window.render();
-      closePowersModal();
-      toast('🔍 Expanded "' + d.title + '" into 3 Deep-Dive Slides');
-    }
-
-    // ========================================================
-    // FEATURE 19: MULTI-LANGUAGE TRANSLATOR (AI DELEGATION + REAL PHRASE TRANSLATION)
-    // ========================================================
-    function translateDeck() {
-      const lang = document.getElementById('sf_target_lang')?.value || 'Spanish';
-      if (window.sfTranslate && typeof window.sfTranslate.open === 'function' && window.sfModelOn && window.sfModelOn()) {
-        closePowersModal();
-        window.sfTranslate.open(lang);
-        return;
-      }
-      const dicts = {
-        Spanish: { 'Executive Summary': 'Resumen Ejecutivo', 'Key Takeaways': 'Conclusiones Clave', 'Introduction': 'Introducción', 'Overview': 'Visión General', 'Summary': 'Resumen', 'Conclusion': 'Conclusión', 'Agenda': 'Agenda', 'Strategy': 'Estrategia', 'Results': 'Resultados', 'Next Steps': 'Próximos Pasos', 'Problem': 'Problema', 'Solution': 'Solución', 'Growth': 'Crecimiento', 'Team': 'Equipo', 'Timeline': 'Cronograma', 'Budget': 'Presupuesto', 'Goals': 'Objetivos', 'Revenue': 'Ingresos', 'Customer': 'Cliente', 'Product': 'Producto', 'Presentation': 'Presentación', 'Slide': 'Diapositiva', 'Title': 'Título', 'Thank you': 'Gracias' },
-        French: { 'Executive Summary': 'Résumé Exécutif', 'Key Takeaways': 'Points Clés', 'Introduction': 'Introduction', 'Overview': 'Aperçu Général', 'Summary': 'Résumé', 'Conclusion': 'Conclusion', 'Agenda': 'Ordre du jour', 'Strategy': 'Stratégie', 'Results': 'Résultats', 'Next Steps': 'Prochaines Étapes', 'Problem': 'Problème', 'Solution': 'Solution', 'Growth': 'Croissance', 'Team': 'Équipe', 'Timeline': 'Calendrier', 'Budget': 'Budget', 'Goals': 'Objectifs', 'Revenue': 'Revenus', 'Customer': 'Client', 'Product': 'Produit', 'Presentation': 'Présentation', 'Slide': 'Diapositive', 'Title': 'Titre', 'Thank you': 'Merci' },
-        German: { 'Executive Summary': 'Zusammenfassung', 'Key Takeaways': 'Wichtigste Erkenntnisse', 'Introduction': 'Einführung', 'Overview': 'Überblick', 'Summary': 'Zusammenfassung', 'Conclusion': 'Fazit', 'Agenda': 'Tagesordnung', 'Strategy': 'Strategie', 'Results': 'Ergebnisse', 'Next Steps': 'Nächste Schritte', 'Problem': 'Problem', 'Solution': 'Lösung', 'Growth': 'Wachstum', 'Team': 'Team', 'Timeline': 'Zeitplan', 'Budget': 'Budget', 'Goals': 'Ziele', 'Revenue': 'Umsatz', 'Customer': 'Kunde', 'Product': 'Produkt', 'Presentation': 'Präsentation', 'Slide': 'Folie', 'Title': 'Titel', 'Thank you': 'Vielen Dank' },
-        Japanese: { 'Executive Summary': 'エグゼクティブサマリー', 'Key Takeaways': '主なポイント', 'Introduction': 'はじめに', 'Overview': '概要', 'Summary': '要約', 'Conclusion': '結論', 'Agenda': 'アジェンダ', 'Strategy': '戦略', 'Results': '成果', 'Next Steps': '次のステップ', 'Problem': '課題', 'Solution': '解決策', 'Growth': '成長', 'Team': 'チーム', 'Timeline': 'タイムライン', 'Budget': '予算', 'Goals': '目標', 'Revenue': '収益', 'Customer': '顧客', 'Product': '製品', 'Presentation': 'プレゼンテーション', 'Slide': 'スライド', 'Title': 'タイトル', 'Thank you': 'ありがとうございました' }
-      };
-      const dict = dicts[lang] || dicts.Spanish;
-      const entries = Object.entries(dict).sort((a, b) => b[0].length - a[0].length);
-      let hits = 0;
-      if (window.deck && window.deck.slides) {
-        if (typeof hpush === 'function') hpush(true);
-        window.deck.slides.forEach(s => {
-          const w = document.createElement('div');
-          w.innerHTML = s.h || '';
-          const tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT);
-          while (tw.nextNode()) {
-            const nd = tw.currentNode;
-            if (!nd.parentNode || /^(STYLE|SCRIPT)$/.test(nd.parentNode.tagName)) continue;
-            let txt = nd.textContent;
-            entries.forEach(([src, dst]) => {
-              const re = new RegExp('\\b' + src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
-              txt = txt.replace(re, () => { hits++; return dst; });
-            });
-            nd.textContent = txt;
-          }
-          s.h = w.innerHTML;
-        });
-        if (typeof window.render === 'function') window.render();
-        if (typeof window.commit === 'function') window.commit();
-        if (typeof hpush === 'function') hpush(true);
-      }
-      closePowersModal();
-      const aiBtn = document.getElementById('sftr');
-      toast(hits ? ('🌐 Translated ' + hits + ' term(s) into ' + lang + (aiBtn ? ' (use AI Review → Translate for full prose)' : '')) : ('ℹ️ Connect an AI model for full sentence translation into ' + lang));
-      if (!hits && aiBtn) try { aiBtn.click(); } catch (_) {}
-    }
-
-    // ========================================================
-    // FEATURE 20: AI TONE TUNER & REPHRASE (PRESERVES ACTUAL TEXT)
-    // ========================================================
-    function rephraseTone(tone) {
-      const activeSlide = document.querySelector('#frame .slide');
-      if (!activeSlide) return;
-      if (typeof hpush === 'function') hpush(true);
-      const targets = [...activeSlide.querySelectorAll('h1, h2, h3, p, li')].filter(el => !el.closest('.ftr,svg') && el.textContent.trim());
-      if (!targets.length) return toast('No text elements on this slide to rephrase');
-      const normalize = s => s.replace(/^(Executive Focus:|Technical Spec:|Strategic Highlight:|Key Point:|Bottom Line:)\s*/i, '').trim();
-      targets.forEach((el, idx) => {
-        const raw = normalize(el.textContent);
-        if (!raw) return;
-        if (idx === 0) {
-          if (tone === 'csuite') el.textContent = raw.replace(/\bwe\b/gi, 'the organization').replace(/\bgood\b/gi, 'high-impact') + (/[:—–]/.test(raw) ? '' : ' — Strategic Priority');
-          else if (tone === 'punchy') el.textContent = raw.split(/\s+/).slice(0, 8).join(' ').replace(/[.,;:]+$/, '') + '!';
-          else if (tone === 'technical') el.textContent = 'Specification: ' + raw;
-          else el.textContent = 'Why It Matters: ' + raw;
-        } else {
-          if (tone === 'csuite') el.textContent = 'Executive Impact: ' + raw;
-          else if (tone === 'punchy') el.textContent = raw.replace(/\b(in order to|so that we can|which allows us to)\b/gi, 'to').replace(/\bvery\b/gi, '').replace(/\s+/g, ' ').trim();
-          else if (tone === 'technical') el.textContent = raw.replace(/\bfast\b/gi, 'low-latency').replace(/\beasy\b/gi, 'deterministic');
-          else el.textContent = 'In practice, ' + raw.charAt(0).toLowerCase() + raw.slice(1);
-        }
-      });
-      if (typeof window.commit === 'function') window.commit();
-      if (typeof hpush === 'function') hpush(true);
-      closePowersModal();
-      toast('🎭 Slide rephrased to ' + tone.toUpperCase() + ' tone (preserved your core content)');
     }
 
     // ========================================================
@@ -1267,12 +1079,12 @@
       const breakdown = document.getElementById('sf_health_breakdown');
       if (breakdown) {
         const contrastLine = cStats.total === 0 ? 'No text elements measured on current slide' :
-          (cStats.failed === 0 ? ('✓ WCAG Passed (min ' + cStats.minRatio + ':1 across ' + cStats.total + ' elements)') :
+          (cStats.failed === 0 ? ('WCAG Passed (min ' + cStats.minRatio + ':1 across ' + cStats.total + ' elements)') :
            ('⚠ ' + cStats.failed + ' failing contrast element(s) on active slide (min ' + cStats.minRatio + ':1)'));
         breakdown.innerHTML =
           '<div>• <b>Slide Count:</b> ' + slides.length + ' | <b>Avg Words/Slide:</b> ' + avgWords + ' | <b>Notes Coverage:</b> ' + notedSlides + '/' + slides.length + '</div>' +
           '<div>• <b>Visuals &amp; Headings:</b> ' + visualCards + ' visual slide(s) | ' + noHeading + ' slide(s) missing headings | ' + missingAlt + ' image(s) missing alt text</div>' +
-          '<div>• <b>Pacing:</b> ' + (denseSlides === 0 ? '✓ Zero dense slides (&le;45 words)' : '⚠ ' + denseSlides + ' dense slide(s) (&gt;45 words)') + '</div>' +
+          '<div>• <b>Pacing:</b> ' + (denseSlides === 0 ? 'Zero dense slides (&le;45 words)' : '⚠ ' + denseSlides + ' dense slide(s) (&gt;45 words)') + '</div>' +
           '<div>• <b>Contrast Check (Active Slide):</b> ' + contrastLine + '</div>';
       }
       toast('Health Score: ' + score + '/100');
@@ -1287,7 +1099,7 @@
       try { if (typeof window.sfGetAllCssTextAsync === 'function') extraCss = await window.sfGetAllCssTextAsync(); } catch (_) {}
       const payload = JSON.stringify({
         name: window.deck.name || 'Presentation',
-        theme: window.deck.theme || 'ocean',
+        theme: window.deck.theme || 'white',
         cfg: window.deck.cfg || null,
         slides: window.deck.slides.map((s, i) => ({
           h: (typeof window.plain === 'function' ? window.plain(s.h) : s.h) + (typeof window.ft === 'function' ? window.ft(i) : ''),
@@ -1298,14 +1110,14 @@
       }).replace(/</g, '\\u003c');
       const customCssEl = document.getElementById('dkcss');
       const customCss = customCssEl ? customCssEl.textContent : '';
-      const standaloneHtml = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + escHtml(window.deck.name || 'Presentation') + '</title>\n<style>\n' + extraCss + '\n' + customCss + '\nhtml,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0a0d14;color:#fff;font-family:system-ui,-apple-system,sans-serif}\n#stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}\n#stage .slide{position:relative;width:960px;height:540px;transform-origin:center;flex:none;box-shadow:0 24px 60px rgba(0,0,0,0.6)}\n#controls{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.85);backdrop-filter:blur(10px);padding:8px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;z-index:99;border:1px solid rgba(255,255,255,0.16)}\n#controls button{background:rgba(255,255,255,0.15);border:none;color:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}\n#notesDrawer{position:fixed;top:16px;right:16px;width:300px;max-height:70vh;overflow:auto;background:rgba(15,23,42,0.92);color:#e2e8f0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);display:none;z-index:98;font-size:13px;line-height:1.5}\n#notesDrawer.on{display:block}\n</style>\n</head>\n<body data-th="' + escHtml(window.deck.theme || 'ocean') + '">\n<div id="stage"></div>\n<div id="notesDrawer"></div>\n<div id="controls"><button onclick="prev()">← Prev</button><span id="counter">1 / 1</span><button onclick="next()">Next →</button><button onclick="toggleNotes()">Notes</button><button onclick="toggleFs()">⛶</button></div>\n<script>\nconst D=' + payload + ';\nlet cur=0;\nfunction fit(){const s=document.querySelector("#stage .slide");if(s)s.style.transform="scale("+Math.min(innerWidth/960,innerHeight/540)+")";}\nfunction show(){const s=D.slides[cur];const st=document.getElementById("stage");st.innerHTML=\'<div class="slide"\'+(s.th?\' data-th="\'+s.th+\'"\':\'\')+\'>\'+(s.h||"")+\'</div>\';const sl=st.firstChild;if(s.tr&&s.tr!=="none")sl.style.animation=s.tr+" .5s ease";document.getElementById("counter").textContent=(cur+1)+" / "+D.slides.length;document.getElementById("notesDrawer").textContent=s.n||"(No speaker notes)";fit();}\nfunction next(){if(cur<D.slides.length-1){cur++;show();}}\nfunction prev(){if(cur>0){cur--;show();}}\nfunction toggleNotes(){document.getElementById("notesDrawer").classList.toggle("on");}\nfunction toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}\naddEventListener("resize",fit);document.addEventListener("keydown",e=>{if(["ArrowRight","ArrowDown"," "].includes(e.key))next();else if(["ArrowLeft","ArrowUp"].includes(e.key))prev();else if(e.key==="n"||e.key==="N")toggleNotes();else if(e.key==="f")toggleFs();});show();\n<' + '/script>\n</body>\n</html>';
+      const standaloneHtml = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + escHtml(window.deck.name || 'Presentation') + '</title>\n<style>\n' + extraCss + '\n' + customCss + '\nhtml,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0a0d14;color:#fff;font-family:system-ui,-apple-system,sans-serif}\n#stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}\n#stage .slide{position:relative;width:960px;height:540px;transform-origin:center;flex:none;box-shadow:0 24px 60px rgba(0,0,0,0.6)}\n#controls{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.85);backdrop-filter:blur(10px);padding:8px 16px;border-radius:999px;display:flex;gap:10px;align-items:center;z-index:99;border:1px solid rgba(255,255,255,0.16)}\n#controls button{background:rgba(255,255,255,0.15);border:none;color:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}\n#notesDrawer{position:fixed;top:16px;right:16px;width:300px;max-height:70vh;overflow:auto;background:rgba(15,23,42,0.92);color:#e2e8f0;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);display:none;z-index:98;font-size:13px;line-height:1.5}\n#notesDrawer.on{display:block}\n</style>\n</head>\n<body data-th="' + escHtml(window.deck.theme || 'white') + '">\n<div id="stage"></div>\n<div id="notesDrawer"></div>\n<div id="controls"><button onclick="prev()">← Prev</button><span id="counter">1 / 1</span><button onclick="next()">Next →</button><button onclick="toggleNotes()">Notes</button><button onclick="toggleFs()">⛶</button></div>\n<script>\nconst D=' + payload + ';\nlet cur=0;\nfunction fit(){const s=document.querySelector("#stage .slide");if(s)s.style.transform="scale("+Math.min(innerWidth/960,innerHeight/540)+")";}\nfunction show(){const s=D.slides[cur];const st=document.getElementById("stage");st.innerHTML=\'<div class="slide"\'+(s.th?\' data-th="\'+s.th+\'"\':\'\')+\'>\'+(s.h||"")+\'</div>\';const sl=st.firstChild;if(s.tr&&s.tr!=="none")sl.style.animation=s.tr+" .5s ease";document.getElementById("counter").textContent=(cur+1)+" / "+D.slides.length;document.getElementById("notesDrawer").textContent=s.n||"(No speaker notes)";fit();}\nfunction next(){if(cur<D.slides.length-1){cur++;show();}}\nfunction prev(){if(cur>0){cur--;show();}}\nfunction toggleNotes(){document.getElementById("notesDrawer").classList.toggle("on");}\nfunction toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}\naddEventListener("resize",fit);document.addEventListener("keydown",e=>{if(["ArrowRight","ArrowDown"," "].includes(e.key))next();else if(["ArrowLeft","ArrowUp"].includes(e.key))prev();else if(e.key==="n"||e.key==="N")toggleNotes();else if(e.key==="f")toggleFs();});show();\n<' + '/script>\n</body>\n</html>';
       const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = sfSafeName(window.deck.name) + '_standalone.html';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('🌐 Full Styled Standalone HTML Exported');
+      toast('Full Styled Standalone HTML Exported');
     }
 
     // ========================================================
@@ -1318,7 +1130,7 @@
       if (!s) return;
       if (typeof window.sfShot === 'function') {
         try {
-          toast('📸 Rendering high-res 1920×1080 PNG…');
+          toast('Rendering high-res 1920×1080 PNG…');
           const res = await window.sfShot(s.h, s.th, idx, true, false);
           const url = URL.createObjectURL(new Blob([res.png], { type: 'image/png' }));
           const a = document.createElement('a');
@@ -1326,10 +1138,10 @@
           a.download = sfSafeName(window.deck.name) + '_Slide_' + (idx + 1) + '_1080p.png';
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          toast('📸 Real 1080p Slide PNG Downloaded');
+          toast('Real 1080p Slide PNG Downloaded');
           return;
         } catch (err) {
-          toast('⚠ Slide PNG render error: ' + err.message);
+          toast('Slide PNG render error: ' + err.message);
         }
       }
       const pngBtn = document.getElementById('png');
@@ -1341,7 +1153,7 @@
       const pngBtn = document.getElementById('png');
       if (typeof window.sfShot === 'function' && typeof window.sfZipBlob === 'function') {
         try {
-          toast('📦 Rendering all ' + window.deck.slides.length + ' slides to PNG ZIP…');
+          toast('Rendering all ' + window.deck.slides.length + ' slides to PNG ZIP…');
           const files = [];
           for (let i = 0; i < window.deck.slides.length; i++) {
             const r = await window.sfShot(window.deck.slides[i].h, window.deck.slides[i].th, i, true, false);
@@ -1354,7 +1166,7 @@
           a.download = sfSafeName(window.deck.name) + '-1080p-slides.zip';
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          toast('📸 Exported all ' + files.length + ' slide PNGs in ZIP');
+          toast('Exported all ' + files.length + ' slide PNGs in ZIP');
           return;
         } catch (e) {}
       }
@@ -1364,6 +1176,8 @@
     // ========================================================
     // FEATURE 24: PRINTABLE HANDOUTS VIEW (WITH STYLED SLIDES & REAL NOTES)
     // ========================================================
+    function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
     function openHandoutView() {
       if (!window.deck || !window.deck.slides) return;
       document.body.classList.add('sf-handout-print');
@@ -1520,7 +1334,7 @@
           gain.connect(SFP.audioCtx.destination);
           osc.start();
           osc.stop(now + 3);
-          toast('🔔 Gong Sound Played');
+          toast('Gong Sound Played');
         } else if (type === 'fanfare') {
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
             const osc = SFP.audioCtx.createOscillator();
@@ -1536,7 +1350,7 @@
             osc.start(start);
             osc.stop(start + (i === 3 ? 0.8 : 0.25));
           });
-          toast('🎺 Victory Fanfare Played');
+          toast('Victory Fanfare Played');
         } else if (type === 'drumroll') {
           const count = 24;
           for (let i = 0; i < count; i++) {
@@ -1552,7 +1366,7 @@
             osc.start(t);
             osc.stop(t + 0.05);
           }
-          toast('🥁 Drumroll Played');
+          toast('Drumroll Played');
         } else if (type === 'whoosh') {
           const osc = SFP.audioCtx.createOscillator();
           const gain = SFP.audioCtx.createGain();
@@ -1566,7 +1380,7 @@
           gain.connect(SFP.audioCtx.destination);
           osc.start(now);
           osc.stop(now + 0.38);
-          toast('💨 Slide Whoosh Played');
+          toast('Slide Whoosh Played');
         } else if (type === 'applause') {
           const count = 30;
           for (let i = 0; i < count; i++) {
@@ -1582,10 +1396,10 @@
             osc.start(t);
             osc.stop(t + 0.08);
           }
-          toast('👏 Audience Applause Played');
+          toast('Audience Applause Played');
         } else {
           playChime(880, 'sine', 0.6);
-          toast('✨ Chime Played');
+          toast('Chime Played');
         }
       } catch (e) {}
     }
@@ -1616,7 +1430,7 @@
         layer.appendChild(p);
         setTimeout(() => p.remove(), 4000);
       }
-      toast('🎉 Confetti Cannon Fired!');
+      toast('Confetti Cannon Fired!');
     }
 
     // ========================================================
@@ -1624,11 +1438,11 @@
     // ========================================================
     function toggleVignette(enable) {
       document.body.classList.toggle('sf-vignette-active', enable);
-      toast(enable ? '🌫️ Cinematic Edge Vignette Enabled' : 'Vignette Disabled');
+      toast(enable ? 'Cinematic Edge Vignette Enabled' : 'Vignette Disabled');
     }
     function toggleStageFog(enable) {
       document.body.classList.toggle('sf-fog-active', enable);
-      toast(enable ? '🌫️ Ambient Stage Fog Enabled' : 'Stage Fog Disabled');
+      toast(enable ? 'Ambient Stage Fog Enabled' : 'Stage Fog Disabled');
     }
 
     // ========================================================
@@ -1636,7 +1450,7 @@
     // ========================================================
     function toggleCyberpunk(enable) {
       document.body.classList.toggle('sf-cyberpunk-active', enable);
-      toast(enable ? '⚡ Neon Cyberpunk Mode Active' : 'Standard Mode Restored');
+      toast(enable ? 'Neon Cyberpunk Mode Active' : 'Standard Mode Restored');
     }
 
     // ========================================================
@@ -1644,7 +1458,7 @@
     // ========================================================
     function toggleAura(enable) {
       document.body.classList.toggle('sf-aura-active', enable);
-      toast(enable ? '🔮 Ambient Mesh Aura Active' : 'Mesh Aura Disabled');
+      toast(enable ? 'Ambient Mesh Aura Active' : 'Mesh Aura Disabled');
     }
 
     // ========================================================
@@ -1677,9 +1491,9 @@
           '<div class="sf-pricing-card featured">' +
             '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px;color:#a78bfa">Pro Enterprise</b><span class="sf-status-pill sf-status-hot" style="font-size:9px">MOST POPULAR</span></div>' +
             '<div style="font-size:32px;font-weight:900;margin:10px 0;color:#fff">$79<span style="font-size:12px;opacity:0.7">/mo</span></div>' +
-            '<p style="font-size:12px;opacity:0.8;margin:0 0 14px">Unlimited 50+ superpowers &amp; priority AI.</p>' +
+            '<p style="font-size:12px;opacity:0.8;margin:0 0 14px">Every feature and priority support.</p>' +
             '<ul style="font-size:12px;padding-left:18px;line-height:1.7;margin:0 0 16px;opacity:0.9">' +
-              '<li>Unlimited AI Models</li><li>4K Export + Handouts</li><li>Priority 24/7 SLA</li>' +
+              '<li>Unlimited decks</li><li>4K Export + Handouts</li><li>Priority 24/7 SLA</li>' +
             '</ul>' +
             '<button class="sf-btn-primary" style="margin-top:auto;justify-content:center">Start 14-Day Trial</button>' +
           '</div>' +
@@ -1695,7 +1509,7 @@
     // ========================================================
     function insertRoiCalculator() {
       const calc = '<div class="fx" style="left:160px;top:130px;width:640px;padding:24px;border-radius:18px;background:rgba(20,24,36,0.95);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.18);box-shadow:0 16px 40px rgba(0,0,0,0.5);color:#fff">' +
-        '<h3 style="margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px">🧮 Interactive ROI Calculator</h3>' +
+        '<h3 style="margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px">Interactive ROI Calculator</h3>' +
         '<p style="font-size:12px;opacity:0.8;margin:0 0 18px">Drag sliders during live presentation to show real audience savings:</p>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">' +
           '<div>' +
@@ -1714,7 +1528,7 @@
       '</div>';
       injectIntoActiveSlide(calc);
       closePowersModal();
-      toast('🧮 Interactive ROI Calculator inserted');
+      toast('Interactive ROI Calculator inserted');
     }
 
     function updateRoiCalc(el) {
@@ -1749,7 +1563,7 @@
       '</div>';
       injectIntoActiveSlide(faq);
       closePowersModal();
-      toast('❓ FAQ Accordion Widget inserted');
+      toast('FAQ Accordion Widget inserted');
     }
 
     // ========================================================
@@ -1760,15 +1574,15 @@
         '<h3 contenteditable="true" style="margin:0 0 14px;font-size:20px;color:#fff">Competitive Differentiation Matrix</h3>' +
         '<table class="sf-matrix-table">' +
           '<tr><th>Superpower Capability</th><th style="color:#a78bfa">SlideBeta Ultra</th><th>Legacy PowerPoint</th><th>Cloud Slide Tools</th></tr>' +
-          '<tr class="highlight"><td>50+ Live Presenter Superpowers</td><td>✅ Built-In 1-Click</td><td>❌ Clunky / None</td><td>❌ Limited</td></tr>' +
-          '<tr><td>100% Offline Single-File Air-Gapped</td><td>✅ Zero Leak Security</td><td>⚠️ File Clutter</td><td>❌ Mandatory Cloud</td></tr>' +
-          '<tr><td>Live Soundboard &amp; Interactive Polls</td><td>✅ Native Procedural</td><td>❌ Needs Add-ons</td><td>❌ Paid Integrations</td></tr>' +
-          '<tr><td>3D Parallax &amp; Glassmorphic Cards</td><td>✅ GPU Accelerated</td><td>❌ Static 2D Shapes</td><td>❌ Basic Templates</td></tr>' +
+          '<tr class="highlight"><td>50+ Live Presenter Superpowers</td><td>Built-In 1-Click</td><td>Clunky / None</td><td>Limited</td></tr>' +
+          '<tr><td>100% Offline Single-File Air-Gapped</td><td>Zero Leak Security</td><td>File Clutter</td><td>Mandatory Cloud</td></tr>' +
+          '<tr><td>Live Soundboard &amp; Interactive Polls</td><td>Native Procedural</td><td>Needs Add-ons</td><td>Paid Integrations</td></tr>' +
+          '<tr><td>3D Parallax &amp; Glassmorphic Cards</td><td>GPU Accelerated</td><td>Static 2D Shapes</td><td>Basic Templates</td></tr>' +
         '</table>' +
       '</div>';
       injectIntoActiveSlide(matrix);
       closePowersModal();
-      toast('⚔️ Competitor Comparison Matrix inserted');
+      toast('Competitor Comparison Matrix inserted');
     }
 
     // ========================================================
@@ -1786,7 +1600,7 @@
       '</div>';
       injectIntoActiveSlide(funnel);
       closePowersModal();
-      toast('🔻 Conversion Funnel inserted');
+      toast('Conversion Funnel inserted');
     }
 
     // ========================================================
@@ -1804,7 +1618,7 @@
           '<div style="display:flex;justify-content:center;gap:8px;margin-top:16px">' +
             '<button class="sf-btn-primary" onclick="window.sfPowerSuite.startTimer(this)">▶ Start</button>' +
             '<button class="sf-btn-secondary" onclick="window.sfPowerSuite.pauseTimer(this)">⏸ Pause</button>' +
-            '<button class="sf-btn-secondary" onclick="window.sfPowerSuite.resetTimer(this)">🔄 Reset</button>' +
+            '<button class="sf-btn-secondary" onclick="window.sfPowerSuite.resetTimer(this)">Reset</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1853,7 +1667,7 @@
       '</div>';
       injectIntoActiveSlide(title);
       closePowersModal();
-      toast('✨ Shimmer Kinetic Title inserted');
+      toast('Shimmer Kinetic Title inserted');
     }
 
     // ========================================================
@@ -1864,11 +1678,11 @@
         '<span class="sf-status-pill sf-status-verified" contenteditable="true">✓ Production Verified</span>' +
         '<span class="sf-status-pill sf-status-hot" contenteditable="true">🔥 99.4% Accuracy</span>' +
         '<span class="sf-status-pill sf-status-priority" contenteditable="true">⚡ High Urgency</span>' +
-        '<span class="sf-status-pill sf-status-ai" contenteditable="true">✦ AI Powered</span>' +
+        '<span class="sf-status-pill sf-status-ai" contenteditable="true">In review</span>' +
       '</div>';
       injectIntoActiveSlide(pills);
       closePowersModal();
-      toast('🏷️ Executive Status Pills inserted');
+      toast('Executive Status Pills inserted');
     }
 
     // ========================================================
@@ -1887,7 +1701,7 @@
         if (typeof commit === 'function') commit();
       }
       closePowersModal();
-      toast('🎀 Corner Ribbon added to slide');
+      toast('Corner Ribbon added to slide');
     }
 
     // ========================================================
@@ -1899,130 +1713,26 @@
         document.documentElement.style.setProperty('--bg', '#f8fafc');
         document.documentElement.style.setProperty('--fg', '#0f172a');
         document.documentElement.style.setProperty('--bg2', '#ffffff');
-        toast('☀️ Light Mode Applied to Deck');
+        toast('Light Mode Applied to Deck');
       } else {
         document.documentElement.style.setProperty('--bg', '#0f172a');
         document.documentElement.style.setProperty('--fg', '#f8fafc');
         document.documentElement.style.setProperty('--bg2', '#1e293b');
-        toast('🌙 Dark Mode Applied to Deck');
+        toast('Dark Mode Applied to Deck');
       }
       if (typeof render === 'function') render();
       closePowersModal();
-    }
-
-    // ========================================================
-    // FEATURE 44: AI SLIDE POLISHER & CLEAN LAYOUT (NON-DESTRUCTIVE REFLOW)
-    // ========================================================
-    function aiPolishLayout() {
-      if (!window.deck || !window.deck.slides) return;
-      if (typeof hpush === 'function') hpush(true);
-      const curIdx = window.cur || 0;
-      const d = extractSlideData(window.deck.slides[curIdx], curIdx);
-      const tmp = document.createElement('div');
-      tmp.innerHTML = window.deck.slides[curIdx].h || '';
-      const visualEl = tmp.querySelector('img,svg,.chart,table');
-      const cards = [];
-      const bullets = d.pts.length ? d.pts : [d.rawText || 'Add supporting insight'];
-      if (visualEl) {
-        const wrapper = document.createElement('div');
-        wrapper.appendChild(visualEl.cloneNode(true));
-        cards.push(
-          '<div class="card" style="padding:18px;background:rgba(255,255,255,0.06);border-radius:14px;border:1px solid rgba(255,255,255,0.14)">' +
-            '<ul contenteditable="true" style="font-size:16px;line-height:1.65;margin:0;padding-left:18px">' + bullets.map(b => '<li>' + escHtml(b) + '</li>').join('') + '</ul>' +
-          '</div>' +
-          '<div class="card" style="padding:14px;background:rgba(255,255,255,0.06);border-radius:14px;border:1px solid rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center">' +
-            wrapper.innerHTML +
-          '</div>'
-        );
-      } else {
-        const mid = Math.ceil(bullets.length / 2);
-        const col1 = bullets.slice(0, mid);
-        const col2 = bullets.slice(mid);
-        cards.push(
-          '<div class="card" style="padding:20px;background:rgba(255,255,255,0.06);border-radius:14px;border:1px solid rgba(255,255,255,0.14)">' +
-            '<ul contenteditable="true" style="font-size:16px;line-height:1.65;margin:0;padding-left:18px">' + col1.map(b => '<li>' + escHtml(b) + '</li>').join('') + '</ul>' +
-          '</div>' +
-          (col2.length ? ('<div class="card" style="padding:20px;background:rgba(255,255,255,0.06);border-radius:14px;border:1px solid rgba(255,255,255,0.14)"><ul contenteditable="true" style="font-size:16px;line-height:1.65;margin:0;padding-left:18px">' + col2.map(b => '<li>' + escHtml(b) + '</li>').join('') + '</ul></div>') : '')
-        );
-      }
-      window.deck.slides[curIdx].h = '<div class="s" style="padding-top:48px;justify-content:flex-start">' +
-        '<h1 contenteditable="true" style="font-size:34px;margin:0 0 18px">' + escHtml(d.title) + '</h1>' +
-        '<div class="cols" style="gap:16px">' + cards.join('') + '</div>' +
-      '</div>';
-      if (typeof hpush === 'function') hpush(true);
-      if (typeof render === 'function') render();
-      if (typeof commit === 'function') commit();
-      closePowersModal();
-      toast('✨ Slide polished preserving all your existing content');
-    }
-
-    // ========================================================
-    // FEATURE 45: AI PITCH DECK HOOK GENERATOR (CONTEXT-AWARE)
-    // ========================================================
-    function aiGenerateHook() {
-      if (!window.deck || !window.deck.slides) return;
-      if (typeof hpush === 'function') hpush(true);
-      const parsed = window.deck.slides.map((s, i) => extractSlideData(s, i));
-      const deckName = (window.deck.name && window.deck.name !== 'Untitled presentation') ? window.deck.name : (parsed[0] ? parsed[0].title : 'This Initiative');
-      const keyStat = parsed.flatMap(p => p.nums)[0];
-      const leadTopic = parsed.map(p => p.title).find(t => t && !/^Slide \d+$/.test(t)) || deckName;
-      const hookLine = keyStat
-        ? ('Why ' + deckName + ' changes the equation around ' + keyStat + '.')
-        : ('The critical shift facing ' + leadTopic + ' right now.');
-      const subLine = parsed[0] && parsed[0].pts[0]
-        ? parsed[0].pts[0]
-        : ('Why teams tackling ' + deckName + ' must act on the findings in this deck.');
-      const hookSlide = {
-        h: '<div class="s" style="padding-top:64px;text-align:center;justify-content:center">' +
-          '<span class="sf-status-pill sf-status-hot" style="margin-bottom:14px">THE CORE QUESTION</span>' +
-          '<h1 contenteditable="true" style="font-size:40px;font-weight:900;line-height:1.22;margin:0 0 16px;max-width:820px;margin-inline:auto">' + escHtml(hookLine) + '</h1>' +
-          '<p contenteditable="true" style="font-size:18px;opacity:0.85;max-width:660px;margin-inline:auto">' + escHtml(subLine) + '</p>' +
-        '</div>',
-        n: 'Opening hook framing "' + deckName + '" around concrete evidence.'
-      };
-      window.deck.slides.splice(1, 0, hookSlide);
-      if (typeof hpush === 'function') hpush(true);
-      if (typeof window.go === 'function') window.go(1);
-      if (typeof render === 'function') render();
-      closePowersModal();
-      toast('🎯 Contextual Hook Slide generated for "' + deckName + '"');
-    }
-
-    // ========================================================
-    // FEATURE 46: AI Q&A HOSTILE QUESTION ANTICIPATOR (SLIDE-GROUNDED)
-    // ========================================================
-    function aiAnticipateQA() {
-      const curIdx = window.cur || 0;
-      if (!window.deck || !window.deck.slides || !window.deck.slides[curIdx]) return;
-      if (typeof hpush === 'function') hpush(true);
-      const d = extractSlideData(window.deck.slides[curIdx], curIdx);
-      const claim = d.pts[0] || d.title;
-      const numCue = d.nums.length ? (' around ' + d.nums.slice(0, 2).join(' and ')) : '';
-      const qas = '\n\n--- 🛡️ Q&A DEFENSE PREP: ' + d.title + ' ---\n' +
-        'Q1: "What evidence validates \'' + claim.slice(0, 70) + '\'"' + (numCue ? (' specifically' + numCue) : '') + '?"\n' +
-        '-> Answer: Cite primary source data for ' + d.title + ' and walk through baseline vs. projected delta.\n\n' +
-        'Q2: "What is the biggest execution risk if \'' + d.title.slice(0, 50) + '\' slips by one quarter?"\n' +
-        '-> Answer: Highlight phased mitigation triggers, fallback scope, and dependency owners.\n\n' +
-        'Q3: "Why prioritize \'' + d.title.slice(0, 50) + '\' over competing initiatives right now?"\n' +
-        '-> Answer: Tie directly to stakeholder ROI and measurable impact covered across ' + window.deck.slides.length + ' slides.';
-      window.deck.slides[curIdx].n = (window.deck.slides[curIdx].n || '') + qas;
-      const notesEl = document.getElementById('notes');
-      if (notesEl) notesEl.value = window.deck.slides[curIdx].n;
-      if (typeof updateTeleprompter === 'function') updateTeleprompter();
-      if (typeof hpush === 'function') hpush(true);
-      closePowersModal();
-      toast('🛡️ Slide-grounded Q&A Defense added to Speaker Notes');
     }
 
     // ========================================================
     // FEATURE 47: INTERACTIVE EMBED SANDBOX
     // ========================================================
-    function insertEmbedSandbox() {
-      const rawUrl = prompt('Enter HTTPS Embed URL (YouTube, Figma, Maps, CodePen, Web):', 'https://www.youtube.com/embed/dQw4w9WgXcQ');
+    async function insertEmbedSandbox() {
+      const rawUrl = (await sfPrompt('Enter HTTPS Embed URL (YouTube, Figma, Maps, CodePen, Web):', 'https://www.youtube.com/embed/dQw4w9WgXcQ'));
       if (!rawUrl) return;
       const url = (window.sfSec && window.sfSec.safeUrl) ? window.sfSec.safeUrl(rawUrl, false) : (/^https?:\/\//i.test(rawUrl.trim()) ? rawUrl.trim() : '');
       if (!url || !/^https?:\/\//i.test(url)) {
-        toast('⚠️ Invalid or unsafe URL. Only https:// or http:// URLs are allowed.', 3500);
+        toast('Invalid or unsafe URL. Only https:// or http:// URLs are allowed.', 3500);
         return;
       }
       const embed = '<div class="fx" style="left:160px;top:120px;width:640px;height:360px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.2);box-shadow:0 18px 40px rgba(0,0,0,0.6)">' +
@@ -2030,7 +1740,7 @@
       '</div>';
       injectIntoActiveSlide(embed);
       closePowersModal();
-      toast('🌐 Live Web Embed inserted');
+      toast('Live Web Embed inserted');
     }
 
     // ========================================================
@@ -2039,17 +1749,18 @@
     function applyPalette(c1, c2) {
       document.documentElement.style.setProperty('--ac', c1);
       document.documentElement.style.setProperty('--ac2', c2);
-      toast('🎨 Harmonious Color Palette applied');
+      toast('Harmonious Color Palette applied');
     }
 
     // ========================================================
     // FEATURE 49: AUDIENCE QR CODE SHARING SLIDE (REAL REED-SOLOMON QR)
     // ========================================================
-    function insertQrCode() {
-      const raw = prompt('Enter URL or link text for scannable QR code (up to 200 chars):', 'https://');
+    async function insertQrCode() {
+      const raw = (await sfPrompt('Enter URL or link text for scannable QR code (up to 200 chars):', 'https://'));
+      if (raw === null || raw === undefined) return; /* cancelled */
       const qrTarget = (raw || '').trim() || ('SlideBeta: ' + (window.deck && window.deck.name ? window.deck.name : 'Presentation'));
       const realSvg = (typeof window.sfMakeQrSvg === 'function') ? window.sfMakeQrSvg(qrTarget) : null;
-      if (!realSvg) { toast('⚠️ Text too long for QR matrix'); return; }
+      if (!realSvg) { toast('Text too long for QR matrix'); return; }
       if (typeof hpush === 'function') hpush(true);
       const qrSlide = {
         h: '<div class="s" style="padding-top:48px;text-align:center;justify-content:center">' +
@@ -2065,12 +1776,13 @@
       };
       if (window.deck && window.deck.slides) {
         window.deck.slides.push(qrSlide);
-        if (typeof hpush === 'function') hpush(true);
         if (typeof window.go === 'function') window.go(window.deck.slides.length - 1);
         if (typeof render === 'function') render();
+        if (typeof commit === 'function') commit();
+        if (typeof hpush === 'function') hpush();
       }
       closePowersModal();
-      toast('📱 Real Scannable QR Slide added (' + qrTarget.slice(0, 30) + ')');
+      toast('Real Scannable QR Slide added (' + qrTarget.slice(0, 30) + ')');
     }
 
     // ========================================================
@@ -2152,7 +1864,7 @@
         document.body.appendChild(c);
       }
       c.className = 'blackout active';
-      toast('🎬 Blackout Curtain Active (Click anywhere to restore)');
+      toast('Blackout Curtain Active (Click anywhere to restore)');
     }
     function triggerStageWhiteout() {
       let c = document.getElementById('sf_stage_curtain');
@@ -2163,7 +1875,7 @@
         document.body.appendChild(c);
       }
       c.className = 'whiteout active';
-      toast('🎬 Whiteout Curtain Active (Click anywhere to restore)');
+      toast('Whiteout Curtain Active (Click anywhere to restore)');
     }
 
     // ========================================================
@@ -2233,7 +1945,7 @@
           };
           rehearsalMediaRecorder.start();
           isRecordingRehearsal = true;
-          toast('🎙️ Recording rehearsal... Click again to stop & play back');
+          toast('Recording rehearsal... Click again to stop & play back');
         }).catch(() => {
           toast('Microphone access unavailable or permission denied.');
         });
@@ -2245,7 +1957,7 @@
     // ========================================================
     function toggleKenBurns(enable) {
       document.body.classList.toggle('sf-kenburns-active', enable);
-      toast(enable ? '🎞️ Ken Burns Background Pan/Zoom Active' : 'Ken Burns Disabled');
+      toast(enable ? 'Ken Burns Background Pan/Zoom Active' : 'Ken Burns Disabled');
     }
 
     // ========================================================
@@ -2308,7 +2020,7 @@
         w.document.write('<!DOCTYPE html><html><head><title>SlideBeta Remote Teleprompter</title><style>body{margin:0;background:#0b0f19;color:#f8fafc;font-family:system-ui,sans-serif;padding:24px;display:flex;flex-direction:column;height:100vh;box-sizing:border-box}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:12px}#meta{font-weight:700;color:#60a5fa}#title{margin:14px 0 10px;font-size:20px;color:#cbd5e1}#notes{flex:1;overflow:auto;font-size:26px;line-height:1.55;white-space:pre-wrap;padding-right:8px}footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #334155;padding-top:12px;gap:10px}button{background:#2563eb;border:0;color:#fff;padding:10px 18px;border-radius:8px;font:700 14px system-ui;cursor:pointer}#next{font-size:12px;color:#94a3b8}</style></head><body><header><span id="meta">Slide 1 / 1</span><span id="next">Next: —</span></header><h2 id="title">Presentation</h2><div id="notes">Waiting for notes...</div><footer><button id="pb">← Prev</button><button id="nb">Next →</button></footer><script>const bc=typeof BroadcastChannel==="function"?new BroadcastChannel("slidebeta-prompter-sync"):null;function apply(d){if(!d||d.type!=="state")return;document.getElementById("meta").textContent="Slide "+d.idx+" / "+d.total;document.getElementById("title").textContent=d.title;document.getElementById("notes").textContent=d.notes;document.getElementById("next").textContent="Next: "+d.nextTitle;}if(bc)bc.onmessage=e=>apply(e.data);window.addEventListener("message",e=>apply(e.data));function nav(d){if(bc)bc.postMessage({type:"nav",delta:d});else if(window.opener)window.opener.postMessage({type:"sf-prompter-nav",delta:d},"*");}document.getElementById("pb").onclick=()=>nav(-1);document.getElementById("nb").onclick=()=>nav(1);<\/script></body></html>');
         w.document.close();
         setTimeout(pushPrompterState, 80);
-        toast('📡 Live-Synchronized Remote Teleprompter Opened');
+        toast('Live-Synchronized Remote Teleprompter Opened');
       } else {
         toast('Popup blocked — allow popups for Remote Teleprompter');
       }
@@ -2337,9 +2049,6 @@
       insertStatusPills,
       insertCornerRibbon,
       invertDeckLuminance,
-      aiPolishLayout,
-      aiGenerateHook,
-      aiAnticipateQA,
       insertEmbedSandbox,
       applyPalette,
       insertQrCode,
@@ -2380,10 +2089,6 @@
       insertMilestoneStepper,
       toggleBreadcrumbs,
       updateBreadcrumbs: () => renderBreadcrumbs(document.getElementById('sf_breadcrumb_bar')),
-      generateExecSummary,
-      expandSlideDeepDive,
-      translateDeck,
-      rephraseTone,
       runHealthAudit,
       exportStandaloneHTML,
       exportCurrentSlidePNG,

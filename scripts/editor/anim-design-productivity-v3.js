@@ -157,7 +157,7 @@
         '<button type="button" id="sf_tl_reset" title="Jump to 0.00s" style="padding:2px 6px;font-size:11px">⏮ 0s</button>' +
         '<input type="range" id="sf_tl_scrub" min="0" max="5" step="0.05" value="0" aria-label="Animation timeline scrubber" style="flex:1;accent-color:#ef4444;cursor:pointer">' +
         '<span id="sf_tl_time" style="font-variant-numeric:tabular-nums;min-width:86px;text-align:right;font-size:11px">0.00s / 1.00s</span>' +
-        '<button type="button" id="sf_tl_painter" title="Copy animation from selected element & apply to next clicked item" style="padding:2px 8px;font-size:11px">🖌 Anim Painter</button>';
+        '<button type="button" id="sf_tl_painter" title="Copy animation from selected element & apply to next clicked item" style="padding:2px 8px;font-size:11px">Anim Painter</button>';
       tl.appendChild(bar);
       q('#sf_tl_scrub', bar).oninput = (e) => seekTimeline(parseFloat(e.target.value));
       q('#sf_tl_reset', bar).onclick = () => {
@@ -206,10 +206,12 @@
   /* =========================================================================
    * 2. DESIGN INTELLIGENCE ENGINE (Overflow, Overlap, Contrast, Pairings)
    * ========================================================================= */
-  function parseRgbStr(s) {
-    const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?/i.exec(String(s || ''));
-    if (!m) return null;
-    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : +m[4] };
+  const cvx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function parseRgbStr(s) { /* any CSS colour, including color-mix() and oklch() */
+    if (!s || !cvx) return null;
+    cvx.clearRect(0, 0, 1, 1); cvx.fillStyle = 'rgba(0,0,0,0)'; cvx.fillStyle = s; cvx.fillRect(0, 0, 1, 1);
+    const d = cvx.getImageData(0, 0, 1, 1).data;
+    return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
   }
 
   function relLum(rgb) {
@@ -225,16 +227,22 @@
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   }
 
+  /* Colours behind an element: one for a flat fill, every stop for a gradient, null over a picture (it cannot be judged by colour). */
   function findEffectiveBg(el) {
-    let cur = el;
-    while (cur && cur.nodeType === 1) {
-      const cs = getComputedStyle(cur);
-      const rgb = parseRgbStr(cs.backgroundColor);
-      if (rgb && rgb.a > 0.25) return rgb;
-      if (cur.classList && cur.classList.contains('slide')) break;
-      cur = cur.parentElement;
+    const over = [];
+    for (let c = el; c && c.nodeType === 1; c = c.parentElement) {
+      const cs = getComputedStyle(c);
+      if (/url\(/.test(cs.backgroundImage)) return null;
+      const stops = cs.webkitBackgroundClip === 'text' ? null : cs.backgroundImage.match(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch)\([^()]*\)|#[0-9a-f]{3,8}\b/gi);
+      let L = stops ? stops.map(parseRgbStr) : null;
+      if (!L || L.some((x) => x.a < 1)) { const b = parseRgbStr(cs.backgroundColor); if (b && b.a) { if (b.a === 1 || !L) L = [b]; } else if (!L) L = null; }
+      if (L) { over.push(L); if (L.every((x) => x.a === 1)) break; }
+      if (c.classList.contains('slide')) break;
     }
-    return { r: 255, g: 255, b: 255, a: 1 };
+    const mix = (t, b) => ({ r: t.r * t.a + b.r * (1 - t.a), g: t.g * t.a + b.g * (1 - t.a), b: t.b * t.a + b.b * (1 - t.a), a: 1 });
+    let base = [{ r: 255, g: 255, b: 255, a: 1 }];
+    over.reverse().forEach((L) => { base = L.every((x) => x.a === 1) ? L : base.flatMap((b) => L.map((t) => mix(t, b))).slice(0, 24); });
+    return base;
   }
 
   function scanSlideDesign(slideIndex) {
@@ -302,7 +310,16 @@
         }
         // Only track non-nested top-level siblings for overlap check
         if (!nodes.some((other) => other !== el && other.contains(el))) {
-          boxes.push({ el: el, label: label, x: x, y: y, w: w, h: h, sfid: el.getAttribute('data-sfid') || '' });
+          let X = x, Y = y, W = w, H = h;
+          const plainBox = !el.querySelector('img,svg,table,video,canvas,iframe') && !cs.backgroundImage.includes('(') && !(parseRgbStr(cs.backgroundColor) || {}).a && !parseFloat(cs.borderTopWidth);
+          if (plainBox) { /* text spans less than its box, so use the lines themselves */
+            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), rg = document.createRange(), L = [];
+            for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim()) { rg.selectNodeContents(n); [].forEach.call(rg.getClientRects(), (z) => { if (z.width && z.height) L.push(z); }); }
+            if (!L.length) return;
+            const l = Math.min(...L.map((z) => z.left)), t = Math.min(...L.map((z) => z.top));
+            X = (l - slRect.left) / scaleX; Y = (t - slRect.top) / scaleY; W = (Math.max(...L.map((z) => z.right)) - l) / scaleX; H = (Math.max(...L.map((z) => z.bottom)) - t) / scaleY;
+          }
+          boxes.push({ el: el, label: label, x: X, y: Y, w: W, h: H, sfid: el.getAttribute('data-sfid') || '' });
         }
       }
 
@@ -311,7 +328,7 @@
         const fg = parseRgbStr(cs.color);
         const bg = findEffectiveBg(el);
         if (fg && bg) {
-          const ratio = contrastRatio(fg, bg);
+          const ratio = Math.min.apply(null, bg.map((b) => contrastRatio(fg, b)));
           const minRatio = parseFloat(cs.fontSize) >= 24 ? 3.0 : 4.5;
           if (ratio < minRatio) {
             issues.push({
@@ -460,7 +477,7 @@
               `<span><b>[${esc(iss.type.toUpperCase())}]</b> ${esc(iss.message)}</span>` +
               (iss.type === 'overflow' && iss.sfid ? `<button type="button" class="btn sf-di-fix" data-sfid="${esc(iss.sfid)}" style="font-size:11px;white-space:nowrap">Auto-fit text</button>` : '') +
             `</div>`).join('')
-        : '<div style="padding:10px;border-radius:8px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7">No overflow, overlap, contrast, or font consistency issues detected on this slide.</div>';
+        : '<div style="padding:10px;border-radius:8px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:inherit">No overflow, overlap, contrast, or font consistency issues detected on this slide.</div>';
 
       dlg.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
@@ -470,10 +487,10 @@
         '<h4 style="margin:6px 0">Slide Health & Accessibility Scan</h4>' + issHtml +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">' +
           '<div><h4 style="margin:4px 0 6px">Curated Font Pairings</h4>' +
-            FONT_PAIRINGS.map((p, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid #1e293b;border-radius:8px;margin-bottom:5px"><div><b>${esc(p.name)}</b><div style="font-size:11px;opacity:.75">${esc(p.heading)} + ${esc(p.body)}</div></div><button type="button" class="btn sf-di-font" data-i="${i}" style="font-size:11px">Apply</button></div>`).join('') +
+            FONT_PAIRINGS.map((p, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--ul);border-radius:8px;margin-bottom:5px"><div><b>${esc(p.name)}</b><div style="font-size:11px;opacity:.75">${esc(p.heading)} + ${esc(p.body)}</div></div><button type="button" class="btn sf-di-font" data-i="${i}" style="font-size:11px">Apply</button></div>`).join('') +
           '</div>' +
           '<div><h4 style="margin:4px 0 6px">Color Palette Suggestions</h4>' +
-            PALETTE_PRESETS.map((p, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid #1e293b;border-radius:8px;margin-bottom:5px"><div style="display:flex;align-items:center;gap:7px"><span style="display:inline-block;width:20px;height:20px;border-radius:5px;background:${esc(p.bg)};border:2px solid ${esc(p.ac)}"></span><span><b>${esc(p.name)}</b></span></div><button type="button" class="btn sf-di-pal" data-i="${i}" style="font-size:11px">Apply</button></div>`).join('') +
+            PALETTE_PRESETS.map((p, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--ul);border-radius:8px;margin-bottom:5px"><div style="display:flex;align-items:center;gap:7px"><span style="display:inline-block;width:20px;height:20px;border-radius:5px;background:${esc(p.bg)};border:2px solid ${esc(p.ac)}"></span><span><b>${esc(p.name)}</b></span></div><button type="button" class="btn sf-di-pal" data-i="${i}" style="font-size:11px">Apply</button></div>`).join('') +
           '</div>' +
         '</div>' +
         '<label style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px"><input type="checkbox" id="sf_di_all"> Apply chosen pairing/palette to all slides</label>';
@@ -614,16 +631,16 @@
     const fontOpts = info.fonts.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
     dlg.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:16px">Global Font & Color Replace</h3><button type="button" class="btn" id="sf_gr_close">Close</button></div>' +
-      '<div style="padding:10px;border:1px solid #1e293b;border-radius:10px;margin-bottom:10px">' +
+      '<div style="padding:10px;border:1px solid var(--ul);border-radius:10px;margin-bottom:10px">' +
         '<b>Replace Font Across Entire Deck</b>' +
         '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><select id="sf_gr_f1" class="btn" style="flex:1">' + fontOpts + '</select><span>→</span><select id="sf_gr_f2" class="btn" style="flex:1">' + fontOpts + '</select><button type="button" class="btn p" id="sf_gr_fgo">Replace</button></div>' +
       '</div>' +
-      '<div style="padding:10px;border:1px solid #1e293b;border-radius:10px">' +
+      '<div style="padding:10px;border:1px solid var(--ul);border-radius:10px">' +
         '<b>Replace Hex Color Across Entire Deck</b>' +
         '<div style="font-size:11px;opacity:.75;margin:4px 0">Detected hex colors: ' + (info.colors.slice(0, 8).map((c) => `<code>${esc(c)}</code>`).join(' ') || 'none yet') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><input type="text" id="sf_gr_c1" value="' + esc(info.colors[0] || '#2d5bff') + '" style="width:96px;padding:4px 6px"><input type="color" id="sf_gr_c2" value="#10b981"><button type="button" class="btn p" id="sf_gr_cgo">Replace Color</button></div>' +
       '</div>' +
-      '<div id="sf_gr_msg" style="margin-top:8px;font-size:12px;color:#6ee7b7"></div>';
+      '<div id="sf_gr_msg" style="margin-top:8px;font-size:12px;color:inherit"></div>';
 
     q('#sf_gr_close', dlg).onclick = () => dlg.close();
     q('#sf_gr_fgo', dlg).onclick = () => {
@@ -648,11 +665,12 @@
     const list = getRecentDecks().filter((x) => x && x.name !== window.deck.name);
     const json = window.sfDocV3 ? JSON.stringify(window.sfDocV3.serialize(window.deck)) : JSON.stringify(window.deck);
     if (json.length <= 280000) {
-      list.unshift({ id: 'rec_' + Date.now(), name: window.deck.name || 'Untitled presentation', theme: window.deck.theme || 'ocean', count: window.deck.slides.length, ts: Date.now(), json: json });
+      list.unshift({ id: 'rec_' + Date.now(), name: window.deck.name || 'Untitled presentation', theme: window.deck.theme || 'white', count: window.deck.slides.length, ts: Date.now(), json: json });
       try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8))); } catch (_) {}
     }
     return list;
   }
+  window.sfRecentDecks = { list: () => getRecentDecks(), open: (it) => { const d = JSON.parse(it.json); if (window.sfDocV3) window.sfDocV3.migrate(d); try { hpush(true); } catch (_) {} window.deck = d; window.cur = 0; render(); } };
   function openRecentDialog() {
     saveCurrentToRecent();
     let dlg = q('#sf_recent_dlg');
@@ -665,7 +683,7 @@
     function draw() {
       const list = getRecentDecks();
       dlg.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:16px">Recent Presentations</h3><button type="button" class="btn" id="sf_rec_close">Close</button></div>' +
-        (list.length ? list.map((it, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #1e293b;border-radius:8px;margin-bottom:6px"><div><b>${esc(it.name)}</b><div style="font-size:11px;opacity:.75">${it.count} slides · ${esc(it.theme)} · ${new Date(it.ts).toLocaleString()}</div></div><button type="button" class="btn p sf-rec-open" data-i="${idx}">Open</button></div>`).join('') : '<div style="opacity:.7">No recent snapshots stored yet.</div>');
+        (list.length ? list.map((it, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--ul);border-radius:8px;margin-bottom:6px"><div><b>${esc(it.name)}</b><div style="font-size:11px;opacity:.75">${it.count} slides · ${esc(it.theme)} · ${new Date(it.ts).toLocaleString()}</div></div><button type="button" class="btn p sf-rec-open" data-i="${idx}">Open</button></div>`).join('') : '<div style="opacity:.7">No recent snapshots stored yet.</div>');
       q('#sf_rec_close', dlg).onclick = () => dlg.close();
       qa('.sf-rec-open', dlg).forEach((b) => {
         b.onclick = () => {
@@ -673,6 +691,7 @@
           if (item && item.json) {
             const parsed = JSON.parse(item.json);
             if (window.sfDocV3) window.sfDocV3.migrate(parsed);
+            try { hpush(true); } catch (_) {} /* Undo brings the open deck back */
             window.deck = parsed;
             window.cur = 0;
             if (typeof window.render === 'function') window.render();
@@ -811,7 +830,7 @@
     }
     const map = getShortcutMap();
     dlg.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:15px">Custom Keyboard Shortcuts</h3><button type="button" class="btn" id="sf_keys_x">Close</button></div>' +
-      '<div style="display:grid;gap:7px">' + Object.keys(SHORTCUT_ACTIONS).map((k) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(SHORTCUT_ACTIONS[k].label)}</span><input type="text" class="sf-key-inp" data-act="${k}" value="${esc(map[k] || '')}" style="width:140px;padding:4px 8px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#f8fafc"></label>`).join('') + '</div>' +
+      '<div style="display:grid;gap:7px">' + Object.keys(SHORTCUT_ACTIONS).map((k) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(SHORTCUT_ACTIONS[k].label)}</span><input type="text" class="sf-key-inp" data-act="${k}" value="${esc(map[k] || '')}" style="width:140px;padding:4px 8px;border-radius:6px;border:1px solid var(--ul);background:var(--ub);color:var(--uf)"></label>`).join('') + '</div>' +
       '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="btn" id="sf_keys_reset">Reset Defaults</button><button type="button" class="btn p" id="sf_keys_save">Save Shortcuts</button></div>';
     q('#sf_keys_x', dlg).onclick = () => dlg.close();
     qa('.sf-key-inp', dlg).forEach((inp) => inp.addEventListener('keydown', (e) => {
@@ -848,11 +867,11 @@
     dlg.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;font-size:15px">Export Presets</h3><button type="button" class="btn" id="sf_ep_x">Close</button></div>' +
       '<div style="display:grid;gap:8px">' +
-        '<button type="button" class="btn p" id="sf_ep_2x">🖼 Conference Hi-DPI PNG (2× · 1920×1080)</button>' +
+        '<button type="button" class="btn p" id="sf_ep_2x">Conference Hi-DPI PNG (2× · 1920×1080)</button>' +
         '<button type="button" class="btn" id="sf_ep_4x">🔬 4K Academic Ultra-Sharp PNG (4× · 3840×2160)</button>' +
-        '<button type="button" class="btn" id="sf_ep_pptx">📊 Editable PowerPoint (.pptx)</button>' +
-        '<button type="button" class="btn" id="sf_ep_odp">📄 OpenDocument Presentation (.odp)</button>' +
-        '<button type="button" class="btn" id="sf_ep_pdf">🖨 Portable PDF Print Handout</button>' +
+        '<button type="button" class="btn" id="sf_ep_pptx">Editable PowerPoint (.pptx)</button>' +
+        '<button type="button" class="btn" id="sf_ep_odp">OpenDocument Presentation (.odp)</button>' +
+        '<button type="button" class="btn" id="sf_ep_pdf">Portable PDF Print Handout</button>' +
       '</div>';
     q('#sf_ep_x', dlg).onclick = () => dlg.close();
     q('#sf_ep_2x', dlg).onclick = async () => { dlg.close(); if (window.sfCanvasZoom) await window.sfCanvasZoom.exportHiDpi(2); };
@@ -877,11 +896,11 @@
       b.type = 'button'; b.className = 'btn'; b.id = id; b.textContent = txt; b.title = title; b.onclick = fn;
       tools.appendChild(b);
     }
-    addBtn('sfv_intel_btn', '✨ Design Intel', 'Scan slide overflow, overlap, contrast & font pairings', openDesignIntelDialog);
-    addBtn('sfv_greplace_btn', '🔁 Font/Color Replace', 'Replace font family or hex color across entire deck', openGlobalReplaceDialog);
-    addBtn('sfv_recent_btn', '📂 Recent', 'Recent presentations history', openRecentDialog);
+    addBtn('sfv_intel_btn', 'Design Intel', 'Scan slide overflow, overlap, contrast & font pairings', openDesignIntelDialog);
+    addBtn('sfv_greplace_btn', 'Font/Color Replace', 'Replace font family or hex color across entire deck', openGlobalReplaceDialog);
+    addBtn('sfv_recent_btn', 'Recent', 'Recent presentations history', openRecentDialog);
     addBtn('sfv_keys_btn', '⌨ Shortcuts', 'Customize keyboard shortcuts', openShortcutsDialog);
-    addBtn('sfv_expre_btn', '📦 Export Presets', 'Export presets (2x/4x Hi-DPI PNG, PPTX, ODP, PDF)', openExportPresetsDialog);
+    addBtn('sfv_expre_btn', 'Export Presets', 'Export presets (2x/4x Hi-DPI PNG, PPTX, ODP, PDF)', openExportPresetsDialog);
 
     try {
       const rb = window.sfRibbon;

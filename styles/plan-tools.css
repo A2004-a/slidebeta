@@ -269,8 +269,8 @@ body.sf-p09-pick #frame{cursor:crosshair!important}
 :root[data-uit="hcl"]{--ui:#fff;--uf:#000;--ub:#fff;--ul:#000;--up:#0033cc;--bg2:#fff;--tx:#000}
 :root[data-uit="hcd"]{--ui:#000;--uf:#fff;--ub:#000;--ul:#fff;--up:#ffe14d;--bg2:#000;--tx:#fff}
 html[data-uit="hcl"] .btn,html[data-uit="hcd"] .btn,html[data-uit="hcl"] select,html[data-uit="hcd"] select{border:2px solid var(--ul)!important;opacity:1!important}
-html[data-uit="hcl"] .btn.p,html[data-uit="hcl"] #cbt,html[data-uit="hcl"] #play{background:#0033cc!important;color:#fff!important;border-color:#000!important}
-html[data-uit="hcd"] .btn.p,html[data-uit="hcd"] #cbt,html[data-uit="hcd"] #play{background:#ffe14d!important;color:#000!important;border-color:#fff!important}
+html[data-uit="hcl"] .btn.p,html[data-uit="hcl"] #play{background:#0033cc!important;color:#fff!important;border-color:#000!important}
+html[data-uit="hcd"] .btn.p,html[data-uit="hcd"] #play{background:#ffe14d!important;color:#000!important;border-color:#fff!important}
 html[data-uit="hcl"] .btn:disabled,html[data-uit="hcd"] .btn:disabled{opacity:.55!important}
 html[data-uit^="hc"] *{text-shadow:none!important}
 html[data-uit^="hc"] #side .item,html[data-uit^="hc"] #side .item *{opacity:1}

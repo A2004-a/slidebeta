@@ -58,11 +58,12 @@ window.SFW=960;window.SFH=540;
 /* JS#005 (L60-71) */
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    if (window.location.protocol.startsWith('http') && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+    /* visit counting is for the public website only: never on this computer (the window an agent opens is one), and never before the page is ready */
+    if (window.location.protocol.startsWith('http') && !/^(localhost|127\.|0\.0\.0\.0|\[?::1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(local|localhost|test)$/.test(location.hostname) && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
       var _gtagScript = document.createElement('script');
       _gtagScript.async = true;
       _gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-WL5CP12C7Z';
-      document.head.appendChild(_gtagScript);
+      window.addEventListener('load', function () { setTimeout(function () { document.head.appendChild(_gtagScript); }, 0); });
       gtag('js', new Date());
       gtag('config', 'G-WL5CP12C7Z');
     }

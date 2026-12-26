@@ -3,7 +3,7 @@ import { registerAllTools } from '../mcp/tools-registry.js';
 import { registerAllResources } from '../mcp/resources-registry.js';
 import { registerAllPrompts } from '../mcp/prompts-registry.js';
 
-export function createSlideBetaMcpInstance({ service, gateway, tx, transportName, getAuthContext, syncExternalBeforeRead, notifyMutation }) {
+export function createSlideBetaMcpInstance({ service, gateway, tx, transportName, getAuthContext, syncExternalBeforeRead, notifyMutation, link, openEditor, toolset }) {
   const server = new McpServer(
     {
       name: 'slidebeta-presentation-mcp',
@@ -17,7 +17,14 @@ export function createSlideBetaMcpInstance({ service, gateway, tx, transportName
         logging: {}
       },
       instructions:
-        'SlideBeta v0.0.1 Presentation Studio MCP Server. Use tools to create, edit, format, chart, animate, validate, audit health, undo/redo, batch-edit, and export presentations (960x540 canvas). Read presentation://current resources before modifying existing decks.'
+        [
+          'SlideBeta is a presentation editor. Slides are a 960×540 canvas; slide indexes start at 0 and most tools also take a slide_id.',
+          'To make slides, call create_slides_from_json once with an outline instead of many single edits.',
+          'If the user has SlideBeta open, these tools work on the deck they are looking at and changes appear at once. get_editor_status shows their current slide and selection; open_editor opens a window.',
+          'After changing a design, use capture_slides to look at the result and fix anything that overlaps or is cut off.',
+          'Anything without its own tool can be done with run_editor_command (every ribbon command), run_editor_action, or patch_presentation_json.',
+          'Deleting tools need confirm: true. Ask the user before deleting something they made.'
+        ].join('\n')
     }
   );
 
@@ -30,6 +37,9 @@ export function createSlideBetaMcpInstance({ service, gateway, tx, transportName
     transportName,
     getAuthContext,
     syncExternalBeforeRead,
+    link,
+    openEditor,
+    toolset,
     notifyMutation: async (info) => {
       if (resourcesHandle) {
         await resourcesHandle.emitChanged('presentation://current');
@@ -44,7 +54,8 @@ export function createSlideBetaMcpInstance({ service, gateway, tx, transportName
     service,
     gateway,
     getAuthContext,
-    syncExternalBeforeRead
+    syncExternalBeforeRead,
+    link
   });
 
   const promptNames = registerAllPrompts(server, {

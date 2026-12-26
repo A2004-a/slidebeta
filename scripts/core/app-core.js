@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
-var deck={name:'Untitled presentation',theme:'ocean',slides:[{h:'<div class="s"></div>'}]},cur=0,pi=0,sel=null;
+var deck={name:'Untitled presentation',theme:'white',slides:[{h:'<div class="s"></div>'}]},cur=0,pi=0,sel=null;
 const sfOldSample=d=>!!(d&&d.name==='Untitled presentation'&&Array.isArray(d.slides)&&d.slides.length===4&&/Presentation title: state the main point/.test(d.slides[0].h)&&/Action title: say the conclusion/.test(d.slides[1].h)&&/Results at a glance/.test(d.slides[2].h));
-try{const d=JSON.parse(localStorage.getItem('slidebeta-deck')||'null');if(d&&Array.isArray(d.slides)&&d.slides.length&&d.slides.every(x=>x&&typeof x.h==='string')&&!sfOldSample(d))deck=d}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('slidebeta-deck')||'null');if(d&&Array.isArray(d.slides)&&d.slides.length&&d.slides.every(x=>x&&typeof x.h==='string')&&!sfOldSample(d))deck=d;/* an untouched blank deck from before white was the default */if(deck.theme==='ocean'&&deck.name==='Untitled presentation'&&deck.slides.length===1&&!deck.cfg&&/^<div class="s"[^>]*>\s*<\/div>$/.test(deck.slides[0].h))deck.theme='white'}catch(e){}
 let saveOK=true,wt=0;
 const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('slidebeta',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('k'))r.result.createObjectStore('k')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const idbPut=t=>idb().then(d=>new Promise((ok,no)=>{const x=d.transaction('k','readwrite');x.objectStore('k').put(t,'deck');x.oncomplete=()=>{d.close();ok()};x.onerror=x.onabort=()=>{d.close();no(x.error)}}));
@@ -9,7 +9,7 @@ const idbGet=()=>idb().then(d=>new Promise((ok,no)=>{const q=d.transaction('k').
 let _lsBad=0;function flushSave(){_fc();clearTimeout(wt);wt=0;deck.ts=Date.now();const t=JSON.stringify(deck);if(window.sfDoc&&window.sfDoc.writeRecovery)window.sfDoc.writeRecovery(t);window.__sfSaved=t;let ls=true;if(_lsBad&&Date.now()-_lsBad<60000){ls=false}else{try{localStorage.setItem('slidebeta-deck',t);_lsBad=0}catch(e){ls=false;_lsBad=Date.now()}}
  saveOK=ls;const chip=document.getElementById('chip');
  if(ls&&chip&&chip.textContent&&chip.textContent.includes('NOT saved'))chip.textContent='Saved locally';
- idbPut(t).then(()=>{if(!ls){saveOK=true;if(chip)chip.textContent='Saved in the browser database (large deck)'}}).catch(()=>{if(!ls){saveOK=false;if(chip)chip.textContent='⚠ NOT saved (storage full) – use Save project'}})}
+ idbPut(t).then(()=>{if(!ls){saveOK=true;if(chip)chip.textContent='Saved in the browser database (large deck)'}}).catch(()=>{if(!ls){saveOK=false;if(chip)chip.textContent='NOT saved (storage full) – use Save project'}})}
 let _ht=0;function save(){if(window.sfCmd)window.sfCmd.setDirty(true);clearTimeout(_ht);_ht=setTimeout(()=>{_ht=0;hpush()},900);clearTimeout(wt);wt=setTimeout(flushSave,2500)}
 addEventListener('pagehide',()=>flushSave());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
 const _PC=new Map();const plain=h=>{let v=_PC.get(h);if(v!==undefined)return v;v=h.replace(/ contenteditable="true"/g,'');if(_PC.size>400)_PC.clear();_PC.set(h,v);return v};
@@ -125,7 +125,7 @@ $('#frame').addEventListener('pointerdown',e=>{
   try{sh.setPointerCapture(e.pointerId)}catch(_){}
   return;
  }
- const f=e.target.closest('.fx');if(!f||!f.classList.contains('sel'))return;
+ const f=e.target.closest('.fx');if(!f||!f.classList.contains('sel')||document.body.classList.contains('sf-dm-clean'))return; /* direct-manip.js moves and resizes objects */
  const r=f.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,m=(x>r.width-30&&y>r.height-30)?'r':(y<26||f.querySelector('img'))?'m':null;if(!m)return;
  e.preventDefault();dr={f,m,x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,w:f.offsetWidth,h:f.offsetHeight,k:$('#frame').clientWidth/SFW*(+$('#frame').style.zoom||1)}});
 addEventListener('pointermove',e=>{
@@ -166,10 +166,17 @@ $('#dupi').onclick=()=>{if(!sel)return;const o=sel;o.classList.remove('sel');con
  else{const x=(+o.dataset.x||0)+20,y=(+o.dataset.y||0)+20;c.dataset.x=x;c.style.transform=`translate(${x}px,${y}px) scale(${o.dataset.z||1})`}
  o.after(c);sel=null;prep();pick(c);commit()};
 let H=[],hi=-1,UN=false,lt=0,hL=0;
-const hs=()=>JSON.stringify([deck.slides,deck.theme,deck.cfg||null,deck.tr||'',deck.foot||'',!!deck.num,deck.name||'',deck.master||null,deck.sec||deck.sections||null,deck.customShows||null,deck.logo||null,deck.brand||null,deck.auto||0,!!deck.useT,deck.target||0,!!deck.loop]);
-function hpush(forceDistinct){if(UN)return;const v=hs();if(H[hi]===v)return;const n=Date.now();
+const hs=()=>JSON.stringify([deck.slides,deck.theme,deck.cfg||null,deck.tr||'',deck.foot||'',!!deck.num,deck.name||'',deck.master||null,deck.sec||deck.sections||null,deck.customShows||null,deck.logo||null,deck.brand||null,deck.auto||0,!!deck.useT,deck.target||0,!!deck.loop,deck.show||null]);
+let _tv=null;
+function hpush(forceDistinct){if(UN)return;const v=hs();if(H[hi]===v)return;if(v===_tv){H[hi]=v;_tv=null;return}_tv=null;const n=Date.now();
  const L=deck.slides.length;if(!forceDistinct&&n-lt<700&&hi>0&&hi===H.length-1&&L===hL)H[hi]=v;else{H=H.slice(0,hi+1);H.push(v);if(H.length>60)H.shift();let tot=H.reduce((a,x)=>a+x.length,0);while(H.length>5&&tot>30e6){tot-=H.shift().length}hi=H.length-1}lt=n;hL=deck.slides.length}
-function undo(d){_fc();if(_ht){clearTimeout(_ht);_ht=0;hpush()}const n=hi+d;if(n<0||n>=H.length)return;hi=n;const st=JSON.parse(H[n]);const [sl,th,cf,tr0,ft0,nm0,dname,mast,secs,cshows,dlogo,dbrand,dauto,duseT,dtarg,dloop]=st;deck.slides=sl;deck.theme=th;if(cf)deck.cfg=cf;else delete deck.cfg;deck.tr=tr0||'';deck.foot=ft0||'';deck.num=!!nm0;if(dname!=null)deck.name=dname;if(mast)deck.master=mast;else delete deck.master;if(secs){if(deck.sections!==undefined)deck.sections=secs;else deck.sec=secs}else{delete deck.sec;delete deck.sections}if(cshows)deck.customShows=cshows;else delete deck.customShows;if(dlogo)deck.logo=dlogo;else delete deck.logo;if(dbrand)deck.brand=dbrand;else delete deck.brand;deck.auto=dauto||0;deck.useT=!!duseT;deck.target=dtarg||0;deck.loop=!!dloop;cur=Math.min(cur,sl.length-1);UN=true;render();UN=false}
+function undo(d){_fc();if(_ht){clearTimeout(_ht);_ht=0;hpush()}const n=hi+d;if(n<0||n>=H.length)return;hi=n;const st=JSON.parse(H[n]);const [sl,th,cf,tr0,ft0,nm0,dname,mast,secs,cshows,dlogo,dbrand,dauto,duseT,dtarg,dloop,dshow]=st;deck.slides=sl;deck.theme=th;if(cf)deck.cfg=cf;else delete deck.cfg;deck.tr=tr0||'';deck.foot=ft0||'';deck.num=!!nm0;if(dname!=null)deck.name=dname;if(mast)deck.master=mast;else delete deck.master;if(secs){if(deck.sections!==undefined)deck.sections=secs;else deck.sec=secs}else{delete deck.sec;delete deck.sections}if(cshows)deck.customShows=cshows;else delete deck.customShows;if(dlogo)deck.logo=dlogo;else delete deck.logo;if(dbrand)deck.brand=dbrand;else delete deck.brand;deck.auto=dauto||0;deck.useT=!!duseT;deck.target=dtarg||0;deck.loop=!!dloop;if(dshow)deck.show=dshow;else delete deck.show;cur=Math.min(cur,sl.length-1);UN=true;render();
+ /* drawing can tidy a slide: remember what that looks like, so saving it later is not taken for a new step (undo would stop here) */
+ try{const s=deck.slides[cur],h=s.h;s.h=snap();_tv=hs();s.h=h}catch(e){_tv=null}UN=false}
+/* every click, drag or shortcut starts its own undo step; only typing is gathered into one */
+function hstep(){if(UN)return;if(_ht){clearTimeout(_ht);_ht=0;hpush(true)}lt=0}
+['pointerdown','click','drop'].forEach(t=>addEventListener(t,hstep,true));
+addEventListener('keydown',e=>{if(!e.isComposing&&!/^(Shift|Control|Alt|Meta)$/.test(e.key)&&(e.metaKey||e.ctrlKey||e.altKey||/^(Delete|F\d+)$/.test(e.key)&&!(e.target.isContentEditable&&e.key==='Delete')))hstep()},true);
 window.sfUndoPush=hpush;window.sfUndoStep=undo;
 window.sfUndoInfo=()=>({hi,len:H.length,canUndo:hi>0||!!_ht,canRedo:hi<H.length-1});
 window.sfUndoJump=idx=>{const d=idx-hi;if(d!==0&&idx>=0&&idx<H.length)undo(d)};
@@ -188,7 +195,7 @@ $('#cH').onclick=()=>{if(sel&&sel.classList.contains('fx')){sel.style.left=(960-
 $('#cV').onclick=()=>{if(sel&&sel.classList.contains('fx')){sel.style.top=(540-sel.offsetHeight)/2+'px';commit()}else if(sel){sel.dataset.y=0;sel.style.transform=`translate(${+sel.dataset.x||0}px,0px) scale(${+sel.dataset.z||1})`;commit();hpos()}};
 $('#tr').onchange=e=>{deck.tr=e.target.value;save()};
 function hpos(){const h=$('#hd'),x=$('#hx');if(!sel||!sel.isConnected||!(sel.closest&&sel.closest('#frame'))){if(h)h.style.display='none';if(x)x.style.display='none';const rzp=$('#rzp'),rzg=$('#rzg');if(rzp)rzp.style.display='none';if(rzg)rzg.style.display='none';if(typeof window.sfPlaceToolbar==='function'){window.sfPlaceToolbar()}else{const bar=$('#sfx'),hs=$('#sfh_s'),hr=$('#sfh_r');if(bar)bar.classList.remove('on');if(hs)hs.classList.remove('on');if(hr)hr.classList.remove('on')}return}const r=sel.getBoundingClientRect(),b=$('#stagebox').getBoundingClientRect();if(h){h.style.display='flex';h.style.left=Math.max(0,r.left-b.left-8)+'px';h.style.top=Math.max(0,r.top-b.top-8)+'px'}if(x){x.style.display='flex';x.style.left=Math.min(b.width-34,Math.max(0,r.right-b.left-17))+'px';x.style.top=Math.max(0,r.top-b.top-17)+'px'}if(typeof window.sfPlaceToolbar==='function')window.sfPlaceToolbar()}
-document.addEventListener('pointerdown',e=>{if(!sel)return;if(e.target.closest('#frame'))return;if(e.target.closest('#hd,#hx,#sfh_s,#sfh_r,#sfx,#rzp,#rzg,#paint,#tools,#tb,#fmt,#tg,#chat,#sfag,dialog,button,input,select,textarea,.btn,#sf_ctx_menu'))return;deselect()});
+document.addEventListener('pointerdown',e=>{if(!sel)return;if(e.target.closest('#frame'))return;if(e.target.closest('#hd,#hx,#sfh_s,#sfh_r,#sfx,#rzp,#rzg,#paint,#tools,#tb,#fmt,#tg,dialog,button,input,select,textarea,.btn,#sf_ctx_menu'))return;deselect()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)deselect()});
 const hd=$('#hd');let hg=null;
 hd.addEventListener('pointerdown',e=>{if(!sel)return;e.preventDefault();hd.setPointerCapture(e.pointerId);hg={fx:sel.classList.contains('fx'),x:e.clientX,y:e.clientY,l:sel.offsetLeft,t:sel.offsetTop,ox:+sel.dataset.x||0,oy:+sel.dataset.y||0,k:$('#frame').clientWidth/SFW*(+$('#frame').style.zoom||1)}});
@@ -213,12 +220,12 @@ $('#frame').addEventListener('contextmenu',e=>{
  sfMenu=document.createElement('div');sfMenu.id='sf_ctx_menu';
  sfMenu.style.cssText='position:fixed;z-index:99999;background:var(--ub,#fff);color:var(--uf,#161a26);border:1px solid var(--ul,#d5dae6);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.25);padding:6px;min-width:185px;font:13px/1.3 system-ui,sans-serif;user-select:none;backdrop-filter:blur(10px);';
  const acts=[
-  {t:'🗑 Delete '+name,a:()=>$('#rmx').click(),d:true},
+  {t:'Delete '+name,a:()=>$('#rmx').click(),d:true},
   {s:1},
-  {t:'📄 Duplicate',a:()=>$('#dupi').click()},
-  {t:'🎨 Edit Color / Fill',a:()=>{const p=$('#paint');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});$('#c1').click()}},
-  {t:'⬆ Bring to Front',a:()=>$('#fr').click()},
-  {t:'⬇ Send to Back',a:()=>$('#bk').click()},
+  {t:'Duplicate',a:()=>$('#dupi').click()},
+  {t:'Edit Color / Fill',a:()=>{const p=$('#paint');if(p)p.scrollIntoView({behavior:'smooth',block:'nearest'});$('#c1').click()}},
+  {t:'Bring to Front',a:()=>$('#fr').click()},
+  {t:'Send to Back',a:()=>$('#bk').click()},
   {t:'↔ Center Horizontally',a:()=>$('#cH').click()},
   {t:'↺ Reset Position',a:()=>{if(sel){delete sel.dataset.x;delete sel.dataset.y;delete sel.dataset.z;sel.style.transform='';sel.style.translate='';commit();hpos()}}}
  ];
@@ -261,6 +268,29 @@ function sfAsk(title,msg,opts){return new Promise(res=>{
  const c=document.createElement('button');c.className='btn';c.textContent='Cancel';c.onclick=()=>d.close();box.appendChild(c);
  d.addEventListener('close',()=>{d.remove();res(out)});
  document.body.appendChild(d);d.showModal();box.firstChild.focus()})}
+/* The app's own versions of prompt() and confirm(). Agents and scripts that replace those two still answer them. */
+/* a template as written, without measuring it (measuring hundreds of them takes seconds) */
+function sfRawTpl(k){const p=window.__peek;window.__peek=true;try{return T[k].h}finally{window.__peek=p}}
+/* does a list of jobs a few at a time, so previews never hold up a click; starting a new list for the same key drops the old one */
+const sfBatchN={};function sfBatch(key,jobs){const id=sfBatchN[key]=(sfBatchN[key]||0)+1;let i=0;const go=()=>{if(sfBatchN[key]!==id)return;const t=performance.now();while(i<jobs.length&&performance.now()-t<14)jobs[i++]();if(i<jobs.length)setTimeout(go,0)};go()}
+function toast(m){m=[].concat(m).join(' ');if(window.sfToast)window.sfToast(m);else{const s=$('#stat');if(s)s.textContent=m}}
+let sfAskQ=Promise.resolve();
+function sfBox(msg,def,yes,no){const run=()=>new Promise(res=>{
+ const t=String(msg),cut=t.search(/\n|[a-z”"]{3}\. |[?:](?=\s|$)|\s\(/),head=(cut>0&&cut<90?t.slice(0,/[a-z”"]/.test(t[cut])?cut+3:cut+(t[cut]==='?'?1:0)):t.length<90?t:'').trim(),rest=(head?t.slice(head.length):t).replace(/^[\s:.]+/,'').replace(/^\(([^()]*)\):?$/,(m,x)=>x[0].toUpperCase()+x.slice(1)).replace(/:$/,'').trim();
+ const S=getSelection(),rg=S.rangeCount?S.getRangeAt(0).cloneRange():null,was=document.activeElement,d=document.createElement('dialog'),ask=def!==undefined,big=ask&&/paste|csv|spreadsheet/i.test(t)&&!/link|url/i.test(t);
+ d.className='sfask sfbox';d.setAttribute('aria-label',head||'Question');
+ d.innerHTML='<form method="dialog"><b class="h"></b><p></p>'+(ask?big?'<textarea rows="6"></textarea>':'<input type="text" autocomplete="off">':'')+'<div class="sfbf"><button type="button" class="btn n"></button><button type="submit" class="btn p"></button></div></form>';
+ const h=d.querySelector('.h'),p=d.querySelector('p'),i=d.querySelector('input,textarea'),n=d.querySelector('.n'),y=d.querySelector('.p');let out=ask?null:no?null:false;
+ h.textContent=head;h.hidden=!head;p.textContent=rest;p.hidden=!rest;if(i){i.value=def==null?'':def;i.setAttribute('aria-label',head||t)}
+ const verb=(t.match(/^(Delete|Replace|Open|Restore|Reset|Reverse|Remove|Add|Discard|Apply|Start|Insert)\b/)||[])[1];y.textContent=yes||(ask?'OK':verb||'OK');n.textContent=no||'Cancel';if(/^(Delete|Discard)/.test(verb||''))y.classList.add('bad');
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();out=ask?i.value:true;d.close()};n.onclick=()=>{if(no)out=false;d.close()};
+ d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&big&&(e.metaKey||e.ctrlKey))y.click()});d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('close',()=>{d.remove();try{if(was&&was.isConnected&&was!==document.body)was.focus({preventScroll:true});if(rg&&rg.startContainer.isConnected){S.removeAllRanges();S.addRange(rg)}}catch(_){}res(out)});
+ document.body.appendChild(d);d.showModal();if(i){i.focus();i.select()}else y.focus()});
+ const r=sfAskQ.then(run);sfAskQ=r.catch(()=>{});return r}
+const sfNat=f=>/\[native code\]/.test(Function.prototype.toString.call(f));
+function sfPrompt(msg,def){return sfNat(window.prompt)?sfBox(msg,def==null?'':def):Promise.resolve(window.prompt(msg,def))}
+function sfConfirm(msg,yes,no){return sfNat(window.confirm)?sfBox(msg,undefined,yes,no):Promise.resolve(window.confirm(msg))}
 $('#grid').onclick=async e=>{const b=e.target.closest('.tc');if(!b)return;let gt=null,how='add';
  try{const r=JSON.parse(localStorage.getItem('slidebeta-recent')||'[]').filter(x=>x!==b.dataset.k);r.unshift(b.dataset.k);localStorage.setItem('slidebeta-recent',JSON.stringify(r.slice(0,12)))}catch(_){}
  {const tk=T[b.dataset.k],ks=tk.deck||[b.dataset.k],th=deck.slides[cur].th;let rep=null;
@@ -272,18 +302,18 @@ $('#grid').onclick=async e=>{const b=e.target.closest('.tc');if(!b)return;let gt
     if(how==='replace'){deck.slides.splice(0,deck.slides.length,...ns);if(tk.deckTheme)deck.theme=tk.deckTheme;gt=0}
     else deck.slides.splice(cur+1,0,...ns);
     $('#gal').classList.remove('on');go(gt!=null?gt:cur+1);
-    try{toast(['⭐ Applied template: '+tk.n])}catch(_){}
+    try{toast(['Applied template: '+tk.n])}catch(_){}
     return;
   }else{
     const ns=[{h:tk.h,...(tk.sn?{n:tk.sn}:{}),...(tk.th?{th:tk.th}:(th?{th}:{}))}];
     deck.slides.splice(cur+1,0,...ns);
     $('#gal').classList.remove('on');go(cur+1);
-    try{toast(['⭐ Inserted template: '+tk.n])}catch(_){}
+    try{toast(['Inserted template: '+tk.n])}catch(_){}
     return;
   }
  }
  if(tk.deck&&deck.slides.length){how=await sfAsk('Insert this set of templates','Your deck already has '+deck.slides.length+' slide'+(deck.slides.length>1?'s':'')+'. What should happen to them?',[['replace','Replace all my slides','The set becomes the whole deck (Undo brings the old slides back)'],['add','Keep my slides and add this set','Adds the set after slide '+(cur+1)]]);if(!how)return}
- if(tk.deck){const A=prompt((tk.pa||'Your name (or team name), class and teacher, for example  Ali K. · Grade 8 · Mr. Shah, Science')+'\n(Cancel or leave empty to keep the sample)','');const B=prompt((tk.pb||'Your project title')+'\n(Cancel or leave empty to keep the sample)','');const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').trim();
+ if(tk.deck){const A=(await sfPrompt((tk.pa||'Your name (or team name), class and teacher, for example  Ali K. · Grade 8 · Mr. Shah, Science')+'\n(Cancel or leave empty to keep the sample)',''));const B=(await sfPrompt((tk.pb||'Your project title')+'\n(Cancel or leave empty to keep the sample)',''));const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').trim();
   rep=[];if(A&&A.trim()){rep.push([tk.by,x(A)]);const f=A.trim().split(/[\s·,]+/)[0];if(f)rep.push(['I am '+tk.nm,'I am '+x(f)])}if(B&&B.trim())rep.push([tk.tt,x(B)])}
  const ap=s=>{s=(tk.sub||[]).reduce((r,[a,c])=>r.split(a).join(c),s);return rep?rep.reduce((r,[a,c])=>r.split(a).join(c),s):s};
  const ns=ks.map((k,i)=>{const nn=(tk.gn&&tk.gn[i])||T[k].sn;return {h:ap(T[k].h),...(nn?{n:ap(nn)}:{}),...(th?{th}:{})}});if(how==='replace'){deck.slides.splice(0,deck.slides.length,...ns);gt=0}else deck.slides.splice(cur+1,0,...ns)}$('#gal').classList.remove('on');go(gt!=null?gt:cur+1)};
@@ -330,19 +360,27 @@ window.sfClean=h=>{const t=document.createElement('template');t.innerHTML=String
   if(k.startsWith('on')||(/^(href|src|xlink:href|action|formaction|data|poster)$/.test(k)&&/^(javascript|vbscript|data:text\/html)/.test(v))||(k==='style'&&/(expression\s*\(|javascript\s*:|@import\b)/i.test(v))){n.removeAttribute(a.name)}})});
  if(window.sfDoc&&window.sfDoc.ensureIds)window.sfDoc.ensureIds(t.content,true);
  return t.innerHTML};
+/* slide master, layouts, sections, custom shows and file details: cleaned like the slides, because projects can come from anyone */
+window.sfRestoreExtras=(to,d)=>{
+ const cl=(v,n)=>{if(n>12)return null;if(typeof v==='string')return /</.test(v)?sfClean(v):v.replace(/(expression\s*\(|javascript\s*:|@import\b)/gi,'');if(Array.isArray(v))return v.map(x=>cl(x,n+1));if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))if(k!=='__proto__')o[k]=cl(v[k],n+1);return o}return v};
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),arr=v=>Array.isArray(v)&&v.length;
+ if(obj(d.master))to.master=cl(d.master,0);
+ for(const k of['masters','layouts','sec','sections','customShows','assets'])if(arr(d[k])||(k==='sec'||k==='sections')&&obj(d[k]))to[k]=cl(d[k],0);
+ if(obj(d.meta))to.meta=cl(d.meta,0);
+};
 $('#pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.slides)||!d.slides.length||d.slides.some(x=>typeof x.h!=='string'))throw 0;
- if(!confirm('Open "'+(d.name||f.name)+'"? It replaces the current deck (Undo brings it back).'))return;const id=v=>String(v==null?'':v).replace(/[^\w-]/g,'');d.slides.forEach(x=>{x.h=sfClean(x.h);if(x.n!=null)x.n=String(x.n);if(x.th!=null)x.th=id(x.th);if(x.tr!=null)x.tr=id(x.tr)});deck={name:String(d.name||'Untitled presentation'),theme:id(d.theme)||'ocean',tr:id(d.tr),num:!!d.num,foot:d.foot||'',auto:+d.auto||0,useT:!!d.useT,target:+d.target||0,loop:!!d.loop,slides:d.slides};if(d.cfg&&typeof d.cfg==='object'&&!Array.isArray(d.cfg))deck.cfg=d.cfg;if(d.logo&&/^data:image\/(png|jpe?g|gif|webp);base64,[\w+\/=]+$/i.test(d.logo.src||''))deck.logo={src:d.logo.src,pos:/^(tl|tr|bl|br)$/.test(d.logo.pos)?d.logo.pos:'tr',w:Math.max(30,Math.min(300,+d.logo.w||110)),first:!!d.logo.first};try{deck.brand=SFB.clean(d.brand)||undefined;if(!deck.brand)delete deck.brand}catch(_){}cur=0;render()}catch(x){alert('Not a valid SlideBeta project file.')}};
+ if(!(window.sfFiles&&sfFiles.skipConfirm())&&!(await sfConfirm('Open "'+(d.name||f.name)+'"? It replaces the current deck (Undo brings it back).')))return;const id=v=>String(v==null?'':v).replace(/[^\w-]/g,'');d.slides.forEach(x=>{x.h=sfClean(x.h);if(x.n!=null)x.n=String(x.n);if(x.th!=null)x.th=id(x.th);if(x.tr!=null)x.tr=id(x.tr)});deck={name:String(d.name||'Untitled presentation'),theme:id(d.theme)||'ocean',tr:id(d.tr),num:!!d.num,foot:d.foot||'',auto:+d.auto||0,useT:!!d.useT,target:+d.target||0,loop:!!d.loop,slides:d.slides};if(d.cfg&&typeof d.cfg==='object'&&!Array.isArray(d.cfg))deck.cfg=d.cfg;if(d.logo&&/^data:image\/(png|jpe?g|gif|webp);base64,[\w+\/=]+$/i.test(d.logo.src||''))deck.logo={src:d.logo.src,pos:/^(tl|tr|bl|br)$/.test(d.logo.pos)?d.logo.pos:'tr',w:Math.max(30,Math.min(300,+d.logo.w||110)),first:!!d.logo.first};try{sfRestoreExtras(deck,d)}catch(_){}try{deck.brand=SFB.clean(d.brand)||undefined;if(!deck.brand)delete deck.brand}catch(_){}cur=0;render()}catch(x){alert('Not a valid SlideBeta project file.')}};
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 const fname=()=>sfSafeName(deck.name);
 /* ===== everything-editable extras ===== */
 const selOK=()=>{if(!sel||!sel.isConnected){alert('Tap an item on the slide first.');return false}return true};
 $('#ew').oninput=e=>{if(sel){sel.style.width=e.target.value+'%';sel.style.maxWidth='none';sel.style.flex='none';commit()}};
 $('#eh').oninput=e=>{if(sel){sel.style.height=e.target.value+'%';commit()}};
-$('#val').onclick=()=>{if(!selOK())return;
+$('#val').onclick=async ()=>{if(!selOK())return;
  const pg=sel.matches('.pg')?sel.firstElementChild:(sel.closest('.pg i')||sel.querySelector('.pg>i')),bar=sel.closest('.bars>div'),dn=sel.closest('.donut')||sel.querySelector('.donut');
- if(pg){const v=prompt('Progress (0-100):',parseInt(pg.style.width)||50);if(v!==null){pg.style.width=Math.max(0,Math.min(100,+v||0))+'%';commit()}}
- else if(bar){const v=prompt('Bar height (0-100 %):',parseInt(bar.style.height)||50);if(v!==null){bar.style.height=Math.max(2,Math.min(100,+v||0))+'%';commit()}}
- else if(dn){const v=prompt('Donut fill (0-100 %):',72);if(v!==null){dn.style.background=`conic-gradient(var(--ac) 0 ${Math.max(0,Math.min(100,+v||0))}%,var(--cd) 0)`;commit()}}
+ if(pg){const v=(await sfPrompt('Progress (0-100):',parseInt(pg.style.width)||50));if(v!==null){pg.style.width=Math.max(0,Math.min(100,+v||0))+'%';commit()}}
+ else if(bar){const v=(await sfPrompt('Bar height (0-100 %):',parseInt(bar.style.height)||50));if(v!==null){bar.style.height=Math.max(2,Math.min(100,+v||0))+'%';commit()}}
+ else if(dn){const v=(await sfPrompt('Donut fill (0-100 %):',72));if(v!==null){dn.style.background=`conic-gradient(var(--ac) 0 ${Math.max(0,Math.min(100,+v||0))}%,var(--cd) 0)`;commit()}}
  else alert('Select a progress bar, a chart bar or a donut, then tap Set value.');
 };
 const tbl=()=>{if(!selOK())return null;const t=sel.closest('table')||sel.querySelector('table');if(!t)alert('Select a table (or a cell in it) first.');return t};
@@ -368,7 +406,7 @@ $('#sws').onclick=e=>{const b=e.target.closest('[data-c2]');if(!b)return;const c
  if(hasTxt())document.execCommand('foreColor',false,c);else{const t=tgt();if(!t)return;if(t.dataset.shape)t.style.color=c;else{t.style.filter='none';t.style.background=c}}commit()};
 /* ===== 28 themes, per-slide theme ===== */
 const XT=[
-['sunset','Sunset','linear-gradient(135deg,#ff512f,#dd2476)','#ffffff','#ffe29f','#ffffff','#ffffff22'],
+['sunset','Sunset','linear-gradient(135deg,#e42500,#dc2275)','#ffffff','#ffe29f','#ffffff','#ffffff22'],
 ['forest','Forest','linear-gradient(135deg,#0b3d2e,#1e6f4f)','#f0fff4','#9be564','#ffd166','#ffffff18'],
 ['lavender','Lavender','#f3ecff','#2a1f4d','#7c4dff','#ff7eb6','#7c4dff14'],
 ['midnight','Midnight','linear-gradient(135deg,#0a0e27,#1a1f4d)','#eef0ff','#6c8cff','#b388ff','#ffffff14'],
@@ -381,14 +419,14 @@ const XT=[
 ['coffee','Coffee','linear-gradient(135deg,#3b2a20,#6f4e37)','#fdf6ee','#e6b17e','#f4d9b5','#ffffff16'],
 ['arctic','Arctic','linear-gradient(135deg,#e8f4fd,#cfe8fb)','#0b2a44','#0077b6','#00b4d8','#0077b614'],
 ['gold','Gold','linear-gradient(135deg,#1a1a1a,#2b2b2b)','#f8f0d8','#d4af37','#f5d76e','#ffffff12'],
-['candy','Candy','linear-gradient(135deg,#ffd6ff,#c8b6ff)','#2b1b4a','#ff4d9d','#6a5acd','#ff4d9d14'],
+['candy','Candy','linear-gradient(135deg,#ffd6ff,#c8b6ff)','#2b1b4a','#c2185b','#6a5acd','#ff4d9d14'],
 ['emerald','Emerald','linear-gradient(135deg,#053b2c,#0a7a5a)','#ecfff7','#5eead4','#fde047','#ffffff16'],
 ['royal','Royal','linear-gradient(135deg,#1b1464,#3b2fa1)','#f3f0ff','#ffd166','#ff8fab','#ffffff16'],
 ['peach','Peach','linear-gradient(135deg,#fff1e6,#ffd9c0)','#4a2412','#ff6b35','#e63946','#ff6b3514'],
 ['graphite','Graphite','#17181c','#e9e9ee','#8ab4f8','#f28b82','#ffffff10'],
 ['lime','Lime','#f6ffe0','#1c2b00','#65a30d','#0ea5e9','#65a30d14'],
 ['ruby','Ruby','linear-gradient(135deg,#1c0510,#5c0f2e)','#fff0f6','#ff6b9a','#ffd6e7','#ffffff14'],
-['sky','Sky','linear-gradient(135deg,#4facfe,#00c6fb)','#ffffff','#ffe66d','#ffffff','#ffffff22'],
+['sky','Sky','linear-gradient(135deg,#0174d9,#007e9f)','#ffffff','#ffe66d','#ffffff','#ffffff22'],
 ['aurora','Aurora','linear-gradient(135deg,#0f2027,#2c5364)','#eafffb','#5eead4','#a78bfa','#ffffff14'],
 ['cream','Cream','#fffaf0','#2b2b2b','#e07a5f','#3d405b','#e07a5f14']];
 {const st=document.createElement('style');st.textContent=XT.map(t=>`[data-th="${t[0]}"]{--bg:${t[2]};--fg:${t[3]};--ac:${t[4]};--ac2:${t[5]};--cd:${t[6]}}`).join('\n');document.head.appendChild(st);
@@ -397,4 +435,4 @@ const XT=[
 $('#sth').onchange=e=>{const v=e.target.value;if(v)deck.slides[cur].th=v;else delete deck.slides[cur].th;render()};
 /* ===== footer + slide numbers ===== */
 function ft(i){if(i<1||(!deck.num&&!deck.foot))return'';return`<div class="ftr" style="position:absolute;left:0;right:0;bottom:14px;padding:0 44px;display:flex;justify-content:space-between;font:16px system-ui,sans-serif;opacity:.6;pointer-events:none"><span>${xe(deck.foot||'')}</span><span>${deck.num?i+1:''}</span></div>`}
-$('#ftb').onclick=()=>{const f=prompt('Footer text for every slide except the first (empty = none):',deck.foot||'');if(f===null)return;deck.foot=f.trim();deck.num=confirm('Show slide numbers? (OK = yes, Cancel = no)');render()};
+$('#ftb').onclick=async ()=>{const f=(await sfPrompt('Footer text for every slide except the first (empty = none):',deck.foot||''));if(f===null)return;deck.foot=f.trim();deck.num=(await sfConfirm('Show slide numbers? (OK = yes, Cancel = no)'));render()};

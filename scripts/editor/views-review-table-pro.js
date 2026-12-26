@@ -277,7 +277,7 @@
           if (layPanel) {
             const g = document.createElement('div');
             g.className = 'g';
-            g.innerHTML = '<div class="gi"><button type="button" id="sft6_cp" title="Copy selected cells">⧉ Cells</button><button type="button" id="sft6_ps" title="Paste copied cell grid">📋 Paste cells</button></div><div class="gl">Cell clipboard</div>';
+            g.innerHTML = '<div class="gi"><button type="button" id="sft6_cp" title="Copy selected cells">⧉ Cells</button><button type="button" id="sft6_ps" title="Paste copied cell grid">Paste cells</button></div><div class="gl">Cell clipboard</div>';
             layPanel.appendChild(g);
             q('#sft6_cp', g).onclick = copyTableCells;
             q('#sft6_ps', g).onclick = () => pasteTableCells();
@@ -301,57 +301,78 @@
     // =========================================================================
     // 2. OUTLINE VIEW (TWO-WAY EDITABLE), READING VIEW, NOTES PAGE VIEW
     // =========================================================================
+    /* Body text of a slide, one line each; nested bullets are indented by two spaces. Charts, tables, diagrams and other boxes are left out. */
+    const OUT_SKIP = '.chart,svg,table,pre,code,[data-pi],[data-lite],[data-sf-smart],[data-conn-from],[data-sf-decor]';
+    function outlineBody(d) {
+      const h = d.querySelector('h1, h2, h3');
+      const lists = qa('ul, ol', d).filter((l) => !l.closest(OUT_SKIP) && !l.parentElement.closest('ul, ol'));
+      const paras = qa('p', d).filter((p) => !p.closest(OUT_SKIP) && !p.closest('li') && p.textContent.trim());
+      return { h, lists, paras };
+    }
+    function listLines(list, depth, out) {
+      [].forEach.call(list.children, (li) => {
+        if (li.matches('ul, ol')) return listLines(li, depth + 1, out);
+        const own = li.cloneNode(true); qa('ul, ol', own).forEach((x) => x.remove());
+        const t = own.textContent.replace(/\s+/g, ' ').trim(); if (t) out.push('  '.repeat(depth) + t);
+        [].forEach.call(li.children, (c) => { if (c.matches('ul, ol')) listLines(c, depth + 1, out); });
+      });
+      return out;
+    }
     function extractSlideOutline(slideHtml) {
       const d = document.createElement('div');
       d.innerHTML = slideHtml || '';
-      const h = d.querySelector('h1, h2, h3');
-      const title = h ? h.textContent.trim() : '';
-      const items = [];
-      qa('p, li', d).forEach((el) => {
-        if (h && el === h) return;
-        const t = el.textContent.trim();
-        if (t) items.push(t);
-      });
-      if (!items.length) {
-        qa('.fx', d).forEach((fx) => {
-          if (h && fx.contains(h)) return;
-          const t = fx.textContent.trim();
-          if (t && t !== title) items.push(t);
-        });
-      }
-      return { title, bulletsText: items.join('\n') };
+      const b = outlineBody(d), items = [];
+      b.paras.forEach((p) => { const c = p.cloneNode(true); qa('br', c).forEach((x) => x.replaceWith('\n')); c.textContent.split('\n').forEach((t) => { if (t.trim()) items.push(t.trim()); }); });
+      b.lists.forEach((l) => listLines(l, 0, items));
+      return { title: b.h ? b.h.textContent.trim() : '', bulletsText: items.join('\n') };
     }
+    const nestList = (lines) => {
+      const L = lines.map((l) => ({ d: Math.min(4, Math.floor(/^\s*/.exec(l.replace(/\t/g, '  '))[0].length / 2)), t: l.trim() }));
+      let out = '', depth = 0;
+      L.forEach((x, i) => {
+        const d = Math.min(x.d, i ? depth + 1 : 0);
+        if (i) { if (d > depth) out += '<ul>'; else { out += '</li>'; for (let k = depth; k > d; k--) out += '</ul></li>'; } }
+        depth = d; out += `<li>${esc(x.t)}`;
+      });
+      out += L.length ? '</li>' : ''; for (let k = depth; k > 0; k--) out += '</ul></li>';
+      return out;
+    };
 
+    /* Changes only the part that differs, so editing a title never touches bullets, charts or formatting. */
     function applyOutlineToSlide(idx, newTitle, newBullets) {
       const sl = deck && deck.slides && deck.slides[idx];
       if (!sl) return;
+      const was = extractSlideOutline(sl.h), text = String(newBullets == null ? '' : newBullets).replace(/\r/g, '');
+      const titleNew = String(newTitle || '').trim() !== was.title, bodyNew = text.trimEnd() !== was.bulletsText;
+      if (!titleNew && !bodyNew) return;
       try { if (typeof hpush === 'function') hpush(); } catch (_) {}
       const d = document.createElement('div');
       d.innerHTML = sl.h || '';
-      let h = d.querySelector('h1, h2, h3');
-      if (h) {
-        h.textContent = newTitle;
-      } else {
-        const div = document.createElement('div');
-        div.className = 'fx';
-        div.style.cssText = 'left:60px;top:40px;width:840px';
-        div.innerHTML = `<h1 contenteditable="true">${esc(newTitle)}</h1>`;
-        d.prepend(div);
+      const b = outlineBody(d);
+      if (titleNew) {
+        if (b.h) b.h.textContent = newTitle;
+        else {
+          const div = document.createElement('div');
+          div.className = 'fx';
+          div.style.cssText = 'left:60px;top:40px;width:840px';
+          div.innerHTML = `<h1 contenteditable="true">${esc(newTitle)}</h1>`;
+          d.prepend(div);
+        }
       }
-      const lines = String(newBullets || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const list = d.querySelector('ul, ol');
-      if (list) {
-        list.innerHTML = lines.map((l) => `<li>${esc(l)}</li>`).join('');
-      } else {
-        const bodyPs = qa('p', d).filter((p) => p !== h);
-        if (bodyPs.length) {
-          bodyPs[0].innerHTML = lines.map((l) => esc(l)).join('<br>');
-          bodyPs.slice(1).forEach((p) => p.remove());
+      if (bodyNew) {
+        const lines = text.split('\n').filter((l) => l.trim());
+        const parts = b.paras.map((p) => { const c = p.cloneNode(true); qa('br', c).forEach((x) => x.replaceWith('\n')); return c.textContent.split('\n').filter((t) => t.trim()).length; });
+        if (b.lists.length) {
+          /* the first lines belong to the paragraphs above the list, the rest to the list */
+          let at = 0; b.paras.forEach((p, i) => { const L = lines.slice(at, at + parts[i]); at += parts[i]; if (L.length) { const now = L.map((t) => t.trim()).join('\n'); const c = p.cloneNode(true); qa('br', c).forEach((x) => x.replaceWith('\n')); if (c.textContent.trim() !== now) p.innerHTML = L.map((t) => esc(t.trim())).join('<br>'); } else p.remove(); });
+          b.lists[0].innerHTML = nestList(lines.slice(at)); b.lists.slice(1).forEach((l) => l.remove());
+        } else if (b.paras.length) {
+          b.paras.forEach((p, i) => { if (i < b.paras.length - 1 && i < lines.length) p.textContent = lines[i].trim(); else if (i < lines.length) p.innerHTML = lines.slice(i).map((t) => esc(t.trim())).join('<br>'); else p.remove(); });
         } else if (lines.length) {
           const box = document.createElement('div');
           box.className = 'fx';
           box.style.cssText = 'left:60px;top:140px;width:840px';
-          box.innerHTML = `<ul contenteditable="true">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+          box.innerHTML = `<ul contenteditable="true">${nestList(lines)}</ul>`;
           d.appendChild(box);
         }
       }
@@ -370,7 +391,7 @@
         document.body.appendChild(outDlg);
       }
       function paint() {
-        outDlg.innerHTML = '<div class="sfv-hd"><b>📝 Outline View (Two-Way Live Sync)</b><div style="display:flex;gap:8px"><button type="button" class="btn" id="sfv_out_add">+ Add slide</button><button type="button" class="btn p" id="sfv_out_close">Close</button></div></div><div id="sfv_out_list"></div>';
+        outDlg.innerHTML = '<div class="sfv-hd"><b>Outline View (Two-Way Live Sync)</b><div style="display:flex;gap:8px"><button type="button" class="btn" id="sfv_out_add">+ Add slide</button><button type="button" class="btn p" id="sfv_out_close">Close</button></div></div><div id="sfv_out_list"></div>';
         const list = q('#sfv_out_list', outDlg);
         (deck.slides || []).forEach((s, i) => {
           const info = extractSlideOutline(s.h);
@@ -414,7 +435,7 @@
         readEl.id = 'sfv_read';
         readEl.className = 'sfv-read';
         readEl.innerHTML =
-          '<div class="sfv-read-bar"><b>📖 Reading View</b><div style="display:flex;align-items:center;gap:10px"><button type="button" class="btn" id="sfv_r_prev">◀ Prev</button><span id="sfv_r_pos">1 / 1</span><button type="button" class="btn" id="sfv_r_next">Next ▶</button><button type="button" class="btn p" id="sfv_r_exit">✕ Normal view</button></div></div>' +
+          '<div class="sfv-read-bar"><b>Reading View</b><div style="display:flex;align-items:center;gap:10px"><button type="button" class="btn" id="sfv_r_prev">◀ Prev</button><span id="sfv_r_pos">1 / 1</span><button type="button" class="btn" id="sfv_r_next">Next ▶</button><button type="button" class="btn p" id="sfv_r_exit">Normal view</button></div></div>' +
           '<div class="sfv-read-stage"><div class="sfv-read-frame" id="sfv_r_box"></div></div>';
         document.body.appendChild(readEl);
         q('#sfv_r_prev', readEl).onclick = () => showRead(readIdx - 1);
@@ -472,7 +493,7 @@
         const s = deck.slides[npIdx] || { h: '', n: '' };
         const html = (typeof plain === 'function' ? plain(s.h || '') : (s.h || '')).replace(/\sid="[^"]*"/gi, '');
         npDlg.innerHTML =
-          `<div class="sfv-hd"><b>🗒️ Notes Page View</b><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn" id="sfv_np_prev">◀ Prev</button><span id="sfv_np_pos">${npIdx + 1} / ${total}</span><button type="button" class="btn" id="sfv_np_next">Next ▶</button><button type="button" class="btn p" id="sfv_np_close">Close</button></div></div>` +
+          `<div class="sfv-hd"><b>Notes Page View</b><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn" id="sfv_np_prev">◀ Prev</button><span id="sfv_np_pos">${npIdx + 1} / ${total}</span><button type="button" class="btn" id="sfv_np_next">Next ▶</button><button type="button" class="btn p" id="sfv_np_close">Close</button></div></div>` +
           `<div class="sfv-np-stage"><div class="slide" data-th="${esc(s.th || deck.theme || '')}" style="${esc(s.bg || '')}">${html}</div></div>` +
           `<label style="display:block;font-size:13px;font-weight:600">Speaker Notes (Slide ${npIdx + 1})<textarea id="sfv_np_notes" rows="7" placeholder="Enter speaker notes for this slide...">${esc(s.n || '')}</textarea></label>` +
           `<div id="sfv_np_wc" style="font-size:12px;opacity:.7;margin-top:6px"></div>`;
@@ -505,7 +526,7 @@
     posBar.id = 'sf_posbar';
     posBar.setAttribute('aria-label', 'Precision geometry');
     posBar.innerHTML =
-      '<b style="font-size:11.5px">📐 Pos</b>' +
+      '<b style="font-size:11.5px">Pos</b>' +
       '<label>X <input type="number" id="sfp_x" step="1"></label>' +
       '<label>Y <input type="number" id="sfp_y" step="1"></label>' +
       '<label>W <input type="number" id="sfp_w" step="1" min="8"></label>' +
@@ -672,13 +693,13 @@
         const list = scanDeckGrammar();
         const fixable = list.filter((x) => x.canFix);
         gramDlg.innerHTML =
-          `<div class="sfv-hd"><b>✔ Grammar & Style Checker (${list.length} found)</b><div style="display:flex;gap:8px">${fixable.length ? '<button type="button" class="btn p" id="sfv_gr_all">Fix all auto-fixable (' + fixable.length + ')</button>' : ''}<button type="button" class="btn" id="sfv_gr_close">Close</button></div></div>` +
+          `<div class="sfv-hd"><b>Grammar & Style Checker (${list.length} found)</b><div style="display:flex;gap:8px">${fixable.length ? '<button type="button" class="btn p" id="sfv_gr_all">Fix all auto-fixable (' + fixable.length + ')</button>' : ''}<button type="button" class="btn" id="sfv_gr_close">Close</button></div></div>` +
           (list.length
             ? list.slice(0, 60).map((it, i) =>
               `<div class="sfv-out-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">` +
               `<div><b>Slide ${it.slide + 1} · ${esc(it.ruleName)}</b><div style="font-size:12.5px;opacity:.85">"<code>${esc(it.match)}</code>" — ${esc(it.msg)}${it.replacement ? ` → <b>"${esc(it.replacement)}"</b>` : ''}</div></div>` +
               `<div style="display:flex;gap:6px"><button type="button" class="btn" data-gjump="${it.slide}">Go</button>${it.canFix ? `<button type="button" class="btn p" data-gfix="${i}">Fix</button>` : ''}</div></div>`).join('')
-            : '<p style="opacity:.8">✓ No grammar or spacing issues detected across the deck.</p>');
+            : '<p style="opacity:.8">No grammar or spacing issues detected across the deck.</p>');
         q('#sfv_gr_close', gramDlg).onclick = () => gramDlg.close();
         const allBtn = q('#sfv_gr_all', gramDlg);
         if (allBtn) {
@@ -762,7 +783,7 @@
       function paint() {
         const info = inspectDeck();
         inspDlg.innerHTML =
-          '<div class="sfv-hd"><b>🛡 Document Inspector</b><button type="button" class="btn p" id="sfv_in_close">Close</button></div>' +
+          '<div class="sfv-hd"><b>Document Inspector</b><button type="button" class="btn p" id="sfv_in_close">Close</button></div>' +
           '<p style="font-size:13px;opacity:.85">Check your presentation for private speaker notes, review comments, hidden slides, author/footer metadata, or persisted API keys before sharing.</p>' +
           `<div class="sfv-out-card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Speaker notes</b><div>${info.notes.length} slide(s) contain speaker notes</div></div><button type="button" class="btn" id="sfv_rm_notes" ${info.notes.length ? '' : 'disabled'}>Remove notes</button></div>` +
           `<div class="sfv-out-card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Review comments</b><div>${info.comments.length} slide(s) have comment threads</div></div><button type="button" class="btn" id="sfv_rm_cm" ${info.comments.length ? '' : 'disabled'}>Remove comments</button></div>` +
@@ -790,12 +811,12 @@
     collabPill.type = 'button';
     collabPill.id = 'sf_collab_pill';
     collabPill.title = 'Live multi-tab sync over BroadcastChannel (same browser origin)';
-    collabPill.textContent = '🤝 Sync: off';
+    collabPill.textContent = 'Sync: off';
 
     function updatePill() {
       const n = peers.size;
       collabPill.classList.toggle('on', syncOn);
-      collabPill.textContent = syncOn ? `🤝 Live (${n + 1} tab${n ? 's' : ''})` : '🤝 Sync: off';
+      collabPill.textContent = syncOn ? `Live (${n + 1} tab${n ? 's' : ''})` : 'Sync: off';
     }
     function ensureBC() {
       if (bc || typeof BroadcastChannel !== 'function') return bc;
@@ -866,12 +887,12 @@
       b.type = 'button'; b.className = 'btn'; b.id = id; b.textContent = label; b.title = title; b.onclick = fn;
       tools.appendChild(b);
     }
-    mkTool('sfv_out_btn', '📝 Outline view', 'Edit slide titles, bullets and speaker notes in an interactive outline', openOutline);
-    mkTool('sfv_read_btn', '📖 Reading view', 'Full-window reading preview with slide navigation', openReading);
-    mkTool('sfv_np_btn', '🗒️ Notes page', 'View and edit speaker notes paired with slide preview', openNotesPage);
-    mkTool('sfv_pos_btn', '📐 X/Y/W/H', 'Toggle precision position, size and rotation bar', () => togglePosBar());
-    mkTool('sfv_gram_btn', '✔ Grammar', 'Run rule-based grammar and style check with 1-click fixes', openGrammar);
-    mkTool('sfv_insp_btn', '🛡 Doc Inspector', 'Inspect and scrub notes, comments, metadata and hidden slides', openDocInspector);
+    mkTool('sfv_out_btn', 'Outline view', 'Edit slide titles, bullets and speaker notes in an interactive outline', openOutline);
+    mkTool('sfv_read_btn', 'Reading view', 'Full-window reading preview with slide navigation', openReading);
+    mkTool('sfv_np_btn', 'Notes page', 'View and edit speaker notes paired with slide preview', openNotesPage);
+    mkTool('sfv_pos_btn', 'X/Y/W/H', 'Toggle precision position, size and rotation bar', () => togglePosBar());
+    mkTool('sfv_gram_btn', 'Grammar', 'Run rule-based grammar and style check with 1-click fixes', openGrammar);
+    mkTool('sfv_insp_btn', 'Doc Inspector', 'Inspect and scrub notes, comments, metadata and hidden slides', openDocInspector);
     if (tools) tools.appendChild(collabPill);
 
     try {

@@ -294,9 +294,9 @@
     host.appendChild(el);
     document.body.appendChild(host);
     const c = getComputedStyle(el);
-    el.setAttribute('style', ['--bg', '--fg', '--ac', '--ac2', '--cd'].map((k) => k + ':' + c.getPropertyValue(k)).join(';'));
+    el.setAttribute('style', ['--bg', '--fg', '--ac', '--ac2', '--cd', '--hf', '--bf'].map((k) => k + ':' + c.getPropertyValue(k)).join(';'));
     const css = (typeof window.sfGetAllCssTextAsync === 'function') ? await window.sfGetAllCssTextAsync() : '';
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + sw + ' ' + sh + '"><foreignObject width="' + sw + '" height="' + sh + '"><style xmlns="http://www.w3.org/1999/xhtml"><![CDATA[' + css + ']]></style>' + new XMLSerializer().serializeToString(el) + '</foreignObject></svg>';
+    const svg = window.sfSlideSvg(W, H, sw, sh, css, new XMLSerializer().serializeToString(el));
     host.remove();
 
     const img = new Image();

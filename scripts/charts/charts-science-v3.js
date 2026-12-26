@@ -19,7 +19,7 @@
     const raw = String(str || '').split('|').map((v) => parseFloat(v));
     const out = [];
     for (let i = 0; i < len; i++) {
-      const val = raw[i];
+      const val = raw.length === 1 ? raw[0] : raw[i];
       out.push(val != null && isFinite(val) ? Math.abs(val) : 0);
     }
     return out;
@@ -368,7 +368,7 @@
         el.insertAdjacentHTML('beforeend', '<option value="heatmap">Heatmap (Matrix)</option>');
       }
     });
-    const fmtSel = q('#sfp_fmt');
+    const fmtSel = q('#sfc_fmt');
     if (fmtSel && !fmtSel.querySelector('option[value="sci"]')) {
       fmtSel.insertAdjacentHTML('beforeend', '<option value="sci">Scientific (1.2e+4)</option>');
     }
@@ -623,7 +623,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
         presets.map(([label, code]) => `<button type="button" class="btn sf-eq-pre" data-code="${esc(code)}" style="font-size:11px;padding:3px 8px">${esc(label)}</button>`).join('') +
       '</div>' +
-      '<textarea id="sf_eq_inp" rows="3" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font:13px monospace" placeholder="Type TeX e.g. \\frac{a}{b} + \\sqrt{x^2 + y^2}">' + esc(startTex) + '</textarea>' +
+      '<textarea id="sf_eq_inp" rows="3" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--ul);background:var(--ub);color:var(--uf);font:13px monospace" placeholder="Type TeX e.g. \\frac{a}{b} + \\sqrt{x^2 + y^2}">' + esc(startTex) + '</textarea>' +
       '<div style="margin:10px 0;padding:16px;border-radius:10px;background:#ffffff;color:#0f172a;text-align:center;min-height:48px;font-family:\'Cambria Math\',\'Times New Roman\',serif;font-size:28px" id="sf_eq_prev"></div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
         '<label style="font-size:12px">Font size <input type="number" id="sf_eq_sz" value="' + (existingEl ? parseInt(getComputedStyle(existingEl).fontSize, 10) || 28 : 28) + '" min="14" max="72" style="width:58px;padding:3px 6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #334155"> px</label>' +

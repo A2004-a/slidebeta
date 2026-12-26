@@ -170,7 +170,7 @@
     var bConn = document.createElement('button');
     bConn.type = 'button';
     bConn.id = 'sf_conn_sel_btn';
-    bConn.textContent = '🔗 Connect 2 selected';
+    bConn.textContent = 'Connect 2 selected';
     bConn.title = 'Attach a smart sticky connector between two selected shapes';
     bConn.onclick = function () {
       lm.classList.remove('on');
@@ -350,7 +350,7 @@
     '<div class="r"><label><input type="checkbox" id="sf_mp_auto"> Autoplay</label><label><input type="checkbox" id="sf_mp_loop"> Loop</label></div>' +
     '<div class="r"><label>Volume</label><input type="range" id="sf_mp_vol" min="0" max="100" value="100"><span id="sf_mp_vol_v">100%</span></div>' +
     '<div class="r"><label>Start (s)</label><input type="number" id="sf_mp_st" min="0" step="0.5" value="0"><label style="min-width:46px">End (s)</label><input type="number" id="sf_mp_en" min="0" step="0.5" value="0"></div>' +
-    '<div class="r" style="gap:6px"><button type="button" class="btn" id="sf_mp_poster">📷 Set poster frame</button></div>' +
+    '<div class="r" style="gap:6px"><button type="button" class="btn" id="sf_mp_poster">Set poster frame</button></div>' +
     '<small id="sf_mp_compat" style="opacity:.75"></small>' +
     '</div>';
   document.body.appendChild(mp);
@@ -463,7 +463,7 @@
     var tools = document.getElementById('tools');
     if (tools && !document.getElementById('sf_free_poly_btn')) {
       var b1 = document.createElement('button');
-      b1.type = 'button'; b1.className = 'btn'; b1.id = 'sf_free_poly_btn'; b1.textContent = '✏ Freeform polygon';
+      b1.type = 'button'; b1.className = 'btn'; b1.id = 'sf_free_poly_btn'; b1.textContent = 'Freeform polygon';
       b1.onclick = function () { startFreeform('poly'); };
       tools.appendChild(b1);
 
@@ -473,7 +473,7 @@
       tools.appendChild(b2);
 
       var b3 = document.createElement('button');
-      b3.type = 'button'; b3.className = 'btn'; b3.id = 'sf_lock_ar_btn'; b3.textContent = '🔒 Lock ratio';
+      b3.type = 'button'; b3.className = 'btn'; b3.id = 'sf_lock_ar_btn'; b3.textContent = 'Lock ratio';
       b3.onclick = toggleAspectLock;
       tools.appendChild(b3);
 
@@ -483,7 +483,7 @@
       tools.appendChild(b4);
 
       var b5 = document.createElement('button');
-      b5.type = 'button'; b5.className = 'btn'; b5.id = 'sf_crop_drag_btn'; b5.textContent = '✂ Drag crop';
+      b5.type = 'button'; b5.className = 'btn'; b5.id = 'sf_crop_drag_btn'; b5.textContent = 'Drag crop';
       b5.onclick = toggleInteractiveCrop;
       tools.appendChild(b5);
     }

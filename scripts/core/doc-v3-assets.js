@@ -257,7 +257,10 @@
   function serializeDeck(d) {
     const src = d || window.deck;
     migrateDeck(src, { skipScan: false });
-    return {
+    /* everything on the deck is kept, so a setting added later is never lost on save; names starting with _ are temporary */
+    const rest = {};
+    Object.keys(src).forEach(function (k) { if (k[0] !== '_' && typeof src[k] !== 'function') rest[k] = src[k]; });
+    return Object.assign(rest, {
       schemaVersion: SCHEMA_VERSION,
       app: 'slidebeta',
       meta: src.meta,
@@ -282,7 +285,7 @@
       assets: src.assets || [],
       relationships: src.relationships || null,
       slides: src.slides
-    };
+    });
   }
 
   function auditAssets(d) {
@@ -415,15 +418,15 @@
           audit.warnings.map(function (w) {
             return '<div style="color:' + (w.severity === 'error' ? '#fca5a5' : '#fde68a') + ';font-size:12px">• ' + esc(w.message) + '</div>';
           }).join('') + '</div>'
-        : '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:7px 10px;margin:8px 0;color:#6ee7b7;font-size:12px">All deck assets validated with no broken links.</div>';
+        : '<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:7px 10px;margin:8px 0;color:inherit;font-size:12px">All deck assets validated with no broken links.</div>';
 
       const rows = rep.items.map(function (it, idx) {
         const thumb = it.kind === 'image' && !it.broken && it.src
-          ? '<img src="' + esc(it.src) + '" alt="" style="width:44px;height:32px;object-fit:cover;border-radius:4px;background:#1e293b">'
-          : '<span style="display:inline-flex;width:44px;height:32px;align-items:center;justify-content:center;background:#1e293b;border-radius:4px;font-size:11px">' + esc(it.kind.toUpperCase()) + '</span>';
+          ? '<img src="' + esc(it.src) + '" alt="" style="width:44px;height:32px;object-fit:cover;border-radius:4px;background:var(--ui)">'
+          : '<span style="display:inline-flex;width:44px;height:32px;align-items:center;justify-content:center;background:var(--ui);border-radius:4px;font-size:11px">' + esc(it.kind.toUpperCase()) + '</span>';
         const slideTxt = it.slides.map(function (s) { return 'S' + (s + 1); }).join(', ') || 'Master';
         const badgeCol = it.broken ? '#ef4444' : (it.storage === 'external' ? '#f59e0b' : '#10b981');
-        return '<tr data-fp="' + esc(it.fingerprint) + '" style="border-bottom:1px solid #1e293b">' +
+        return '<tr data-fp="' + esc(it.fingerprint) + '" style="border-bottom:1px solid var(--ul)">' +
           '<td style="padding:7px">' + thumb + '</td>' +
           '<td style="padding:7px"><b>' + esc(it.context || it.kind) + '</b><div style="font-size:11px;opacity:.75">' + esc(it.mime) + ' · ' + (it.bytes > 1024 ? Math.round(it.bytes / 1024) + ' KB' : it.bytes + ' B') + '</div></td>' +
           '<td style="padding:7px"><span style="padding:2px 6px;border-radius:99px;font-size:11px;background:' + badgeCol + '22;color:' + badgeCol + '">' + esc(it.broken ? 'broken' : it.storage) + '</span></td>' +
@@ -442,9 +445,9 @@
           '<button type="button" class="btn" id="sf_as_close">Close</button>' +
         '</div>' +
         warnHtml +
-        '<div style="max-height:52vh;overflow:auto;border:1px solid #1e293b;border-radius:8px;margin-top:8px">' +
+        '<div style="max-height:52vh;overflow:auto;border:1px solid var(--ul);border-radius:8px;margin-top:8px">' +
           '<table style="width:100%;border-collapse:collapse">' +
-            '<thead><tr style="background:#1e293b;text-align:left;font-size:11px;text-transform:uppercase">' +
+            '<thead><tr style="background:var(--ui);text-align:left;font-size:11px;text-transform:uppercase">' +
               '<th style="padding:7px">Preview</th><th style="padding:7px">Asset</th><th style="padding:7px">Status</th><th style="padding:7px">Slides</th><th style="padding:7px">Actions</th>' +
             '</tr></thead><tbody>' + rows + '</tbody>' +
           '</table>' +
@@ -477,10 +480,10 @@
         r.readAsDataURL(f);
       };
       dlg.querySelectorAll('.sf-as-rep').forEach(function (b) {
-        b.onclick = function () {
+        b.onclick = async function () {
           pendingItem = rep.items[parseInt(b.getAttribute('data-ridx'), 10)];
           if (!pendingItem) return;
-          const url = prompt('Paste a replacement https:// URL (or leave blank to pick a local file):', '');
+          const url = (await sfPrompt('Paste a replacement https:// URL (or leave blank to pick a local file):', ''));
           if (url === null) return;
           if (url.trim()) {
             try {
@@ -549,7 +552,7 @@
       b.type = 'button';
       b.className = 'btn';
       b.id = 'sfv_assets_btn';
-      b.textContent = '🗂️ Assets';
+      b.textContent = 'Assets';
       b.title = 'Centralized Asset Manager: inspect, validate, compress & replace media';
       b.onclick = openDialog;
       tools.appendChild(b);

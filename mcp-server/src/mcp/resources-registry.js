@@ -13,12 +13,13 @@ export const STATIC_RESOURCES = [
 ];
 
 export function registerAllResources(server, ctx) {
-  const { service, gateway, getAuthContext, syncExternalBeforeRead } = ctx;
+  const { service, gateway, getAuthContext, syncExternalBeforeRead, link } = ctx;
 
-  function readSafe(uriStr, extra) {
+  async function readSafe(uriStr, extra) {
     const authContext = typeof getAuthContext === 'function' ? getAuthContext(extra) : null;
     const authz = gateway.authorizeResourceRead({ uri: uriStr, authContext });
     if (!authz.ok) throw new Error(`${authz.code}: ${authz.message}`);
+    if (link) await link.sync();
     if (typeof syncExternalBeforeRead === 'function') syncExternalBeforeRead();
     const data = service.readResourcePayload(uriStr);
     gateway.audit({ event: 'resource_read', uri: uriStr, client: authContext?.client || 'local' });

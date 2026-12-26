@@ -48,7 +48,7 @@ function draw(){if(!pane.classList.contains('on'))return;var it=[].slice.call(S(
   li.onclick=function(ev){var b=ev.target.closest('button');if(!b){var c=Q2.current();if(ev.shiftKey||ev.ctrlKey){var i=c.indexOf(e);i>=0?c.splice(i,1):c.push(e);Q2.set(c)}else Q2.set([e]);return}
    var a=b.dataset.a;if(a==='eye'){e.hasAttribute('data-sfhide')?e.removeAttribute('data-sfhide'):e.setAttribute('data-sfhide','1')}else if(a==='lock'){e.hasAttribute('data-lock')?e.removeAttribute('data-lock'):e.setAttribute('data-lock','1')}
    else{Q2.set([e]);window.sfq3.order(a==='up'?'fwd':'bwd')}done();sig=''};
-  li.ondblclick=function(){var n=prompt('Layer name',nm(e));if(n!==null){e.dataset.name=n;done();sig=''}};
+  li.ondblclick=async function(){var n=(await sfPrompt('Layer name',nm(e)));if(n!==null){e.dataset.name=n;done();sig=''}};
   li.ondragstart=function(ev){ev.dataTransfer.setData('text/plain','l');Q.drag=e};li.ondragover=function(ev){ev.preventDefault();li.classList.add('drop')};li.ondragleave=function(){li.classList.remove('drop')};
   li.ondrop=function(ev){ev.preventDefault();li.classList.remove('drop');var d=Q.drag;if(d&&d!==e){S().insertBefore(d,e.nextSibling);done();sig=''}};ol.appendChild(li)})}
 pane.addEventListener('click',function(e){var b=e.target.closest('header button');if(!b)return;var a=b.dataset.a;if(a==='x')toggle();if(a==='grp'){group();sig=''}if(a==='ung'){ungroup();sig=''}});

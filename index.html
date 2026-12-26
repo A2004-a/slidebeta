@@ -9,15 +9,16 @@
 <meta name="theme-color" content="#0f121a" media="(prefers-color-scheme: dark)">
 <meta name="description" content="SlideBeta v0.0.1: build, present and export presentations in your browser. No sign-up needed.">
 <title>SlideBeta v0.0.1 – Presentation Studio</title>
+  <script src="scripts/core/native-bridge.js"></script>
   <script src="scripts/core/perf-runtime.js"></script>
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/power-suite.css">
   <link rel="stylesheet" href="styles/editor-features.css">
-  <link rel="stylesheet" href="styles/assistant.css">
   <link rel="stylesheet" href="styles/layout-overrides.css">
   <link rel="stylesheet" href="styles/plan-tools.css">
   <link rel="stylesheet" href="styles/ribbon-and-polish.css">
   <link rel="stylesheet" href="styles/studio-v4.css">
+  <link rel="stylesheet" href="styles/modern-ui.css">
 </head>
 <body>
 <div id="sf_boot" role="status" aria-live="polite"><div class="lg">SlideBeta</div><div class="bar"><i></i></div><div>Loading your editor…</div></div>
@@ -25,16 +26,16 @@
  <span class="logo">SlideBeta</span>
  <input id="name" name="sfPresentationName" autocomplete="off" aria-label="Presentation name" value="Untitled presentation">
  <select id="theme" class="btn" aria-label="Theme">
-  <option value="ocean">Ocean</option><option value="dusk">Dusk</option><option value="moss">Moss</option><option value="paper">Paper</option><option value="ink">Ink</option>
+  <option value="white">White</option><option value="ocean">Ocean</option><option value="dusk">Dusk</option><option value="moss">Moss</option><option value="paper">Paper</option><option value="ink">Ink</option>
  </select>
  <select id="tr" class="btn" aria-label="Present transition"><option value="">No transition</option><option value="fd">Fade</option><option value="sl">Slide in</option><option value="zm">Zoom in</option><option value="wp">Wipe</option><option value="cr">Circle reveal</option><option value="dr">Drop in</option></select>
  <span class="sp"></span>
  <button class="btn" id="mode">Dark UI</button>
- <button class="btn" id="srb">Sorter</button><button class="btn" id="aub">Auto-advance</button><button class="btn" id="sv">Save project</button><button class="btn" id="opn">Open project</button><button class="btn" id="sf_save_tpl_btn" title="Save this slide or entire deck as a reusable template">⭐ Save as template...</button><button class="btn" id="sf_manage_tpl_btn" title="Browse and manage your saved custom templates">📚 My saved templates</button><input type="file" id="sf_tpl_import_file" accept=".json,application/json,.sf-template.json" hidden><input type="file" id="pf" accept=".json,application/json" hidden>
+ <button class="btn" id="srb">Sorter</button><button class="btn" id="aub">Auto-advance</button><button class="btn" id="sv">Save project</button><button class="btn" id="opn">Open project</button><button class="btn" id="sf_save_tpl_btn" title="Save this slide or entire deck as a reusable template">Save as template...</button><button class="btn" id="sf_manage_tpl_btn" title="Browse and manage your saved custom templates">My saved templates</button><input type="file" id="sf_tpl_import_file" accept=".json,application/json,.sf-template.json" hidden><input type="file" id="pf" accept=".json,application/json" hidden>
  <button class="btn" id="png">PNG images (.zip)</button><button class="btn" id="web">Web page (.html)</button>
  <button class="btn" id="pptx">PowerPoint (.pptx)</button>
  <button class="btn" id="pdf">Print / PDF</button>
- <button class="btn" id="cbt" aria-label="Toggle AI assistant" title="Toggle Assistant &amp; Studio (Alt+A)">✦ Assistant</button><button class="btn" id="dsb">Design</button><button class="btn" id="hlb" title="Shortcuts (?)" aria-label="Help">Shortcuts &amp; help (?)</button><button class="btn" id="gdb">Grid</button><button class="btn" id="sf_powers_btn" title="SlideBeta Power Studio: 50+ Presentation Superpowers (Press Shift+P)">⚡ Power Studio</button>
+ <button class="btn" id="dsb">Design</button><button class="btn" id="hlb" title="Shortcuts (?)" aria-label="Help">Shortcuts &amp; help (?)</button><button class="btn" id="gdb">Grid</button><button class="btn" id="sf_powers_btn" title="SlideBeta Power Studio: 50+ Presentation Superpowers (Press Shift+P)">Power Studio</button>
  <button class="btn p" id="play">Present</button>
 </header>
 <main>
@@ -42,7 +43,7 @@
  <section id="work">
   <div id="tools">
    <button class="btn p" id="fmtb">Format</button><button class="btn" id="un" aria-label="Undo">↶ Undo</button><button class="btn" id="re" aria-label="Redo">↷ Redo</button><button class="btn p" id="add">+ New slide</button>
-   <select id="str" class="btn" aria-label="Transition for this slide"><option value="">Transition: same as deck</option><option value="none">No transition</option><option value="fd">Fade</option><option value="sl">Slide in</option><option value="zm">Zoom in</option><option value="wp">Wipe</option><option value="cr">Circle reveal</option><option value="dr">Drop in</option></select><select id="shp" class="btn" aria-label="Add shape"></select><select id="sth" class="btn" aria-label="Theme for this slide"></select><button class="btn" id="dup">Duplicate</button><button class="btn" id="sf_tb_save_tpl" title="Save this slide or entire deck as a reusable template">⭐ Save as template</button><button class="btn" id="mvb">⇄ Move slide</button>
+   <select id="str" class="btn" aria-label="Transition for this slide"><option value="">Transition: same as deck</option><option value="none">No transition</option><option value="fd">Fade</option><option value="sl">Slide in</option><option value="zm">Zoom in</option><option value="wp">Wipe</option><option value="cr">Circle reveal</option><option value="dr">Drop in</option></select><select id="shp" class="btn" aria-label="Add shape"></select><select id="sth" class="btn" aria-label="Theme for this slide"></select><button class="btn" id="dup">Duplicate</button><button class="btn" id="sf_tb_save_tpl" title="Save this slide or entire deck as a reusable template">Save as template</button><button class="btn" id="mvb">⇄ Move slide</button>
    <button class="btn" id="up">Move up</button>
    <button class="btn" id="dn">Move down</button>
    <button class="btn" id="del">Delete</button>
@@ -83,240 +84,8 @@
   <div id="nsec" style="font-size:11px;opacity:.65;margin:-2px 2px 4px;min-height:14px" aria-live="off"></div>
   <div id="stat" aria-live="polite" style="display:none!important"></div><div id="hint" style="display:none!important"></div>
  </section>
- <aside id="chat" aria-label="AI assistant"><div id="chh"><span>✦ Assistant</span><button class="btn" id="chg" title="Model settings" aria-label="Assistant settings">⚙</button><button class="btn" id="chc" title="Clear chat" aria-label="Clear chat">Clear</button><button class="btn" id="chx" aria-label="Close assistant">✕</button></div>
- <div id="chl" aria-live="polite"></div><div id="chs"></div>
- <div id="chq" aria-label="Quick writing controls"><div id="cwk" aria-live="polite"><span></span><button class="btn" id="cwx" hidden>Stop agent</button><button class="btn" id="cwq" hidden>Clear queue</button></div><select id="cqt" title="Tone" aria-label="Tone"></select><select id="cqd" title="Detail per slide" aria-label="Detail per slide"></select><button class="btn" id="crq" aria-pressed="false" title="Review model changes before they are applied">Review</button>
-<button class="btn" id="cqr" title="Rewrite the slide you are viewing">✍ Rewrite</button><button class="btn" id="cql" title="Try other layouts for this slide, keeping its text">🔁 Layout</button><button class="btn" id="cqn" title="Find conflicting or suspicious numbers in the deck">🔢 Numbers</button>
-<button class="btn" id="cqp" title="Check the whole deck: contrast, overflow, notes, duplicates, placeholders">✨ Polish</button><button class="btn" id="cqs" title="Run built-in checks on the agent">🧪 Self-test</button>
-<button class="btn" id="col" aria-pressed="true" title="Show a slide-by-slide outline to approve before building a deck">Outline: on</button><span id="chm" aria-live="polite"></span></div>
- <div id="chf"><textarea id="chi" rows="1" placeholder="Ask me to build or edit slides…" aria-label="Message the assistant"></textarea><button class="btn p" id="chn">Send</button></div></aside>
 </main>
-<!-- ==========================================
-     SlideBeta Side Panel Unhide (+ Icon)
-     Allows users to instantly unhide the Assistant,
-     Agent, Web Images, and Wikipedia sidebar
-     after clicking cross (✕).
-     ========================================== -->
-<button id="sf_unhide_panel_tab" type="button" title="Unhide Assistant, Agent, Web Images &amp; Wikipedia (or press Alt+A)" aria-label="Unhide side panel">
-  <span class="sf-plus-badge" aria-hidden="true">+</span>
-  <span class="sf-unhide-title">✦ Assistant</span>
-</button>
-
-<button id="sf_unhide_fab" type="button" title="Unhide Assistant &amp; Studio Panel (Alt+A)" aria-label="Unhide side panel">
-  <span class="sf-plus-sym" aria-hidden="true">+</span>
-</button>
-<dialog id="chd"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px;display:flex;align-items:center;gap:6px">⚙️ AI Model Studio & Provider Hub</b><button class="btn" id="chdx">Close</button></div>
-<p style="font-size:12px;opacity:.7;margin:6px 0 10px">Connect Localhost AI (Ollama, LM Studio, Local Bridge), Cloud API Providers (OpenAI, Anthropic, Gemini, Groq, DeepSeek, OpenRouter), and customize dedicated models per task for maximum presentation quality.</p>
-
-<label for="cpv" style="font-weight:600">Active AI Provider</label>
-<select id="cpv">
-  <optgroup label="💻 Localhost AI (100% Offline & Private)">
-    <option value="ollama">🦙 Ollama Localhost (port 11434)</option>
-    <option value="bridge">🌉 Local AI Bridge & Relay (port 8080)</option>
-    <option value="lmstudio">🧪 LM Studio (port 1234)</option>
-    <option value="vllm">⚡ vLLM Server (port 8000)</option>
-    <option value="kobold">🐉 KoboldCPP (port 5001)</option>
-    <option value="local_custom">🛠️ Custom Localhost Endpoint</option>
-  </optgroup>
-  <optgroup label="☁️ Cloud API Key Providers">
-    <option value="groq">🚀 Groq (Ultra-Fast: Llama 3.3 70B, Qwen 2.5 32B)</option>
-    <option value="gemini">💎 Google Gemini (Gemini 2.5 Flash, 2.5 Pro)</option>
-    <option value="openai">🟢 OpenAI (GPT-4o, GPT-4o-mini, o3-mini)</option>
-    <option value="anthropic">🟣 Anthropic Claude (Claude 3.7 / 3.5 Sonnet, Haiku)</option>
-    <option value="openrouter">🌐 OpenRouter (All Top Frontier Models)</option>
-    <option value="deepseek">🧠 DeepSeek (DeepSeek V3 / Reasoner R1)</option>
-    <option value="mistral">🌪️ Mistral AI (Mistral Large, Codestral)</option>
-    <option value="custom_api">⚙️ Custom OpenAI-compatible Cloud API</option>
-  </optgroup>
-  <optgroup label="✨ Automatic & Free">
-    <option value="auto" selected>✦ Automatic Smart Hybrid (Local -> Key -> Free)</option>
-    <option value="free">🆓 Free Zero-Auth Models (Pollinations, LLM7, Ch.at, Kilo)</option>
-    <option value="off">🔌 Offline Commands Only</option>
-  </optgroup>
-</select>
-
-<!-- Localhost Panel -->
-<div id="local_bar" style="background:var(--ui);padding:10px 12px;border-radius:10px;margin-top:10px;border:1px solid var(--ul)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <span style="font-weight:600;font-size:13px;display:flex;align-items:center">
-      <span class="local-beacon" id="local_beacon"></span>Localhost Status: <span id="local_status_text" style="margin-left:4px">Scanning ports...</span>
-    </span>
-    <button class="btn mini" id="btn_scan_local" type="button" style="padding:3px 9px">🔍 Scan Local Engines</button>
-  </div>
-  <div class="cg2" style="margin-top:8px">
-    <div>
-      <label for="clocal_model_sel">Installed Local Model</label>
-      <select id="clocal_model_sel" style="width:100%"><option value="">Scanning installed models...</option></select>
-    </div>
-    <div>
-      <label for="clocal_url">Local Endpoint URL</label>
-      <input id="clocal_url" placeholder="http://127.0.0.1:11434/v1" value="http://127.0.0.1:11434/v1">
-    </div>
-  </div>
-  <div class="cch" style="margin-top:8px;align-items:center">
-    <small style="opacity:.7;width:100%">Quick Local Presets:</small>
-    <button class="btn mini" type="button" data-lpre="llama3.2:1b">🦙 Llama 3.2 (1B)</button>
-    <button class="btn mini" type="button" data-lpre="llama3.2:latest">🦙 Llama 3.2 (3B)</button>
-    <button class="btn mini" type="button" data-lpre="qwen3:4b">💻 Qwen 3 (4B)</button>
-    <button class="btn mini" type="button" data-lpre="qwen2.5-coder:1.5b">💻 Qwen Coder</button>
-    <button class="btn mini" type="button" data-lpre="granite4:latest">🧠 Granite 4</button>
-    <button class="btn mini" type="button" data-lpre="phi3:mini">📐 Phi-3 Mini</button>
-    <button class="btn mini" type="button" data-lpre="bridge">🌉 Bridge (8080)</button>
-    <button class="btn mini" type="button" data-lpre="lmstudio">🧪 LM Studio (1234)</button>
-  </div>
-</div>
-
-<!-- Cloud API Panel -->
-<div id="cloud_bar" style="margin-top:10px">
-  <label for="cky" style="font-weight:600">API Key <small style="opacity:.65;font-weight:normal">(stored securely in this browser for this provider)</small></label>
-  <div style="display:flex;gap:6px">
-    <input id="cky" type="password" autocomplete="off" placeholder="Enter API key..." style="flex:1">
-    <button class="btn" id="btn_toggle_key" type="button" title="Show/hide key">👁</button>
-  </div>
-  <label for="cmd" style="font-weight:600;margin-top:8px">Model Name</label>
-  <input id="cmd" placeholder="e.g. gpt-4o, claude-3-7-sonnet-20250219, llama-3.3-70b-versatile">
-  <div class="cch" id="cmodel_presets" style="margin:4px 0 8px"></div>
-  <label for="cep" style="font-weight:600">Endpoint URL (OpenAI-compatible)</label>
-  <input id="cep" placeholder="https://api.openai.com/v1">
-</div>
-
-<!-- Test Connection -->
-<div class="cch" style="align-items:center;margin-top:10px">
-  <button class="btn p" id="ctt" type="button">Test connection</button>
-  <span id="cts" style="font-size:12px;font-weight:600" aria-live="polite"></span>
-</div>
-
-<!-- PER-TASK MODEL SELECTION MATRIX -->
-<div class="cgrp" id="task_matrix_grp">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-    <h4 style="display:flex;align-items:center;gap:6px;margin:0">🎯 Per-Task Model Routing <span class="quality-badge">Quality Matrix</span></h4>
-    <label class="chk" style="font-weight:600;margin:0"><input type="checkbox" id="ctask_routing_on"> Enable Per-Task Models</label>
-  </div>
-  <p style="margin:4px 0 8px">Choose specialized models for each distinct phase of deck building to maximize reasoning, writing depth, speed, and privacy:</p>
-  <div class="cch" style="margin-bottom:8px">
-    <small style="opacity:.7;width:100%">One-click Routing Presets:</small>
-    <button class="btn mini" type="button" data-tpre="max_quality">👑 Max Quality (Claude 3.7 / GPT-4o / DeepSeek R1)</button>
-    <button class="btn mini" type="button" data-tpre="groq_speed">🚀 Ultra-Fast (Groq Llama 3.3 70B & 8B)</button>
-    <button class="btn mini" type="button" data-tpre="local_private">🔒 100% Localhost (Ollama & Bridge)</button>
-    <button class="btn mini" type="button" data-tpre="hybrid">⚖️ Balanced Hybrid (Cloud Plan + Local Write)</button>
-  </div>
-  <div class="task-matrix-grid">
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">🎯 1. Deck Planner</span>
-      </div>
-      <span class="task-card-desc">Outlines story arc, slide progression, narrative goals & design palettes.</span>
-      <select id="ctask_plan" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">✍️ 2. Content Writer</span>
-      </div>
-      <span class="task-card-desc">Generates titles, cards, bullets, tables & deep technical domain points.</span>
-      <select id="ctask_write" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">🎙️ 3. Speaker Notes</span>
-      </div>
-      <span class="task-card-desc">First-person presentation script, timing cues, and transition talking points.</span>
-      <select id="ctask_notes" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">🧩 4. Template Matcher</span>
-      </div>
-      <span class="task-card-desc">Evaluates content density and selects optimal layout from 500+ templates.</span>
-      <select id="ctask_template" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">🎨 5. Visual Art Director & Prompts</span>
-      </div>
-      <span class="task-card-desc">Inspects slide templates & layout geometry, decides which slides truly need images, and writes watermark-free prompts.</span>
-      <select id="ctask_image_prompt" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">✨ 6. Polish & Reviewer</span>
-      </div>
-      <span class="task-card-desc">Deduplicates card titles, verifies text fit, checks contrast & fact consistency.</span>
-      <select id="ctask_polish" class="btn"></select>
-    </div>
-    <div class="task-card">
-      <div class="task-card-header">
-        <span class="task-card-title">💬 7. Assistant Chat</span>
-      </div>
-      <span class="task-card-desc">Interactive conversational queries, quick commands, and on-the-fly tweaks.</span>
-      <select id="ctask_chat" class="btn"></select>
-    </div>
-  </div>
-</div>
-
-<!-- Presentation Quality Enhancements -->
-<div class="cgrp">
-  <h4 style="display:flex;align-items:center;gap:6px">💎 Presentation Quality Guard</h4>
-  <p>Automated enhancements applied to every generated slide:</p>
-  <label class="ctg"><input type="checkbox" id="cq_dedup" checked><span><b>Strict Anti-Duplication</b><small>Eliminates repeated headlines across cards (e.g. never duplicates 'Hypothesis' or 'Potential adjustments'). Each card gets a unique, meaningful title.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cq_rich" checked><span><b>Domain-Specific Quantitative Rigor</b><small>Enforces concrete numbers with units (%, m/s², ms, $, etc.), clear metrics, and avoids vague boilerplate.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cq_autofit" checked><span><b>Auto-Fit Text Scaling</b><small>Automatically scales font sizes and card spacing so text never runs past slide boundaries or clips.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cq_watermark_free" checked><span><b>Strict Watermark-Free Visuals</b><small>Injects negative composition constraints (no watermarks, no logos, no text, no signatures) and uses pristine Flux models.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cq_template_aware_img" checked><span><b>Template-Aware Visual Placement</b><small>Reads template layout geometry (spatial budget, text density) before writing prompts to prevent clutter on dense slides.</small></span></label>
-  <div style="margin-top:8px">
-    <label for="cimage_engine" style="font-weight:600;font-size:12px">Image Generator Engine & Model</label>
-    <select id="cimage_engine" style="width:100%;margin-top:3px">
-      <option value="flux" selected>🎨 Flux.1 (Ultra-High Quality, Pristine, Watermark-Free - Recommended)</option>
-      <option value="auto">✦ Auto (Smart Hybrid: Flux -> Wikimedia -> Openverse)</option>
-      <option value="turbo">⚡ SDXL Turbo (Instant Generation)</option>
-      <option value="commons">📸 Wikimedia Commons (Authentic High-Res Real Photos)</option>
-      <option value="openverse">🌐 Openverse (Creative Commons Photography)</option>
-      <option value="wikipedia">📚 Wikipedia Editorial Photos</option>
-      <option value="art">🎨 Offline Geometric & Gradient Art (100% Offline)</option>
-    </select>
-  </div>
-</div>
-
-<!-- Fallback & Redundancy -->
-<div class="cgrp">
-  <h4>Keep working if a model fails</h4>
-  <p>If the model is down, rate-limited or returns something unusable, the assistant switches to the next one automatically so your work is not interrupted.</p>
-  <label for="cbk">When the main model fails</label>
-  <select id="cbk"><option value="mine">Switch to my other connected models (recommended)</option><option value="free">Also use free models as a last resort (sends slide text to free services)</option><option value="off">Never switch</option></select>
-  <label for="cbm">Backup model names, in order (optional)</label>
-  <input id="cbm" placeholder="claude-haiku-4-5-20251001, claude-opus-5-5, gpt-4o-mini">
-  <div class="cch" style="align-items:center"><button class="btn" id="cstr" type="button">Retry paused models now</button><span style="font-size:12px;opacity:.7">Live status of every model used so far</span></div>
-  <div id="cstl" style="font-size:12px;margin-top:6px" aria-live="polite"></div>
-</div>
-
-<!-- Writing Controls -->
-<div class="cgrp">
-  <h4>Control how the assistant writes</h4>
-  <p>Applies to every model reply in this chat. Offline commands are not affected.</p>
-  <div class="cch" id="cpr" role="group" aria-label="Presets"><button class="btn" data-pr="bal">Balanced</button><button class="btn" data-pr="exe">Executive pitch</button><button class="btn" data-pr="cls">Classroom</button><button class="btn" data-pr="tec">Technical</button><button class="btn" data-pr="sto">Storytelling</button></div>
-  <div class="cg2">
-    <div><label for="cau">Audience</label><select id="cau"><option value="">Not specified</option><option value="a general audience">General audience</option><option value="school students">School students</option><option value="university students">University students</option><option value="senior executives">Senior executives</option><option value="technical peers">Technical peers</option><option value="investors">Investors</option><option value="customers">Customers</option></select></div>
-    <div><label for="clg">Language</label><select id="clg"><option value="">Match my message</option><option>English (UK)</option><option>English (US)</option><option>Spanish</option><option>French</option><option>German</option><option>Portuguese</option><option>Hindi</option><option>Arabic</option><option>Japanese</option><option>Chinese (Simplified)</option></select></div>
-    <div><label for="cto">Tone</label><select id="cto"><option value="">Default</option><option value="professional and precise">Professional</option><option value="warm and friendly">Friendly</option><option value="short and direct">Concise</option><option value="persuasive and confident">Persuasive</option><option value="plain language a beginner can follow">Plain language</option></select></div>
-    <div><label for="cbs">Bullet style</label><select id="cbs"><option value="">Default</option><option value="phrases">Short phrases</option><option value="sentences">Full sentences</option></select></div>
-    <div><label for="cdl">Detail per slide</label><select id="cdl"><option value="">Balanced (default)</option><option value="brief">Brief: fewer, shorter bullets</option><option value="detailed">Detailed: more bullets and fuller notes</option></select></div>
-    <div><label for="ctm">Creativity</label><select id="ctm"><option value="">Model default</option><option value="0.2">Precise</option><option value="0.7">Balanced</option><option value="1">Creative</option></select></div>
-  </div>
-  <div id="ctn"></div>
-  <label class="ctg"><input type="checkbox" id="cnt"><span>Always write speaker notes<small>Every slide the model writes gets notes.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cfx"><span>Strict facts<small>Uses [add figure] placeholders instead of unverified numbers, dates or quotes.</small></span></label>
-  <label class="ctg"><input type="checkbox" id="cne"><span>No emoji in slide text</span></label>
-  <label class="ctg"><input type="checkbox" id="crv"><span>Review changes before applying<small>The model proposes; you press Apply or Discard.</small></span></label>
-</div>
-<div class="cgrp">
-  <h4>Custom instructions <span id="cct">0/800</span></h4>
-  <p>Anything else the model should always follow.</p>
-  <textarea id="cin" rows="3" maxlength="800" placeholder="e.g. Write for Grade 8 students. Use British spelling. Keep slide titles under 6 words."></textarea>
-  <div class="cch" id="cex" role="group" aria-label="Instruction ideas"><button class="btn" data-t="Keep slide titles under 6 words.">+ Short titles</button><button class="btn" data-t="Write at a Grade 8 reading level.">+ Grade 8</button><button class="btn" data-t="End the deck with a clear call to action.">+ Call to action</button><button class="btn" data-t="Use one idea per slide.">+ One idea per slide</button></div>
-  <details><summary>What the model will be told</summary><pre id="cpw"></pre></details>
-  <p style="text-align:right;margin:12px 0 0"><button class="btn" id="crw">Reset writing controls</button></p>
-</div></dialog>
-
-<div id="gal" role="dialog" aria-label="Choose a template"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px">Choose a template</b><button class="btn" id="sf_gal_custom_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600;font-size:12px;padding:4px 10px;border:none;border-radius:6px;cursor:pointer" title="Browse and insert your personal saved templates">⭐ My Templates (<span class="sf_tpl_c">0</span>)</button><button class="btn" id="sf_gal_save_btn" style="font-size:12px;padding:4px 10px;cursor:pointer" title="Save current active slide as a custom template">💾 Save Current as Template</button></div><button class="btn" id="gx">Close</button></div><input id="q" class="btn" placeholder="Search templates" aria-label="Search templates" style="width:100%;margin-top:10px"><div class="grid" id="grid"></div></div></div>
+<div id="gal" role="dialog" aria-label="Choose a template"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px">Choose a template</b><button class="btn" id="sf_gal_custom_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600;font-size:12px;padding:4px 10px;border:none;border-radius:6px;cursor:pointer" title="Browse and insert your personal saved templates">My Templates (<span class="sf_tpl_c">0</span>)</button><button class="btn" id="sf_gal_save_btn" style="font-size:12px;padding:4px 10px;cursor:pointer" title="Save current active slide as a custom template">Save Current as Template</button></div><button class="btn" id="gx">Close</button></div><input id="q" class="btn" placeholder="Search templates" aria-label="Search templates" style="width:100%;margin-top:10px"><div class="grid" id="grid"></div></div></div>
 <dialog id="outd"><b>Build slides from an outline</b><p style="margin:6px 0 10px;font-size:12px;opacity:.7">Start a slide with #, then one point per line. The first # becomes the title slide.</p><textarea id="outt" rows="10" placeholder="# My talk&#10;A short subtitle&#10;# Why it matters&#10;- First point&#10;- Second point"></textarea><p style="text-align:right;margin:10px 0 0"><button class="btn" id="outx">Cancel</button> <button class="btn p" id="outk">Add slides</button></p></dialog>
 <dialog id="srt"><div style="display:flex;justify-content:space-between;align-items:center"><b>All slides</b><button class="btn" id="srx">Close</button></div><div id="srtg"></div></dialog>
 <div id="pres">
@@ -377,23 +146,21 @@
 <dialog id="sf_powers" class="sf-powers-modal">
   <div class="sf-pm-header">
     <div style="display:flex;align-items:center;gap:10px">
-      <div class="sf-pm-badge">⚡ POWER STUDIO</div>
+      <div class="sf-pm-badge">Power Studio</div>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
-      <span class="sf-pm-pill">Version 0.0.1</span>
       <button type="button" class="sf-close-btn" id="sf_powers_close" onclick="window.sfPowerSuite.closePowersModal()" title="Close Power Studio (Esc)">✕</button>
     </div>
   </div>
 
   <div class="sf-pm-tabs" role="tablist">
-    <button type="button" class="sf-tab-btn active" data-tab="tab_pres">🎙️ Live Presenter (F1-F8)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_visual">✨ Visual &amp; 3D (F9-F16)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_charts">📊 Charts &amp; Widgets (F17-F25)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_ai">🤖 AI Multipliers (F26-F33)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_design">🎨 Designer Lab (F34-F41)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_export">🚀 Pro Exports (F42-F48)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_stage">⚡ Stage FX &amp; Audio (F49-F54)</button>
-    <button type="button" class="sf-tab-btn" data-tab="tab_shortcuts">⌨️ Shortcuts HUD (F55)</button>
+    <button type="button" class="sf-tab-btn active" data-tab="tab_pres">Live Presenter</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_visual">Visual &amp; 3D</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_charts">Charts &amp; Widgets</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_design">Designer Lab</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_export">Pro Exports</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_stage">Stage FX &amp; Audio</button>
+    <button type="button" class="sf-tab-btn" data-tab="tab_shortcuts">Shortcuts HUD</button>
   </div>
 
   <div class="sf-pm-content">
@@ -402,87 +169,87 @@
       <div class="sf-feature-grid">
         <!-- F1: Laser Pointer -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F1</span><b>🔴 Interactive Laser Pointer</b></div>
+          <div class="sf-card-head"><b>Interactive Laser Pointer</b></div>
           <p>Fluorescent neon laser with trailing particle glow and click-pulse radar waves to highlight numbers and diagrams.</p>
           <div class="sf-card-actions">
             <span class="sf-kbd-tag">Hotkeys: <b>L</b> in Presenter</span>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('laser')">▶ Present with Laser</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('laser')">Present with Laser</button>
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.toggleLaser()">Toggle State</button>
           </div>
         </div>
 
         <!-- F2: Spotlight Torch -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F2</span><b>🔦 Audience Focus Spotlight</b></div>
+          <div class="sf-card-head"><b>Audience Focus Spotlight</b></div>
           <p>Dimmable ambient focus beam that darkens surrounding clutter and directs attention to the exact point you are explaining.</p>
           <div class="sf-card-actions">
             <span class="sf-kbd-tag">Hotkeys: <b>S</b> or <b>[ ]</b> radius</span>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('spotlight')">▶ Present with Spotlight</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('spotlight')">Present with Spotlight</button>
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.toggleSpotlight()">Toggle State</button>
           </div>
         </div>
 
         <!-- F3: Digital Ink & Drawing -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F3</span><b>✍️ Live Digital Ink &amp; Highlighter</b></div>
+          <div class="sf-card-head"><b>Live Digital Ink &amp; Highlighter</b></div>
           <p>Draw, circle, and annotate directly on slides with Neon Pen, 40% Glow Highlighter, Eraser, and per-slide stroke memory.</p>
           <div class="sf-card-actions">
             <span class="sf-kbd-tag">Hotkeys: <b>D</b> draw · <b>C</b> clear</span>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('drawing')">▶ Present with Drawing Ink</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('drawing')">Present with Drawing Ink</button>
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.toggleDrawing()">Toggle State</button>
           </div>
         </div>
 
         <!-- F4: Presenter Teleprompter & Speech Pacing HUD -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F4</span><b>📜 Teleprompter &amp; Speech Pacing HUD</b></div>
+          <div class="sf-card-head"><b>Teleprompter &amp; Speech Pacing HUD</b></div>
           <p>Dockable speaker notes prompter with target WPM (130-160) speed meter, elapsed timekeeper, and auto-scroller.</p>
           <div class="sf-card-actions">
             <span class="sf-kbd-tag">Hotkeys: <b>T</b> in Presenter</span>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('teleprompter')">▶ Present with Prompter</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('teleprompter')">Present with Prompter</button>
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.toggleTeleprompter()">Toggle State</button>
           </div>
         </div>
 
         <!-- F5: Live Audience Reactions & Polls -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F5</span><b>👏 Audience Reactions &amp; Poll Floater</b></div>
+          <div class="sf-card-head"><b>Audience Reactions &amp; Poll Floater</b></div>
           <p>Live floating emoji bursts (👏 ❤️ 🔥 🎉 🚀) with procedural chime synthesis and 1-click on-slide interactive audience polls.</p>
           <div class="sf-card-actions">
             <span class="sf-kbd-tag">Hotkeys: <b>1-5</b> in Presenter</span>
             <button type="button" class="sf-btn-reaction" onclick="window.sfPowerSuite.triggerReaction('👏')">Test Claps 👏</button>
             <button type="button" class="sf-btn-reaction" onclick="window.sfPowerSuite.triggerReaction('🔥')">Test Fire 🔥</button>
             <button type="button" class="sf-btn-reaction" onclick="window.sfPowerSuite.triggerReaction('🎉')">Test Party 🎉</button>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('poll')">📊 Launch Live Poll</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.launchWithFeature('poll')">Launch Live Poll</button>
           </div>
         </div>
 
         <!-- F6: Presentation Soundboard & Stage Audio FX -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F6</span><b>🔊 Keynote Stage Soundboard &amp; SFX</b></div>
+          <div class="sf-card-head"><b>Keynote Stage Soundboard &amp; SFX</b></div>
           <p>Instant procedural Web Audio sound effects: Applause, Deep Gong, Dramatic Drumroll, Slide Whoosh, and Victory Fanfare.</p>
           <div class="sf-soundboard-grid">
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('fanfare')">🎺 Fanfare</button>
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('applause')">👏 Applause</button>
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('gong')">🔔 Deep Gong</button>
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('drumroll')">🥁 Drumroll</button>
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('whoosh')">💨 Whoosh</button>
-            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('chime')">✨ Chime</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('fanfare')">Fanfare</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('applause')">Applause</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('gong')">Deep Gong</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('drumroll')">Drumroll</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('whoosh')">Whoosh</button>
+            <button type="button" class="sf-sfx-btn" onclick="window.sfPowerSuite.playSfx('chime')">Chime</button>
           </div>
         </div>
 
         <!-- F7: Confetti Cannon -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F7</span><b>🎉 Live Keynote Confetti Cannon</b></div>
+          <div class="sf-card-head"><b>Live Keynote Confetti Cannon</b></div>
           <p>Blast physics-based confetti particles across the screen with trumpet fanfare to celebrate project launches and achievements.</p>
           <div class="sf-card-actions">
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.triggerConfetti()">🎊 Fire Confetti Cannon!</button>
+            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.triggerConfetti()">Fire Confetti Cannon!</button>
           </div>
         </div>
 
         <!-- F8: Stage Vignette & Ambient Fog -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F8</span><b>🌫️ Theatrical Vignette &amp; Ambient Stage Fog</b></div>
+          <div class="sf-card-head"><b>Theatrical Vignette &amp; Ambient Stage Fog</b></div>
           <p>Cinematic deep vignette focus ring and subtle atmospheric radial fog to direct audience gaze onto your core content.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_vignette" onchange="window.sfPowerSuite.toggleVignette(this.checked)"> <b>Cinematic Edge Vignette</b></label>
@@ -497,7 +264,7 @@
       <div class="sf-feature-grid">
         <!-- F9: 3D Mouse Parallax & Card Tilt -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F9</span><b>🌐 3D Spatial Mouse Parallax &amp; Tilt</b></div>
+          <div class="sf-card-head"><b>🌐 3D Spatial Mouse Parallax &amp; Tilt</b></div>
           <p>Interactive 3D card tilt physics that turns flat slides into an immersive Spatial Keynote experience responding to cursor movement.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_tilt" name="sf_toggle_tilt"> <b>Enable 3D Tilt Physics</b></label>
@@ -506,7 +273,7 @@
 
         <!-- F10: Glassmorphism Aesthetic -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F10</span><b>🧊 Frosted Glassmorphism Aesthetic</b></div>
+          <div class="sf-card-head"><b>Frosted Glassmorphism Aesthetic</b></div>
           <p>Elevate solid card containers into frosted glass panels with specular borders, backdrop blurs, and soft ambient drop shadows.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_glass" name="sf_toggle_glass"> <b>Enable Glassmorphism Cards</b></label>
@@ -515,22 +282,22 @@
 
         <!-- F11: Generative Particle Canvas Backdrops -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F11</span><b>🌌 Animated Generative Particle Backdrops</b></div>
+          <div class="sf-card-head"><b>Animated Generative Particle Backdrops</b></div>
           <p>GPU-accelerated ambient generative canvas backdrops running at 60fps behind your slides for high-tech visual depth.</p>
           <div class="sf-card-actions">
             <select id="sf_select_particle_bg" name="sf_select_particle_bg" aria-label="Particle Backdrop" class="btn" style="width:100%;padding:6px">
-              <option value="none">✦ Particle Backdrop: Off</option>
-              <option value="stars">✨ Deep Space Starfield &amp; Shooting Stars</option>
-              <option value="cyber">🌐 Cyber Horizon Grid (Tron Perspective)</option>
-              <option value="bokeh">🔮 Iridescent Aurora Bokeh</option>
-              <option value="matrix">💻 Matrix Digital Stream</option>
+              <option value="none">Particle Backdrop: Off</option>
+              <option value="stars">Deep Space Starfield &amp; Shooting Stars</option>
+              <option value="cyber">Cyber Horizon Grid (Tron Perspective)</option>
+              <option value="bokeh">Iridescent Aurora Bokeh</option>
+              <option value="matrix">Matrix Digital Stream</option>
             </select>
           </div>
         </div>
 
         <!-- F12: Morph & Dynamic Layout Engine -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F12</span><b>🔄 Dynamic Morph &amp; Content Glide</b></div>
+          <div class="sf-card-head"><b>Dynamic Morph &amp; Content Glide</b></div>
           <p>Matches headings, figures, and cards between consecutive slides and smoothly glides them into new layouts without hard cuts.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_morph" name="sf_toggle_morph" checked> <b>Smooth Content Morphing</b></label>
@@ -539,7 +306,7 @@
 
         <!-- F13: WCAG AA/AAA Contrast Validator -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F13</span><b>🎯 WCAG AA/AAA Contrast Validator &amp; Auto-Fix</b></div>
+          <div class="sf-card-head"><b>WCAG AA/AAA Contrast Validator &amp; Auto-Fix</b></div>
           <p>Analyzes text contrast against rendered slide backgrounds, highlights illegible text, and auto-fixes luminance with 1 click.</p>
           <div class="sf-card-actions">
             <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.auditContrast()">Run Contrast Audit</button>
@@ -550,7 +317,7 @@
 
         <!-- F14: Glowing Neon Cyberpunk & Synthwave Mode -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F14</span><b>⚡ Glowing Neon Cyberpunk Mode</b></div>
+          <div class="sf-card-head"><b>Glowing Neon Cyberpunk Mode</b></div>
           <p>Transform your entire deck into a futuristic high-contrast keynote with cyan/magenta neon edge glows and scanlines.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_cyberpunk" onchange="window.sfPowerSuite.toggleCyberpunk(this.checked)"> <b>Enable Neon Cyberpunk Mode</b></label>
@@ -559,7 +326,7 @@
 
         <!-- F15: Ambient Gradient Mesh Aura -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F15</span><b>🔮 Ambient Gradient Mesh Aura</b></div>
+          <div class="sf-card-head"><b>Ambient Gradient Mesh Aura</b></div>
           <p>Generates an undulating, fluid multi-color ambient mesh aura behind slide cards (Apple keynote visual aesthetic).</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_aura" onchange="window.sfPowerSuite.toggleAura(this.checked)"> <b>Enable Fluid Mesh Aura</b></label>
@@ -568,7 +335,7 @@
 
         <!-- F16: 3D Isometric Card Stack Exploder -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F16</span><b>📐 3D Isometric Layer Exploder</b></div>
+          <div class="sf-card-head"><b>📐 3D Isometric Layer Exploder</b></div>
           <p>Rotates the slide into a 3D isometric perspective view, exploding UI layers into distinct floating Z-index tiers.</p>
           <div class="sf-card-actions">
             <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_isometric" onchange="window.sfPowerSuite.toggleIsometric(this.checked)"> <b>Enable Isometric Exploded View</b></label>
@@ -582,16 +349,16 @@
       <div class="sf-feature-grid">
         <!-- F17: Native Chart Generator -->
         <div class="sf-card" style="grid-column: span 2">
-          <div class="sf-card-head"><span class="sf-badge">F17</span><b>📊 Native Interactive SVG / Canvas Chart Builder</b></div>
+          <div class="sf-card-head"><b>Native Interactive SVG / Canvas Chart Builder</b></div>
           <p>Insert responsive charts directly into slides without Excel or external dependencies. Fully editable live data.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0">
             <div>
               <label for="sf_chart_type" style="font-size:12px;font-weight:600">Chart Type</label>
               <select id="sf_chart_type" name="sf_chart_type" class="btn" style="width:100%;margin-top:4px">
-                <option value="bar">📊 Multi-Series Bar Chart (Vertical)</option>
-                <option value="hbar">📉 Horizontal Bar Chart</option>
-                <option value="line">📈 Smooth Line &amp; Glowing Area Chart</option>
-                <option value="donut">🍩 Donut / Pie Segment Chart</option>
+                <option value="bar">Multi-Series Bar Chart (Vertical)</option>
+                <option value="hbar">Horizontal Bar Chart</option>
+                <option value="line">Smooth Line &amp; Glowing Area Chart</option>
+                <option value="donut">Donut / Pie Segment Chart</option>
               </select>
               <label for="sf_chart_title" style="font-size:12px;font-weight:600;margin-top:8px;display:block">Chart Title</label>
               <input id="sf_chart_title" name="sf_chart_title" class="btn" value="Q4 Revenue &amp; Growth By Channel" style="width:100%">
@@ -609,7 +376,7 @@ Self-Serve SaaS, 540</textarea>
 
         <!-- F18: Animated Stat Counters -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F18</span><b>⚡ Live Animated Metric / Count-Up Stat Cards</b></div>
+          <div class="sf-card-head"><b>Live Animated Metric / Count-Up Stat Cards</b></div>
           <p>Insert big executive stat cards that smoothly count up from zero with ease-out physics when the slide is presented.</p>
           <div style="display:flex;gap:6px;margin:6px 0">
             <input id="sf_stat_val" name="sf_stat_val" aria-label="Metric Value" class="btn" placeholder="$14.8M" value="$14.8M" style="width:90px">
@@ -620,14 +387,14 @@ Self-Serve SaaS, 540</textarea>
 
         <!-- F19: Before-vs-After Split Slider -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F19</span><b>↔️ Interactive Before-vs-After Comparison Slider</b></div>
+          <div class="sf-card-head"><b>Interactive Before-vs-After Comparison Slider</b></div>
           <p>Insert a dual-view split comparison card with an interactive draggable dividing handle for live audience scrubbing.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertSplitSlider()">+ Insert Split Comparison Slider</button>
         </div>
 
         <!-- F20: Syntax-Highlighted Code Block -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F20</span><b>💻 macOS Terminal / Code Block with 1-Click Copy</b></div>
+          <div class="sf-card-head"><b>macOS Terminal / Code Block with 1-Click Copy</b></div>
           <p>Insert a syntax-highlighted code block with window control dots, language pill, and a functional copy-to-clipboard button.</p>
           <div style="display:flex;gap:6px;margin:6px 0">
             <select id="sf_code_lang" name="sf_code_lang" aria-label="Code Language" class="btn" style="width:120px">
@@ -641,98 +408,53 @@ Self-Serve SaaS, 540</textarea>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertCodeBlock()">+ Insert Code Block</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.removeActiveCodeBlock()" style="color:#fca5a5;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.12)" title="Remove code block from active slide">🗑️ Remove from Slide</button>
+            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.removeActiveCodeBlock()" style="color:#fca5a5;border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.12)" title="Remove code block from active slide">Remove from Slide</button>
           </div>
         </div>
 
         <!-- F21: Interactive Milestone Stepper -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F21</span><b>🗺️ Interactive Timeline &amp; Milestone Stepper</b></div>
+          <div class="sf-card-head"><b>Interactive Timeline &amp; Milestone Stepper</b></div>
           <p>Insert a multi-phase roadmap card (Phase 1 → Phase 4) that can be progressively illuminated milestone by milestone.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertMilestoneStepper()">+ Insert Milestone Roadmap</button>
         </div>
 
         <!-- F22: Progress Breadcrumbs -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F22</span><b>🧭 Presentation Progress Breadcrumb Bar</b></div>
+          <div class="sf-card-head"><b>Presentation Progress Breadcrumb Bar</b></div>
           <p>Adds an executive breadcrumb strip across slides indicating the current chapter (e.g. Problem → Solution → Financials).</p>
           <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.toggleBreadcrumbs()">Toggle Breadcrumb Bar</button>
         </div>
 
         <!-- F23: Interactive Pricing & Tier Table -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F23</span><b>🏷️ Interactive 3-Tier Pricing Table</b></div>
+          <div class="sf-card-head"><b>Interactive 3-Tier Pricing Table</b></div>
           <p>Insert a pricing matrix (Starter / Pro / Enterprise) with an active Monthly vs. Annual toggle switch that recalculates pricing live.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertPricingTable()">+ Insert Live Pricing Table</button>
         </div>
 
         <!-- F24: Interactive ROI & Value Calculator -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F24</span><b>🧮 Live On-Slide ROI &amp; Savings Calculator</b></div>
+          <div class="sf-card-head"><b>Live On-Slide ROI &amp; Savings Calculator</b></div>
           <p>Insert interactive sliders for Team Size and Hours Saved so pitch audiences can compute their real-time return on investment.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertRoiCalculator()">+ Insert Live ROI Calculator</button>
         </div>
 
         <!-- F25: Expandable FAQ Accordion -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F25</span><b>❓ Interactive Expandable FAQ Accordion</b></div>
+          <div class="sf-card-head"><b>Interactive Expandable FAQ Accordion</b></div>
           <p>Insert collapsible accordion Q&amp;A cards so presenters can address audience doubts cleanly without cluttering the screen.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertFaqAccordion()">+ Insert FAQ Accordion</button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 4: AI MULTIPLIERS & SMART GENERATION -->
-    <div id="tab_ai" class="sf-tab-pane">
+    <!-- TAB 5: DESIGNER PRO & TYPOGRAPHY LAB -->
+    <div id="tab_design" class="sf-tab-pane">
       <div class="sf-feature-grid">
-        <!-- F26: Executive Summary -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F26</span><b>📑 1-Click AI Executive Summary / Deck Condenser</b></div>
-          <p>Distills the entire deck into a high-impact 1-slide "Executive Briefing Dashboard" placed at the front of your presentation.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.generateExecSummary()">⚡ Generate Executive TL;DR Slide</button>
-        </div>
-
-        <!-- F27: Deep-Dive Slide Expander -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F27</span><b>🔍 AI Deep-Dive Slide Expander</b></div>
-          <p>Expands the active slide or selected bullet point into a 3-slide deep dive: Context, Solution Architecture, and Implementation.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.expandSlideDeepDive()">Expand Current Slide (3 Slides)</button>
-        </div>
-
-        <!-- F28: Deck Translator -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F28</span><b>🌐 1-Click Multi-Language Deck Translator</b></div>
-          <p>Translates the entire deck or current slide while strictly preserving formatting, bold emphasis, and card layouts.</p>
-          <div style="display:flex;gap:6px;margin:6px 0">
-            <select id="sf_target_lang" name="sf_target_lang" aria-label="Target Language" class="btn" style="flex:1">
-              <option value="Spanish">Spanish (Español)</option>
-              <option value="French">French (Français)</option>
-              <option value="German">German (Deutsch)</option>
-              <option value="Japanese">Japanese (日本語)</option>
-              <option value="Chinese">Chinese (简体中文)</option>
-              <option value="Hindi">Hindi (हिन्दी)</option>
-              <option value="Arabic">Arabic (العربية)</option>
-              <option value="Portuguese">Portuguese (Português)</option>
-            </select>
-            <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.translateDeck()">Translate Deck</button>
-          </div>
-        </div>
-
-        <!-- F29: AI Tone Tuner -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F29</span><b>🎭 AI Tone Tuner &amp; Strategic Rephrase</b></div>
-          <p>Re-crafts the tone of the active slide to match your executive audience.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.rephraseTone('csuite')">👔 C-Suite Executive</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.rephraseTone('punchy')">⚡ Punchy &amp; High Energy</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.rephraseTone('technical')">🔬 Rigorous &amp; Technical</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.rephraseTone('story')">📖 Compelling Storyteller</button>
-          </div>
-        </div>
-
         <!-- F30: 0-100 Quality Health Scorecard -->
         <div class="sf-card" style="grid-column: span 2">
-          <div class="sf-card-head"><span class="sf-badge">F30</span><b>🏆 Automated 0-100 Presentation Quality &amp; Health Scorecard</b></div>
+          <div class="sf-card-head"><b>Automated 0-100 Presentation Quality &amp; Health Scorecard</b></div>
           <p>Scans word density, cognitive load, visual balance, contrast compliance, and pacing rhythm across every slide in the deck.</p>
           <div style="display:flex;gap:10px;align-items:center;margin:8px 0">
             <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.runHealthAudit()">Run Deck Quality Audit</button>
@@ -741,84 +463,58 @@ Self-Serve SaaS, 540</textarea>
           <div id="sf_health_breakdown" style="font-size:12px;line-height:1.5;margin-top:6px"></div>
         </div>
 
-        <!-- F31: AI Layout Polisher & Alignment -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F31</span><b>✨ AI Slide Polisher &amp; Golden-Ratio Layout</b></div>
-          <p>Instantly beautifies crowded or unstructured slides into a clean, modern 3-column executive card layout.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.aiPolishLayout()">Auto-Beautify Active Slide</button>
-        </div>
-
-        <!-- F32: AI Pitch Deck Hook Generator -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F32</span><b>🎯 AI Pitch Deck Hook &amp; Problem Statement</b></div>
-          <p>Generates high-urgency, attention-grabbing opening problem statement slides tailored for startup pitches.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.aiGenerateHook()">+ Insert High-Urgency Hook Slide</button>
-        </div>
-
-        <!-- F33: AI Q&A Hostile Question Anticipator -->
-        <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F33</span><b>🛡️ AI Investor Q&amp;A Defense &amp; Hostile Predictor</b></div>
-          <p>Scans current slide and writes the top 3 hardest questions investors will ask into your speaker notes, along with optimal defense answers.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.aiAnticipateQA()">Anticipate Hard Questions in Notes</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 5: DESIGNER PRO & TYPOGRAPHY LAB -->
-    <div id="tab_design" class="sf-tab-pane">
-      <div class="sf-feature-grid">
         <!-- F34: Kinetic Headline Typography -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F34</span><b>✨ Kinetic Shimmer Headline Typography</b></div>
+          <div class="sf-card-head"><b>Kinetic Shimmer Headline Typography</b></div>
           <p>Insert shimmering animated gradient headline typography that glimmers across the screen during key statements.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertKineticTitle()">+ Insert Shimmer Kinetic Title</button>
         </div>
 
         <!-- F35: Executive Status Badge Pack -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F35</span><b>🏷️ Executive Status Badge &amp; Pill Pack</b></div>
-          <p>Insert verified status tags: Verified, Hot Deal, Top Priority, and AI Powered status indicators.</p>
+          <div class="sf-card-head"><b>Executive Status Badge &amp; Pill Pack</b></div>
+          <p>Insert verified status tags: Verified, Hot Deal, Top Priority and In Review status indicators.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertStatusPills()">+ Insert Status Badges Row</button>
         </div>
 
         <!-- F36: Floating Corner Ribbon -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F36</span><b>🎀 Glassmorphic Floating Corner Ribbon</b></div>
+          <div class="sf-card-head"><b>Glassmorphic Floating Corner Ribbon</b></div>
           <p>Add a diagonal floating banner ribbon (e.g. "RECOMMENDED", "BESTSELLER", "Q4 TARGET") across active cards.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertCornerRibbon()">+ Add Corner Ribbon to Card</button>
         </div>
 
         <!-- F37: 1-Click Dark/Light Deck Inverter -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F37</span><b>🌓 1-Click Dark / Light Deck Inverter</b></div>
+          <div class="sf-card-head"><b>🌓 1-Click Dark / Light Deck Inverter</b></div>
           <p>Smart luminance inversion that flips the deck between dark mode and crisp executive light mode while preserving accent colors.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.invertDeckLuminance()">Invert Deck Luminance (Dark ⇄ Light)</button>
         </div>
 
         <!-- F38: Competitor Matrix & Comparison Grid -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F38</span><b>⚔️ Competitor Comparison &amp; Feature Grid</b></div>
+          <div class="sf-card-head"><b>Competitor Comparison &amp; Feature Grid</b></div>
           <p>Insert a comparison matrix comparing your product vs. Legacy Competitor A &amp; B with green checkmarks and highlighted victory row.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertCompetitorMatrix()">+ Insert Competitor Matrix</button>
         </div>
 
         <!-- F39: Funnel Conversion Flowchart -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F39</span><b>🔻 Multi-Stage Conversion Funnel Flowchart</b></div>
+          <div class="sf-card-head"><b>Multi-Stage Conversion Funnel Flowchart</b></div>
           <p>Insert a 4-stage marketing/sales funnel (Awareness → Interest → Decision → Action) with percentage drop-off metrics.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertFunnel()">+ Insert Conversion Funnel</button>
         </div>
 
         <!-- F40: Interactive Embed Sandbox -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F40</span><b>🌐 Interactive Web &amp; Iframe Embed Sandbox</b></div>
+          <div class="sf-card-head"><b>Interactive Web &amp; Iframe Embed Sandbox</b></div>
           <p>Insert live sandboxed interactive embeds (YouTube video, Figma prototype, Google Maps, CodePen, or live web page).</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertEmbedSandbox()">+ Insert Embed Sandbox</button>
         </div>
 
         <!-- F41: Color Palette Harmonizer -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F41</span><b>🎨 Executive Color Palette Harmonizer</b></div>
+          <div class="sf-card-head"><b>Executive Color Palette Harmonizer</b></div>
           <p>Synthesizes mathematically harmonious color palettes: Deep Indigo, Cyber Emerald, Royal Amethyst, or Sunset Amber.</p>
           <div style="display:flex;gap:6px;margin:6px 0">
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.applyPalette('#6366f1','#a855f7')">Indigo/Purple</button>
@@ -834,14 +530,14 @@ Self-Serve SaaS, 540</textarea>
       <div class="sf-feature-grid">
         <!-- F42: Standalone HTML Export -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F42</span><b>🌐 Standalone Offline Single-File HTML Deck Export</b></div>
+          <div class="sf-card-head"><b>Standalone Offline Single-File HTML Deck Export</b></div>
           <p>Exports a 100% self-contained portable HTML web presentation with keyboard navigation, touch swiping, and fullscreen player.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.exportStandaloneHTML()">Download Standalone .html Presentation</button>
         </div>
 
         <!-- F43: Slide PNG High-Res Exporter -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F43</span><b>📸 High-Res (1080p) Slide Image Batch Exporter</b></div>
+          <div class="sf-card-head"><b>High-Res (1080p) Slide Image Batch Exporter</b></div>
           <p>Renders all slides into crisp 1920x1080 PNG images for social media, marketing carousels, or executive reports.</p>
           <div style="display:flex;gap:6px">
             <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.exportCurrentSlidePNG()">Export Active Slide PNG</button>
@@ -851,35 +547,35 @@ Self-Serve SaaS, 540</textarea>
 
         <!-- F44: Printable Handout View -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F44</span><b>📄 Executive Handouts &amp; Ruled Notes Sheet</b></div>
+          <div class="sf-card-head"><b>Executive Handouts &amp; Ruled Notes Sheet</b></div>
           <p>Generates an executive print layout: 3 slides per page with clean note-taking lines for physical attendees and board meetings.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.openHandoutView()">Generate &amp; Print Handouts</button>
         </div>
 
         <!-- F45: Markdown Outline Sync -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F45</span><b>📝 Two-Way Markdown Outline Sync</b></div>
+          <div class="sf-card-head"><b>Two-Way Markdown Outline Sync</b></div>
           <p>Export entire presentation structure as clean Markdown, or paste an external Markdown outline to update the deck live.</p>
           <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.openMarkdownSync()">Open Markdown Outline Sync</button>
         </div>
 
         <!-- F46: Rapid Slide Sorter Grid -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F46</span><b>🗂️ Rapid Slide Sorter &amp; Hotkey Reordering</b></div>
+          <div class="sf-card-head"><b>Rapid Slide Sorter &amp; Hotkey Reordering</b></div>
           <p>Instant visual bird's eye grid. Use Ctrl+Up / Ctrl+Down to move slides, Ctrl+D to duplicate, Del to delete.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.closePowersModal();document.getElementById('srb')?.click()">Open Slide Sorter Grid (G)</button>
         </div>
 
         <!-- F47: Audience QR Code Sharing Slide -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F47</span><b>📱 Instant Mobile Audience QR Code Slide</b></div>
+          <div class="sf-card-head"><b>Instant Mobile Audience QR Code Slide</b></div>
           <p>Appends a closing slide with an auto-generated QR code so audience members can scan with phones to download deck or join links.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertQrCode()">+ Append Audience QR Connect Slide</button>
         </div>
 
         <!-- F48: Auto-Presentation Looper (Kiosk Mode) -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F48</span><b>🔄 Auto-Presentation Kiosk / Exhibition Looper</b></div>
+          <div class="sf-card-head"><b>Auto-Presentation Kiosk / Exhibition Looper</b></div>
           <p>Auto-advances slides every 5 seconds in an infinite loop for trade show booths, retail screens, and waiting rooms.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.toggleKioskLooper()">Toggle Kiosk Auto-Loop (5s)</button>
         </div>
@@ -891,26 +587,26 @@ Self-Serve SaaS, 540</textarea>
       <div class="sf-feature-grid">
         <!-- F49: Procedural Ambient Soundscapes -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F49</span><b>🎧 Synthesized Focus Ambient Soundscapes</b></div>
+          <div class="sf-card-head"><b>Synthesized Focus Ambient Soundscapes</b></div>
           <p>Procedurally synthesized background audio (Pink Noise Focus, Cyber Synth Drone, Soft Rain, Cafe Ambience) via Web Audio.</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('focus')">🎧 Deep Focus</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('rain')">🌧️ Soft Rain</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('cyber')">🛸 Cyber Drone</button>
-            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('stop')">⏹️ Stop Soundscape</button>
+            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('focus')">Deep Focus</button>
+            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('rain')">Soft Rain</button>
+            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('cyber')">Cyber Drone</button>
+            <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.playAmbientSoundscape('stop')">Stop Soundscape</button>
           </div>
         </div>
 
         <!-- F50: Countdown Clock & Break Timer -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F50</span><b>⏱️ Interactive Workshop Countdown &amp; Break Timer</b></div>
+          <div class="sf-card-head"><b>Interactive Workshop Countdown &amp; Break Timer</b></div>
           <p>Insert an active live countdown timer card with play, pause, reset, and an audio chime when the clock reaches zero.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.insertCountdownTimer()">+ Insert Live Countdown Clock</button>
         </div>
 
         <!-- F51: Live Theatrical Blackout / Whiteout Curtains -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F51</span><b>🎬 Theatrical Blackout (B) &amp; Whiteout (W) Curtains</b></div>
+          <div class="sf-card-head"><b>Theatrical Blackout (B) &amp; Whiteout (W) Curtains</b></div>
           <p>Smoothly dim the screen to complete blackout or pure whiteout so the audience shifts 100% of their attention to you.</p>
           <div style="display:flex;gap:6px;margin:6px 0">
             <button type="button" class="sf-btn-secondary" onclick="window.sfPowerSuite.triggerStageBlackout()">Blackout Curtain (B)</button>
@@ -920,21 +616,21 @@ Self-Serve SaaS, 540</textarea>
 
         <!-- F52: Speaker Voice Rehearsal & Recorder -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F52</span><b>🎙️ Speaker Rehearsal &amp; Audio Voice Memo</b></div>
+          <div class="sf-card-head"><b>Speaker Rehearsal &amp; Audio Voice Memo</b></div>
           <p>Record practice rehearsals per-slide right in browser to critique your delivery speed, inflection, and pacing.</p>
-          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.rehearseAudioRecord()">🎙️ Toggle Voice Rehearsal</button>
+          <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.rehearseAudioRecord()">Toggle Voice Rehearsal</button>
         </div>
 
         <!-- F53: Dynamic Ken Burns Background Pan/Zoom -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F53</span><b>🎞️ Dynamic Ken Burns Background Pan / Zoom</b></div>
+          <div class="sf-card-head"><b>Dynamic Ken Burns Background Pan / Zoom</b></div>
           <p>Adds slow, high-end documentary-style camera drift to background visuals on slide transitions.</p>
           <label class="sf-toggle-label"><input type="checkbox" id="sf_toggle_kenburns" onchange="window.sfPowerSuite.toggleKenBurns(this.checked)"> <b>Enable Ken Burns Pan/Zoom</b></label>
         </div>
 
         <!-- F54: Teleprompter Remote Sync -->
         <div class="sf-card">
-          <div class="sf-card-head"><span class="sf-badge">F54</span><b>📡 Dual-Screen Teleprompter Remote Mirroring</b></div>
+          <div class="sf-card-head"><b>Dual-Screen Teleprompter Remote Mirroring</b></div>
           <p>Broadcasts presenter notes and auto-scroller to a secondary mobile or tablet window via BroadcastChannel.</p>
           <button type="button" class="sf-btn-primary" onclick="window.sfPowerSuite.openRemotePrompter()">Open Remote Prompter Window</button>
         </div>
@@ -944,11 +640,11 @@ Self-Serve SaaS, 540</textarea>
     <!-- TAB 8: KEYBOARD SHORTCUTS HUD -->
     <div id="tab_shortcuts" class="sf-tab-pane">
       <div class="sf-card" style="grid-column: span 2">
-        <div class="sf-card-head"><span class="sf-badge">F55</span><b>⌨️ Master Keyboard Shortcuts HUD (50+ Powers)</b></div>
+        <div class="sf-card-head"><b>Master Keyboard Shortcuts HUD (50+ Powers)</b></div>
         <p>Command SlideBeta faster than any legacy presentation software:</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px">
           <div>
-            <h4 style="margin:4px 0;font-size:13px;color:var(--ac,#8b5cf6)">🎙️ Live Presenter Superpowers</h4>
+            <h4 style="margin:4px 0;font-size:13px;color:var(--ac,#8b5cf6)">Live Presenter Superpowers</h4>
             <table class="sf-hud-table">
               <tr><td><kbd>L</kbd></td><td>Toggle Fluorescent Laser Pointer</td></tr>
               <tr><td><kbd>S</kbd></td><td>Toggle Audience Focus Spotlight</td></tr>
@@ -963,7 +659,7 @@ Self-Serve SaaS, 540</textarea>
             </table>
           </div>
           <div>
-            <h4 style="margin:4px 0;font-size:13px;color:var(--ac,#8b5cf6)">⚡ Navigation &amp; Studio</h4>
+            <h4 style="margin:4px 0;font-size:13px;color:var(--ac,#8b5cf6)">Navigation &amp; Studio</h4>
             <table class="sf-hud-table">
               <tr><td><kbd>Shift + P</kbd></td><td>Open Power Studio (50+ Superpowers)</td></tr>
               <tr><td><kbd>Alt + P</kbd> / <kbd>F5</kbd></td><td>Start Fullscreen Presentation</td></tr>
@@ -999,7 +695,7 @@ Self-Serve SaaS, 540</textarea>
 <filter id="sfcb1"><feColorMatrix values=".567 .433 0 0 0 .558 .442 0 0 0 0 .242 .758 0 0 0 0 0 1 0"/></filter>
 <filter id="sfcb2"><feColorMatrix values=".625 .375 0 0 0 .7 .3 0 0 0 0 .3 .7 0 0 0 0 0 1 0"/></filter>
 <filter id="sfcb3"><feColorMatrix values=".95 .05 0 0 0 0 .433 .567 0 0 0 0 .475 .525 0 0 0 0 0 1 0"/></filter></defs></svg>
-<dialog id="t50" aria-label="Top 50 templates"><div class="hd"><b>★ Template picks</b><button class="btn p" id="t50a">Top 50</button><button class="btn" id="t50n">Next 50</button><button class="btn" id="t50h">Next 100</button><button class="btn" id="t50all">Insert all 50 as a deck</button><button class="btn" id="t50x">Close</button></div>
+<dialog id="t50" aria-label="Top 50 templates"><div class="hd"><b>Template picks</b><button class="btn p" id="t50a">Top 50</button><button class="btn" id="t50n">Next 50</button><button class="btn" id="t50h">Next 100</button><button class="btn" id="t50all">Insert all 50 as a deck</button><button class="btn" id="t50x">Close</button></div>
 <p>The 50 most useful layouts. Click one to add it after the current slide. Every text, box and number is editable: click a block to get the quick toolbar (format, colours, size, move, add or remove items).</p><div class="tg" id="t50g"></div></dialog>
 <div class="sfh" id="sfh_s" title="Drag to resize"></div><div class="sfh" id="sfh_r" title="Drag to rotate (hold Shift for 15° steps)"></div>
 <div id="sfx" role="toolbar" aria-label="Quick edit">
@@ -1021,7 +717,7 @@ Self-Serve SaaS, 540</textarea>
    <div class="r"><label class="g"><span>Label</span><input type="text" id="s10lab" maxlength="24" aria-label="Label of this portion"></label><label><span style="min-width:0">Colour</span><input type="color" id="s10col" aria-label="Colour of this portion"></label><button type="button" id="s10ac" title="Back to the automatic colour">Auto</button></div>
    <div class="r"><label class="g"><span>Value</span><input type="number" id="s10v" step="any" aria-label="Value"><input type="range" id="s10vr" aria-label="Height / size of this portion"></label></div>
    <div class="r"><label class="g"><span id="s10wl">Bar width</span><input type="range" id="s10w" aria-label="Width of this portion"><output id="s10wo"></output></label><button type="button" id="s10aw" title="Back to the automatic width">Auto</button></div>
-   <div class="r"><button type="button" id="s10pp" title="Select the previous portion">‹ Pick</button><button type="button" id="s10pn" title="Select the next portion">Pick ›</button><button type="button" id="s10mp" title="Move this portion earlier">◂ Move</button><button type="button" id="s10mn" title="Move this portion later">Move ▸</button><button type="button" id="s10ad" title="Add a portion after this one">＋ Add</button><button type="button" id="s10dl" title="Remove this portion">🗑 Delete</button></div>
+   <div class="r"><button type="button" id="s10pp" title="Select the previous portion">‹ Pick</button><button type="button" id="s10pn" title="Select the next portion">Pick ›</button><button type="button" id="s10mp" title="Move this portion earlier">◂ Move</button><button type="button" id="s10mn" title="Move this portion later">Move ▸</button><button type="button" id="s10ad" title="Add a portion after this one">＋ Add</button><button type="button" id="s10dl" title="Remove this portion">Delete</button></div>
    <p class="hint">Tip: drag the top of a bar (or a line dot) up or down to change its height.</p>
   </div>
  </div>
@@ -1031,7 +727,7 @@ Self-Serve SaaS, 540</textarea>
   <div class="r fp"><label class="g"><span>Hole size</span><input type="range" id="s10ghl" min="20" max="85" aria-label="Donut hole size"><output></output></label></div>
   <div class="r fl"><label class="g"><span>Line</span><input type="range" id="s10glw" min="1" max="12" aria-label="Line thickness"><output></output></label><label class="g"><span>Dots</span><input type="range" id="s10gdr" min="2" max="16" aria-label="Dot size"><output></output></label></div>
   <div class="r"><label class="g"><span>Text size</span><input type="range" id="s10gfs" min="70" max="170" aria-label="Text size"><output></output></label><label><span style="min-width:0">Text</span><input type="color" id="s10gtc" aria-label="Text colour"></label><label><span style="min-width:0">Back</span><input type="color" id="s10gbg" aria-label="Graph background colour"></label><button type="button" id="s10gbn" title="Remove the background">No back</button></div>
-  <div class="r"><button type="button" id="s10rc">Reset colours</button><button type="button" id="s10rs">Reset style</button><button type="button" id="s10gd">📊 Graph data…</button></div>
+  <div class="r"><button type="button" id="s10rc">Reset colours</button><button type="button" id="s10rs">Reset style</button><button type="button" id="s10gd">Graph data…</button></div>
  </div>
 </div>
 <div id="sf19" role="dialog" aria-label="Data grid" hidden>
@@ -1059,7 +755,7 @@ Self-Serve SaaS, 540</textarea>
         <label class="sf-scope-card active" id="sf_scope_slide_card">
           <input type="radio" name="sf_save_scope" id="sf_scope_slide" value="slide" checked>
           <div>
-            <b style="font-size:14px;display:block;margin-bottom:2px">📄 Current Slide Only</b>
+            <b style="font-size:14px;display:block;margin-bottom:2px">Current Slide Only</b>
             <span style="font-size:12px;opacity:0.75;line-height:1.3;display:block">Save the active slide's layout, styling, and visual elements as a 1-slide template.</span>
             <div style="margin-top:6px"><span class="sf-badge-pill sf-badge-slide" id="sf_cur_slide_badge">Slide 1 of 6</span></div>
           </div>
@@ -1068,7 +764,7 @@ Self-Serve SaaS, 540</textarea>
         <label class="sf-scope-card" id="sf_scope_deck_card">
           <input type="radio" name="sf_save_scope" id="sf_scope_deck" value="deck">
           <div>
-            <b style="font-size:14px;display:block;margin-bottom:2px">📚 Entire Presentation Deck</b>
+            <b style="font-size:14px;display:block;margin-bottom:2px">Entire Presentation Deck</b>
             <span style="font-size:12px;opacity:0.75;line-height:1.3;display:block">Save the complete multi-slide deck with all layouts, themes, transitions, and ordering.</span>
             <div style="margin-top:6px"><span class="sf-badge-pill sf-badge-deck" id="sf_cur_deck_badge">Full Deck · 6 Slides</span></div>
           </div>
@@ -1080,15 +776,15 @@ Self-Serve SaaS, 540</textarea>
         <div>
           <div class="sf-field">
             <label for="sf_tpl_name_in"><b>Template Name:</b></label>
-            <input type="text" id="sf_tpl_name_in" placeholder="e.g. AI Dental Proposal Hero" />
+            <input type="text" id="sf_tpl_name_in" placeholder="e.g. Dental proposal cover" />
           </div>
 
           <div class="sf-field">
             <label for="sf_tpl_cat_sel"><b>Category:</b></label>
             <div style="display:flex;gap:6px">
               <select id="sf_tpl_cat_sel" style="flex:1">
-                <option value="⭐ My Templates">⭐ My Templates</option>
-                <option value="Tech & AI">Tech & AI</option>
+                <option value="My Templates">My Templates</option>
+                <option value="Technology">Technology</option>
                 <option value="Business & Proposals">Business & Proposals</option>
                 <option value="Pitch Decks & Sales">Pitch Decks & Sales</option>
                 <option value="Reports & Data">Reports & Data</option>
@@ -1107,7 +803,7 @@ Self-Serve SaaS, 540</textarea>
 
           <div style="margin-top:14px;display:flex;align-items:center;gap:8px">
             <input type="checkbox" id="sf_tpl_preserve_bg_chk" checked style="accent-color:var(--ac,#6366f1);width:16px;height:16px;cursor:pointer" />
-            <label for="sf_tpl_preserve_bg_chk" style="font-size:12px;opacity:0.85;cursor:pointer">Preserve background images, AI visuals, and custom theme colors</label>
+            <label for="sf_tpl_preserve_bg_chk" style="font-size:12px;opacity:0.85;cursor:pointer">Preserve background images and custom theme colors</label>
           </div>
         </div>
 
@@ -1128,10 +824,10 @@ Self-Serve SaaS, 540</textarea>
     </div>
 
     <div class="sf-tpl-footer">
-      <button class="btn" id="sf_export_tpl_btn" title="Download as portable .sf-template.json file">💾 Export as File (.json)</button>
+      <button class="btn" id="sf_export_tpl_btn" title="Download as portable .sf-template.json file">Export as File (.json)</button>
       <div style="margin-left:auto;display:flex;gap:8px">
         <button class="btn" id="sf_save_cancel_btn">Cancel</button>
-        <button class="btn p" id="sf_save_confirm_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700">⭐ Save Template</button>
+        <button class="btn p" id="sf_save_confirm_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700">Save Template</button>
       </div>
     </div>
   </div>
@@ -1154,14 +850,14 @@ Self-Serve SaaS, 540</textarea>
     <div class="sf-tpl-body">
       <!-- Toolbar -->
       <div class="sf-tpl-mgr-toolbar">
-        <input type="text" id="sf_mgr_search" class="btn" placeholder="🔍 Search saved templates..." style="flex:1;min-width:180px;text-align:left;padding:6px 12px" />
+        <input type="text" id="sf_mgr_search" class="btn" placeholder="Search saved templates..." style="flex:1;min-width:180px;text-align:left;padding:6px 12px" />
         <select id="sf_mgr_filter" class="btn">
           <option value="">All Types & Categories</option>
           <option value="slide">Single Slides Only</option>
           <option value="deck">Full Decks Only</option>
         </select>
-        <button class="btn" id="sf_mgr_import_btn">📂 Import File (.json)</button>
-        <button class="btn p" id="sf_mgr_save_current_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600">⭐ Save Current as Template</button>
+        <button class="btn" id="sf_mgr_import_btn">Import File (.json)</button>
+        <button class="btn p" id="sf_mgr_save_current_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600">Save Current as Template</button>
       </div>
 
       <!-- Grid of templates -->
@@ -1174,13 +870,13 @@ Self-Serve SaaS, 540</textarea>
         <p style="font-size:13px;opacity:0.75;max-width:440px;margin:0 auto 16px;line-height:1.4">
           Turn any slide or entire deck into a reusable template with 1 click. You can also export templates to share with your team or import templates from file.
         </p>
-        <button class="btn p" id="sf_mgr_empty_save_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700">⭐ Save Current Slide as Template</button>
+        <button class="btn p" id="sf_mgr_empty_save_btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700">Save Current Slide as Template</button>
       </div>
     </div>
 
     <div class="sf-tpl-footer">
       <div style="font-size:12px;opacity:0.65">
-        Tip: You can also find your templates inside the <b>Template Gallery (+ New slide)</b> under <b>⭐ My Saved Templates</b>.
+        Tip: You can also find your templates inside the <b>Template Gallery (+ New slide)</b> under <b>My Saved Templates</b>.
       </div>
       <div style="margin-left:auto">
         <button class="btn" id="sf_mgr_footer_close">Close</button>
@@ -1192,6 +888,8 @@ Self-Serve SaaS, 540</textarea>
   <script src="scripts/core/config-bootstrap.js"></script>
   <script src="scripts/data/templates-base.js"></script>
   <script src="scripts/core/perf-virtualizer.js"></script>
+  <script src="scripts/parity/shape-kit.js"></script>
+  <script src="scripts/data/icon-library.js"></script>
   <script src="scripts/core/app-core.js"></script>
   <script src="scripts/core/doc-engine.js"></script>
   <script src="scripts/core/doc-v3-assets.js"></script>
@@ -1205,28 +903,23 @@ Self-Serve SaaS, 540</textarea>
   <script src="scripts/editor/toolbar-extras.js"></script>
   <script src="scripts/charts/charts-dialog.js"></script>
   <script src="scripts/data/templates-collections.js"></script>
-  <script src="scripts/data/greetings-data.js"></script>
-  <script src="scripts/ai/ai-providers-core.js"></script>
   <script src="scripts/editor/layouts-smartart-addons.js"></script>
   <script src="scripts/data/templates-collections-extra.js"></script>
   <script src="scripts/editor/header-menu-addons.js"></script>
   <script src="scripts/data/templates-collections-more.js"></script>
   <script src="scripts/features/legacy-addons.js"></script>
-  <script src="scripts/ai/ai-agent-flow.js"></script>
-  <script src="scripts/ai/ai-commands-nl.js"></script>
+  <script src="scripts/core/deck-json.js"></script>
+  <script src="scripts/core/deck-actions.js"></script>
   <script src="scripts/data/spellcheck-dict.js"></script>
-  <script src="scripts/ai/ai-commands-ext.js"></script>
   <script src="scripts/features/media-and-extras.js"></script>
-  <script src="scripts/ai/ai-template-director.js"></script>
   <script src="scripts/features/studio-plus.js"></script>
   <script src="scripts/editor/workspace-polish.js"></script>
-  <script src="scripts/ai/ai-pro-studio.js"></script>
   <script src="scripts/media/web-images.js"></script>
   <script src="scripts/editor/toolbar-polish.js"></script>
   <script src="scripts/charts/charts-upgrade.js"></script>
   <script src="scripts/charts/charts-interactive.js"></script>
   <script src="scripts/export/pptx-editable.js"></script>
-  <script src="scripts/ai/ai-studio-tools.js"></script>
+  <script src="scripts/features/deck-tools.js"></script>
   <script src="scripts/data/starter-picks.js"></script>
   <script src="scripts/power-suite/power-suite-engine.js"></script>
   <script src="scripts/data/templates-custom.js"></script>
@@ -1258,12 +951,36 @@ Self-Serve SaaS, 540</textarea>
   <script src="scripts/charts/charts-science-v3.js"></script>
   <script src="scripts/editor/views-review-table-pro.js"></script>
   <script src="scripts/export/office-interop-pro.js"></script>
-  <script src="scripts/ai/ai-doc-ingest.js"></script>
+  <script src="scripts/features/document-import.js"></script>
   <script src="scripts/editor/canvas-selection-v3.js"></script>
   <script src="scripts/editor/anim-design-productivity-v3.js"></script>
   <script src="scripts/export/interop-collab-v3.js"></script>
   <script src="scripts/editor/studio-pro-v4.js"></script>
-  <script src="scripts/mcp/presentation-services.js"></script>
-  <script src="scripts/mcp/mcp-integrations-ui.js"></script>
+  <script src="scripts/mcp/editor-link.js"></script>
+  <script src="scripts/mcp/agents.js"></script>
+  <script src="scripts/core/project-files.js"></script>
+  <script src="scripts/core/deck-json-window.js"></script>
+  <script src="scripts/export/pdf-direct.js"></script>
+  <script src="scripts/export/odp.js"></script>
+  <script src="scripts/editor/icon-set.js"></script>
+  <script src="scripts/parity/core.js"></script>
+  <script src="scripts/parity/insert.js"></script>
+  <script src="scripts/parity/preset-shapes.js"></script>
+  <script src="scripts/parity/import-pptx.js"></script>
+  <script src="scripts/parity/charts.js"></script>
+  <script src="scripts/parity/transitions.js"></script>
+  <script src="scripts/parity/show.js"></script>
+  <script src="scripts/parity/draw.js"></script>
+  <script src="scripts/parity/review.js"></script>
+  <script src="scripts/parity/format.js"></script>
+  <script src="scripts/parity/typing.js"></script>
+  <script src="scripts/parity/media.js"></script>
+  <script src="scripts/parity/tables-charts.js"></script>
+  <script src="scripts/parity/charts-wide.js"></script>
+  <script src="scripts/parity/pptx-anim.js"></script>
+  <script src="scripts/parity/files.js"></script>
+  <script src="scripts/parity/exports.js"></script>
+  <script src="scripts/media/search-hub.js"></script>
+  <script src="scripts/editor/modern-ui.js"></script>
 </body>
 </html>

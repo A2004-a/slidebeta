@@ -237,8 +237,8 @@ function paint(){document.body.classList.toggle('sf-compact',compact);d.textCont
 function setD(v){compact=!!v;try{localStorage.setItem(KEY,compact?'compact':'comfortable')}catch(e){}paint()}
 d.onclick=function(){setD(!compact);say('Toolbar spacing: '+(compact?'compact':'comfortable'))};
 var r=document.createElement('button');r.type='button';r.className='btn';r.id='sfreset';r.setAttribute('data-nohist','1');r.textContent='Reset toolbar';r.title='Clear pinned and recent tools, spacing and context settings';
-r.onclick=function(){
- if(!confirm('Reset the toolbar? This clears your pinned tools, recent tools and toolbar layout settings. Your slides are not affected.'))return;
+r.onclick=async function(){
+ if(!(await sfConfirm('Reset the toolbar? This clears your pinned tools, recent tools and toolbar layout settings. Your slides are not affected.')))return;
  try{window.sfPins&&window.sfPins.clear()}catch(e){}
  try{window.sfRecent&&window.sfRecent.clear()}catch(e){}
  try{window.sfContext&&window.sfContext.showAll(false)}catch(e){}
@@ -329,7 +329,7 @@ function later(recs){
  if(q||!pend.length)return;
  q=(window.requestIdleCallback||function(f){return setTimeout(f,120)})(function(){q=0;var l=pend.splice(0,200);pend.length=0;l.forEach(function(n){try{if(n.isConnected)nameAll(n)}catch(_){}})},{timeout:600})}
 new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
-function boot(){nameAll(document.querySelector('header')||document);document.querySelectorAll('dialog,#t2,#tools,#fmt,#chat,aside,footer').forEach(function(e){nameAll(e)});nameAll(document.getElementById('stagebox')||document);landmarks();skip()}
+function boot(){nameAll(document.querySelector('header')||document);document.querySelectorAll('dialog,#t2,#tools,#fmt,aside,footer').forEach(function(e){nameAll(e)});nameAll(document.getElementById('stagebox')||document);landmarks();skip()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 setTimeout(boot,1500);
 }catch(err){console.warn('SlideBeta step11 a11y',err)}})();
@@ -339,17 +339,17 @@ setTimeout(boot,1500);
 const $=s=>document.querySelector(s);
 const K1=['title','agenda','content','two','section','stats','compare','timeline','image','statement','quote','team','pricing','steps','swot','checklist','faq','contact','progress','table','bars','donut','features','beforeafter','problem','testimonial','split','number','icons','funnel','goals','venn','pyramid','cycle','matrix','hero','numlist','vtime','takeaways','org','chevrons','casestudy','stats4','proscons','budget','milestones','journey','featurematrix','questions','thanks'].filter(k=>T[k]);let K=K1,pg=1;
 const d=$('#t50'),g=$('#t50g'),ex=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const b=document.createElement('button');b.className='btn';b.id='t50b';b.textContent='★ Top 50';b.title='Top 50 templates';
-const pl=$('#play');{const cb=$('#cbt');/* Step 4: on phones #cbt has been moved out of this row; inserting before a non-sibling threw and aborted the whole Top 50 / quick edit script */pl.parentNode.insertBefore(b,cb&&cb.parentNode===pl.parentNode?cb:pl)}
+const b=document.createElement('button');b.className='btn';b.id='t50b';b.textContent='Top 50';b.title='Top 50 templates';
+const pl=$('#play');pl.parentNode.insertBefore(b,pl);
 function fitT(){const t=g.querySelector('.th');if(t&&t.clientWidth)g.style.setProperty('--k',t.clientWidth/SFW)}
-function nextN(a,z){const used=new Set(K1);return Object.keys(T).filter(k=>!used.has(k)&&!T[k].deck&&T[k].h).slice(a,z)}
-function show(n){pg=n;K=n==1?K1:n==2?nextN(0,50):nextN(50,150);$('#t50a').classList.toggle('p',n==1);$('#t50n').classList.toggle('p',n==2);$('#t50h').classList.toggle('p',n==3);g.innerHTML=K.map((k,i)=>`<button class="tc" data-k="${k}"><div class="th"><div class="slide">${plain(T[k].h)}</div></div><small>${i+1}</small>${ex(T[k].n)}</button>`).join('');$('#t50all').textContent='Insert all '+K.length+' as a deck';if(!d.open)d.showModal();fitT();requestAnimationFrame(fitT)}
+function nextN(a,z){const used=new Set(K1);return Object.keys(T).filter(k=>!used.has(k)&&!T[k].deck&&sfRawTpl(k)).slice(a,z)}
+function show(n){pg=n;K=n==1?K1:n==2?nextN(0,50):nextN(50,150);$('#t50a').classList.toggle('p',n==1);$('#t50n').classList.toggle('p',n==2);$('#t50h').classList.toggle('p',n==3);g.innerHTML=K.map((k,i)=>`<button class="tc" data-k="${k}"><div class="th"><div class="slide"></div></div><small>${i+1}</small>${ex(T[k].n)}</button>`).join('');$('#t50all').textContent='Insert all '+K.length+' as a deck';if(!d.open)d.showModal();fitT();requestAnimationFrame(fitT);const C=g.querySelectorAll('.slide');setTimeout(()=>sfBatch('t50',K.map((k,i)=>()=>{C[i].innerHTML=plain(T[k].h)})),0)}
 b.onclick=()=>show(pg);$('#t50a').onclick=()=>show(1);$('#t50n').onclick=()=>show(2);$('#t50h').onclick=()=>show(3);
 addEventListener('resize',()=>{if(d.open)fitT()});
 $('#t50x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});
 const mk=k=>({h:T[k].h,...(T[k].sn?{n:T[k].sn}:{}),...(deck.slides[cur]&&deck.slides[cur].th?{th:deck.slides[cur].th}:{})});
 g.onclick=e=>{const c=e.target.closest('.tc');if(!c)return;deck.slides.splice(cur+1,0,mk(c.dataset.k));d.close();go(cur+1)};
-$('#t50all').onclick=()=>{if(!confirm('Add all '+K.length+' templates after the current slide?'))return;deck.slides.splice(cur+1,0,...K.map(mk));d.close();go(cur+1)};
+$('#t50all').onclick=async ()=>{if(!(await sfConfirm('Add all '+K.length+' templates after the current slide?')))return;deck.slides.splice(cur+1,0,...K.map(mk));d.close();go(cur+1)};
 /* ---- quick edit toolbar ---- */
 const bar=$('#sfx'),fr=$('#frame'),hs=$('#sfh_s'),hr=$('#sfh_r');let drag=null;
 const S=()=>fr.querySelector('.sel');

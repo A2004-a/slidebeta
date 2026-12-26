@@ -65,11 +65,11 @@ def main():
         if not v4_1["ok"]:
             report["V4_1_detail"] = v4_1
 
-        # Also test toggling Assistant open then closed preserves 16:9 frame without white gap
-        page.evaluate("() => { if (window.sfStep03 && document.querySelector('main.sf-chat-min')) window.sfStep03.setMin(false); }")
-        page.wait_for_timeout(180)
-        page.click("#chx")
+        # The slide must fill its 16:9 frame with no white gap, also after the window changes size
+        page.set_viewport_size({"width": 1180, "height": 760})
         page.wait_for_timeout(200)
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.wait_for_timeout(250)
         v4_1b = page.evaluate("""() => {
           const fr = document.getElementById('frame').getBoundingClientRect();
           const sl = document.querySelector('#frame .slide').getBoundingClientRect();
@@ -78,7 +78,7 @@ def main():
             frW: Math.round(fr.width), slW: Math.round(sl.width), frH: Math.round(fr.height), slH: Math.round(sl.height)
           };
         }""")
-        report["V4_1b_chat_close_aspect_sync"] = v4_1b["ok"]
+        report["V4_1b_resize_aspect_sync"] = v4_1b["ok"]
         if not v4_1b["ok"]:
             report["V4_1b_detail"] = v4_1b
 

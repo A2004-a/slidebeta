@@ -4,13 +4,13 @@ const $$=q=>document.querySelector(q);let saved='';
 const WC=new Map();const words=h=>{let n=WC.get(h);if(n!==undefined)return n;const d=document.createElement('div');d.innerHTML=h;n=(d.textContent.match(/\S+/g)||[]).length;if(WC.size>400)WC.clear();WC.set(h,n);return n};
 function stat(){const w=deck.slides.map(x=>words(x.h)),tot=w.reduce((a,b)=>a+b,0),mins=Math.max(1,Math.round(tot/130));
  $$('#stat').innerHTML=`<span>Slide <b>${cur+1}</b> of <b>${deck.slides.length}</b></span><span><b>${w[cur]||0}</b> words here · <b>${tot}</b> total</span><span>≈ <b>${mins}</b> min to present</span><span>${saved}</span>`}
-const _sv=save;save=function(){_sv.apply(this,arguments);const t=new Date();saved=saveOK?'● Saved '+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'⚠ Not saved in this browser (storage full) – use Save project';stat()};
+const _sv=save;save=function(){_sv.apply(this,arguments);const t=new Date();saved=saveOK?'● Saved '+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Not saved in this browser (storage full) – use Save project';stat()};
 const _cm=commit;commit=function(){const r=_cm.apply(this,arguments);stat();return r};
 const _rn=render;render=function(){const r=_rn.apply(this,arguments);stat();return r};window.__sfStat=stat;
 // help
 $$('#hlb').onclick=()=>$$('#hlp').showModal();$$('#hlx').onclick=()=>$$('#hlp').close();
 addEventListener('keydown',e=>{if($$('#pres').classList.contains('on'))return;const ed=document.activeElement&&(document.activeElement.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$$('#sv').click()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(window.sfFiles)sfFiles.save(e.shiftKey);else $$('#sv').click()}
  else if(e.key==='?'&&!ed){e.preventDefault();$$('#hlp').showModal()}});
 // background image behind the slide
 $$('#aim').insertAdjacentHTML('afterend','<button class="btn" id="bgi">Background image</button><select id="bgd" class="btn" aria-label="Background dimming"><option value="0.15">Dim: light</option><option value="0.35" selected>Dim: medium</option><option value="0.55">Dim: strong</option><option value="0.75">Dim: heavy</option></select><button class="btn" id="bgx">Remove background</button><input type="file" id="bgf" accept="image/*" hidden>');
@@ -29,7 +29,7 @@ stat();
 /* ===== present mode: on-screen Back / Next / Exit, tap-to-reveal, phone Back button exits ===== */
 (()=>{
 const $$=q=>document.querySelector(q),pres=$$('#pres');
-const bar=document.createElement('div');bar.id='pctl';bar.innerHTML='<button id="pcb" aria-label="Previous slide">◀ Back</button><button id="pcx" aria-label="Exit presentation">✕ Exit</button><button id="pcn" aria-label="Next slide">Next ▶</button>';
+const bar=document.createElement('div');bar.id='pctl';bar.innerHTML='<button id="pcb" aria-label="Previous slide">◀ Back</button><button id="pcx" aria-label="Exit presentation">Exit</button><button id="pcn" aria-label="Next slide">Next ▶</button>';
 const xt=document.createElement('button');xt.id='pxt';xt.setAttribute('aria-label','Exit presentation');xt.textContent='✕';
 pres.append(bar,xt);
 let hide=0;
@@ -75,7 +75,7 @@ const setInk=k=>{if(ink===k){ink=null;pres.classList.remove('pen');return}ink=k;
 new MutationObserver(()=>{if(!pres.classList.contains('on')&&ink){ink=null;pres.classList.remove('pen');clr()}}).observe(pres,{attributes:true,attributeFilter:['class']});
 cv.onclick=e=>e.stopPropagation();
 cv.onpointerdown=e=>{draw=true;cv.setPointerCapture(e.pointerId);cx.beginPath();cx.moveTo(e.offsetX,e.offsetY)};
-cv.onpointermove=e=>{if(!draw)return;cx.lineCap=cx.lineJoin='round';cx.lineWidth=ink==='h'?26:4;cx.strokeStyle=ink==='h'?'rgba(255,224,60,.4)':PC[pci];cx.lineTo(e.offsetX,e.offsetY);cx.stroke()};
+cv.onpointermove=e=>{if(!draw)return;cx.lineCap=cx.lineJoin='round';cx.lineWidth=ink==='h'?26:4;cx.strokeStyle=ink==='h'?'rgba(255,224,60,.4)':pci===0&&deck.show&&deck.show.pen||PC[pci];cx.lineTo(e.offsetX,e.offsetY);cx.stroke()};
 cv.onpointerup=()=>{draw=false};
 /* go to slide by typing a number + Enter */
 const gb=document.createElement('div');gb.id='pgo';pres.appendChild(gb);let buf='';

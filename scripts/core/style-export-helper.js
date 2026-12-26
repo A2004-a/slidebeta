@@ -40,3 +40,13 @@ window.sfGetAllCssTextAsync = async function() {
   }
   return parts.join('\n');
 };
+/* One place that wraps slide HTML in an SVG for rasterizing. WebKit (Safari and the Mac app) ignores viewBox scaling for
+   positioned content inside foreignObject and drew every export at half size in a corner, so there the content itself is scaled. */
+window.sfIsWebKit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);
+window.sfSlideSvg = function (W, H, w, h, css, html) {
+  const style = '<style xmlns="http://www.w3.org/1999/xhtml"><![CDATA[' + css + ']]></style>';
+  const open = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"';
+  if (!window.sfIsWebKit) return open + ' viewBox="0 0 ' + w + ' ' + h + '"><foreignObject width="' + w + '" height="' + h + '">' + style + html + '</foreignObject></svg>';
+  return open + '><foreignObject width="' + W + '" height="' + H + '">' + style +
+    '<div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:0;top:0;width:' + w + 'px;height:' + h + 'px;transform-origin:0 0;transform:scale(' + W / w + ',' + H / h + ')">' + html + '</div></foreignObject></svg>';
+};

@@ -7,7 +7,7 @@ const btn=(l,f)=>{const b=document.createElement('button');b.className='btn';b.t
 const sel2=(l,o,f)=>{const s=document.createElement('select');s.className='btn';const slug2='sf_sel2_'+l.replace(/\W+/g,'_').toLowerCase();s.id=slug2;s.name=slug2;s.setAttribute('autocomplete','off');s.setAttribute('aria-label',l);s.innerHTML=`<option value="">${l}</option>`+o.map(x=>`<option>${x}</option>`).join('');s.onchange=()=>{if(s.value)f(s.value);s.value=''};t2.appendChild(s)};
 /* 1. Insert video / audio from a file on this device */
 const fi=document.createElement('input');fi.type='file';fi.accept='video/*,audio/*';fi.hidden=true;fi.id='sf_fi_media_upload';fi.name='sf_fi_media_upload';document.body.appendChild(fi);
-fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;if(f.size>8e6&&!confirm('This file is '+(f.size/1e6).toFixed(1)+' MB. Big media makes the project slow to save. Insert anyway?'))return;
+fi.onchange=async ()=>{const f=fi.files[0];fi.value='';if(!f)return;if(f.size>8e6&&!(await sfConfirm('This file is '+(f.size/1e6).toFixed(1)+' MB. Big media makes the project slow to save. Insert anyway?')))return;
  const r=new FileReader();r.onload=()=>{const v=f.type.startsWith('video');
   addfx(`<div class="fx" data-shape="S-Media" style="left:${v?200:260}px;top:${v?120:230}px;width:${v?560:440}px"><${v?'video':'audio'} controls playsinline src="${r.result}" style="width:100%;display:block;border-radius:10px"></${v?'video':'audio'}></div>`);say((v?'Video':'Audio')+' added. It plays with its own controls in Present mode.')};r.readAsDataURL(f)};
 btn('+ Video / audio…',()=>fi.click());
@@ -21,7 +21,7 @@ sel2('+ Line / arrow',Object.keys(LN),k=>{const mid='ah'+Date.now().toString(36)
 /* 4. Read speaker notes aloud (button + R key in Present mode) */
 let rd=false;const ss=window.speechSynthesis;
 const speak=()=>{if(!ss)return;ss.cancel();if(!rd)return;const n=(deck.slides[pi]||{}).n;if(n){const u=new SpeechSynthesisUtterance(n);u.lang=document.documentElement.lang||'en';ss.speak(u)}};
-const rb=btn('🔊 Read notes: off',()=>{if(!ss){say('This browser has no speech voices');return}rd=!rd;rb.textContent='🔊 Read notes: '+(rd?'on':'off');say(rd?'Notes will be read aloud in Present mode (press R there to switch).':'Reading turned off');if(!rd)ss.cancel()});
+const rb=btn('Read notes: off',()=>{if(!ss){say('This browser has no speech voices');return}rd=!rd;rb.textContent='Read notes: '+(rd?'on':'off');say(rd?'Notes will be read aloud in Present mode (press R there to switch).':'Reading turned off');if(!rd)ss.cancel()});
 if(typeof show==='function'){const _s=show;show=function(){const r=_s.apply(this,arguments);speak();return r}}
 /* 5. Presenter magnifier (Z) */
 const pr=document.getElementById('pres');let mg=false;
@@ -31,7 +31,7 @@ addEventListener('keydown',e=>{const t=e.target;if(e.ctrlKey||e.metaKey||e.altKe
  if(e.key==='Escape'){mg=false;pr.style.scale='';ss&&ss.cancel();return}
  if(!live())return;
  if(e.key==='z'||e.key==='Z'){mg=!mg;pr.style.scale=mg?'2':'';pr.style.transition='scale .2s'}
- else if(e.key==='r'||e.key==='R'){if(!ss)return;rd=!rd;rb.textContent='🔊 Read notes: '+(rd?'on':'off');speak()}},true);
+ else if(e.key==='r'||e.key==='R'){if(!ss)return;rd=!rd;rb.textContent='Read notes: '+(rd?'on':'off');speak()}},true);
 const hp=document.getElementById('hlp');if(hp)hp.insertAdjacentHTML('beforeend','<h4>New in Present mode</h4><table><tr><td>Z</td><td>Magnifier: zoom in around the pointer (Z again or Esc to reset)</td></tr><tr><td>R</td><td>Read speaker notes aloud on/off</td></tr></table>');
 })();
 ;
@@ -54,13 +54,13 @@ btn('+ Word cloud',()=>{const sl=$1('#frame .slide');if(!sl)return;const c={};((
  addfx(`<div class="fx" data-shape="S-Cloud" style="left:180px;top:150px;width:600px;text-align:center;line-height:1.15">${h}</div>`)});
 
 /* 2. Countdown timer (runs when presenting) */
-btn('+ Countdown',()=>{const m=prompt('Countdown length in minutes:','5');if(m===null||isNaN(+m)||+m<=0)return;const s=Math.round(+m*60),f=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+btn('+ Countdown',async ()=>{const m=(await sfPrompt('Countdown length in minutes:','5'));if(m===null||isNaN(+m)||+m<=0)return;const s=Math.round(+m*60),f=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
  addfx(`<div class="fx cdw" data-shape="S-Countdown" data-sec="${s}" style="left:330px;top:200px;font:800 96px/1 ui-monospace,Menlo,monospace;color:var(--ac);text-align:center">${f(s)}</div>`)});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#pres .cdw');if(!c)return;e.stopPropagation();if(c.dataset.p){c.dataset.t0=+c.dataset.t0+(Date.now()-c.dataset.p);delete c.dataset.p;c.style.opacity=''}else{c.dataset.p=Date.now();c.style.opacity='.55'}},true);
 setInterval(()=>{if(!document.querySelector('#pres.on'))return;document.querySelectorAll('#pres .cdw').forEach(e=>{if(!e.dataset.t0)e.dataset.t0=Date.now();if(e.dataset.p)return;const r=Math.max(0,+e.dataset.sec-Math.floor((Date.now()-e.dataset.t0)/1000));e.textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');e.style.color=r===0?'#ff4d6d':r<=10?'#ffb703':''})},250);
 
 /* 3. Equation: type x^2, a/b, sqrt(x), pi, <=, ->, alpha... */
-btn('+ Equation',()=>{const q=prompt('Type an equation. Examples:\nx^2 + y^2 = r^2\n(a+b)/2\nsqrt(b^2-4ac)\nE = mc^2  ·  x_1 <= 3  ·  alpha -> pi','E = mc^2');if(!q)return;
+btn('+ Equation',async ()=>{const q=(await sfPrompt('Type an equation. Examples:\nx^2 + y^2 = r^2\n(a+b)/2\nsqrt(b^2-4ac)\nE = mc^2  ·  x_1 <= 3  ·  alpha -> pi','E = mc^2'));if(!q)return;
  const G={alpha:'α',beta:'β',gamma:'γ',delta:'δ',theta:'θ',lambda:'λ',mu:'μ',sigma:'σ',omega:'ω',pi:'π',infinity:'∞'};
  let s=q.replace(/<=/g,'≤').replace(/>=/g,'≥').replace(/!=/g,'≠').replace(/\+-/g,'±').replace(/->/g,'→').replace(/\*/g,'×').replace(/\b(alpha|beta|gamma|delta|theta|lambda|mu|sigma|omega|pi|infinity)\b/g,m=>G[m]);
  s=esc(s);const P='(\\([^()]*\\)|[\\w.α-ωπ]+)';
@@ -80,7 +80,7 @@ fx.onchange=()=>{const v=fx.value;fx.value='';if(!v)return;if(!sel||!sel.isConne
  commit()};t2.appendChild(fx);
 
 /* 5. Theme colours from a picture */
-btn('🎨 Theme from picture',()=>pick('image/*',f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const d=x.getImageData(0,0,48,48).data,B={};
+btn('Theme from picture',()=>pick('image/*',f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const d=x.getImageData(0,0,48,48).data,B={};
  for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const k=(d[i]>>5)+','+(d[i+1]>>5)+','+(d[i+2]>>5),o=B[k]||(B[k]={n:0,r:0,g:0,b:0});o.n++;o.r+=d[i];o.g+=d[i+1];o.b+=d[i+2]}
  const L=Object.values(B).map(o=>{const r=o.r/o.n,g=o.g/o.n,b=o.b/o.n,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return{n:o.n,r,g,b,s:mx?(mx-mn)/mx:0,l:(.2126*r+.7152*g+.0722*b)/255}}).sort((a,b)=>b.n-a.n);
  if(!L.length){say('Could not read that picture');return}
@@ -91,17 +91,17 @@ btn('🎨 Theme from picture',()=>pick('image/*',f=>{const im=new Image();im.onl
 
 /* 6. Reuse slides from another .slidebeta.json project (adds them to the end) */
 btn('Reuse slides from file…',()=>pick('.json,application/json',async f=>{try{const j=JSON.parse(await f.text());if(!Array.isArray(j.slides)||!j.slides.length||j.slides.some(s=>typeof s.h!=='string'))throw 0;
- if(!confirm('Add '+j.slides.length+' slide(s) from "'+(j.name||f.name)+'" to the end of this deck? (Themes stay as in this deck.)'))return;
+ if(!(await sfConfirm('Add '+j.slides.length+' slide(s) from "'+(j.name||f.name)+'" to the end of this deck? (Themes stay as in this deck.)')))return;
  if(typeof hpush==='function')hpush(true);
  j.slides.forEach(s=>{const cl={h:typeof sfClean==='function'?sfClean(s.h):String(s.h),...(s.n!=null?{n:String(s.n)}:{}),...(s.lay?{lay:String(s.lay).replace(/[^\w-]/g,'')}:{}),...(s.tr?{tr:String(s.tr).replace(/[^\w-]/g,'')}:{})};deck.slides.push(cl)});save();if(typeof hpush==='function')hpush(true);go(deck.slides.length-j.slides.length);say(j.slides.length+' slides added')}catch(e){say('That is not a SlideBeta project file')}}));
 
 /* 7. Record narration: records your microphone while you present, downloads a .webm on exit */
 let rec=null;
-const nb=btn('🎙 Record narration',async()=>{if(rec){if(rec.state==='recording')rec.stop();return}
+const nb=btn('Record narration',async()=>{if(rec){if(rec.state==='recording')rec.stop();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){say('This browser cannot record audio');return}
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){say('Microphone permission was blocked');return}
  const ch=[],mr=new MediaRecorder(st);rec=mr;mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
- mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;nb.textContent='🎙 Record narration';clearInterval(w);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}));a.download=((deck.name||'').replace(/[^\w\- ]+/g,'').trim()||'presentation')+'-narration.webm';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('Narration saved as a .webm audio file')};
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;nb.textContent='Record narration';clearInterval(w);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}));a.download=((deck.name||'').replace(/[^\w\- ]+/g,'').trim()||'presentation')+'-narration.webm';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('Narration saved as a .webm audio file')};
  mr.start();nb.textContent='⏹ Stop recording';say('Recording. Present your slides; press Esc when finished.');document.getElementById('play').click();
  const w=setInterval(()=>{if(!document.getElementById('pres').classList.contains('on')&&mr.state==='recording')mr.stop()},400)});
 
@@ -185,19 +185,14 @@ return{make,svg}})();
 
 const t2=document.getElementById('t2'),say=m=>{const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font:14px system-ui;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)};
 const btn=(l,f)=>{const b=document.createElement('button');b.className='btn';b.textContent=l;b.onmousedown=e=>e.preventDefault();b.onclick=f;t2.appendChild(b);return b};
-const ask=d=>{const v=prompt('Link or text for the QR code (up to about 200 characters):',d||'https://');if(v===null)return null;const t=v.trim();if(!t)return null;const M=QR.make(t);if(!M){say('That is too long for a QR code. Use a shorter link.');return null}return{t,h:QR.svg(M)}};
-btn('+ QR code',()=>{const r=ask();if(!r)return;addfx(`<div class="fx" data-shape="S-QR" data-qr="${r.t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="left:380px;top:170px;width:200px;height:200px;background:#fff;border-radius:6px">${r.h}</div>`);say('QR code added. Keep it on a light background and at least 2 cm wide when printed.')});
-btn('Edit QR text',()=>{if(!sel||!sel.isConnected||!sel.dataset.qr){say('Tap a QR code first');return}const r=ask(sel.dataset.qr);if(!r)return;sel.dataset.qr=r.t;sel.innerHTML=r.h;commit()});
+const ask=async d=>{const v=(await sfPrompt('Link or text for the QR code (up to about 200 characters):',d||'https://'));if(v===null)return null;const t=v.trim();if(!t)return null;const M=QR.make(t);if(!M){say('That is too long for a QR code. Use a shorter link.');return null}return{t,h:QR.svg(M)}};
+btn('+ QR code',async()=>{const r=await ask();if(!r)return;addfx(`<div class="fx" data-shape="S-QR" data-qr="${r.t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="left:380px;top:170px;width:200px;height:200px;background:#fff;border-radius:6px">${r.h}</div>`);say('QR code added. Keep it on a light background and at least 2 cm wide when printed.')});
+btn('Edit QR text',async()=>{if(!sel||!sel.isConnected||!sel.dataset.qr){say('Tap a QR code first');return}const r=await ask(sel.dataset.qr);if(!r)return;sel.dataset.qr=r.t;sel.innerHTML=r.h;commit()});
 })();
 ;
 /* JS#087 (L15439-15455) */
-/* ===== add-on 5: provider test button + accessible names for unlabeled controls ===== */
+/* ===== accessible names for unlabeled controls ===== */
 (()=>{
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#ag_rh');if(!r)return;const o=document.getElementById('ag_tres');try{window.sfFree.resetHealth();o.textContent='Provider memory cleared. The app will re-learn which services are fast and reliable.'}catch(x){o.textContent='Nothing to reset.'}});
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#ag_test');if(!b)return;const o=document.getElementById('ag_tres');if(!window.sfFree||!window.sfFree.probe){o.textContent='Not available.';return}
- b.disabled=true;o.textContent='Testing…';
- try{const r=await window.sfFree.probe();o.innerHTML=r.map(x=>'<div>'+(x.ok?'✅ ':'⚠️ ')+x.name+' — '+(x.ok?x.ms+' ms':x.why.replace(/[<>&]/g,''))+'</div>').join('')+(()=>{const H=window.sfFree.health()||{},t=Object.entries(H).filter(([k,v])=>!k.startsWith('g:')&&v.ok).sort((a,b)=>b[1].ok-a[1].ok||a[1].ms-b[1].ms).slice(0,3).map(([k,v])=>k+' ('+v.ms+' ms)');return t.length?'<div style="margin-top:4px">Best so far: '+t.join(', ').replace(/[<>&]/g,'')+'</div>':''})()+'<div style="opacity:.65;margin-top:4px">The app remembers which providers are fast and reliable, tries those first, and pauses ones that are rate-limited or offline.</div>'}
- catch(x){o.textContent='Test failed.'}finally{b.disabled=false}});
 const label=el=>{if(el.type==='hidden'||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||el.title||(el.labels&&el.labels.length)||el.closest('label'))return;
  let t=el.placeholder||'';if(!t){const p=el.previousElementSibling;if(p&&/^(LABEL|SPAN|B|SMALL|H\d)$/.test(p.tagName))t=p.textContent;}
  if(!t){const g=el.parentElement&&el.parentElement.firstChild;if(g&&g.nodeType===3)t=g.textContent}

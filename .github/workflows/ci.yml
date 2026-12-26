@@ -54,11 +54,17 @@ jobs:
 
       - name: Install Playwright & Chromium
         run: |
-          python -m pip install --upgrade pip playwright
+          python -m pip install --upgrade pip playwright python-pptx
           python -m playwright install --with-deps chromium
 
       - name: Run V4 Studio & Round-2 checks
         run: python -u tests/verify_v4_studio.py
+
+      - name: Run modern UI, files, search & export checks
+        run: python -u tests/verify_modern.py
+
+      - name: Run undo, dialog, layout, chart & shape checks
+        run: python -u tests/verify_controls.py
 
       - name: Run V3 Scientific & CRDT checks
         run: python -u tests/verify_v3_features.py
