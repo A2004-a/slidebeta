@@ -79,7 +79,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.9.4 }
       - shell: bash
-        run: mkdir -p out && gradle --no-daemon -p android lintRelease assembleDebug assembleRelease 2>&1 | tee out/gradle.log
+        run: mkdir -p out && gradle --no-daemon -p android assembleDebug assembleRelease 2>&1 | tee out/gradle.log
       - run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/SlideBeta-Android-unsigned.apk
       - name: Let the emulator use the processor
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -91,6 +91,9 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: adb install android/app/build/outputs/apk/debug/app-debug.apk && bash -o pipefail -c 'node android/test.mjs out 2>&1 | tee out/test.log'
+      - name: Check the code
+        if: always()
+        run: gradle --no-daemon -q -p android lintRelease > /dev/null 2>&1 || { cat android/app/build/reports/lint-results-release.txt android/app/build/intermediates/lint_intermediate_text_report/release/*/lint-results-release.txt 2>/dev/null | tee out/lint.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: Android, path: out }

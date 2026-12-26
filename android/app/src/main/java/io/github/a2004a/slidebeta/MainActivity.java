@@ -317,7 +317,8 @@ public class MainActivity extends Activity {
         if (!ready) { finish(); return; }
         web.evaluateJavascript("window.sfBack?sfBack():false", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
-    @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
+    /** Android 12 and older; newer versions use the callback registered in onCreate. */
+    @android.annotation.SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
     private void leaveFull() {
         if (full == null) return;
         root.removeView(full); full = null;
