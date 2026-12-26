@@ -1,0 +1,352 @@
+ /* CSS#003 id=sf_v3_s02 (L1313-1314) */
+/* Step 2: the AI text-tools bar showed as a stray box at the top-left because a later display rule beat its hidden attribute */
+#sf-b5-sel[hidden],#s10sr[hidden]{display:none!important}
+
+ /* CSS#004 id=sf_v3_s05 (L1315-1326) */
+/* Step 5: Assistant header = deliberate two rows; mode tabs = icon-only when idle, full label when active */
+#chat #chh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 4px}
+#chat #chh>:first-child{order:0;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat #chh>#chc,#chat #chh>#chx,#chat #chh>#sf_chat_hide{order:1;flex:none}
+#chat #chh::after{content:"";order:1;flex:0 0 100%;height:0}
+#chat #chh>button:not(#chc):not(#chx):not(#sf_chat_hide){order:2;flex:1 1 0;min-width:30px;text-align:center}
+#chat #cmode button .lb{display:none}
+#chat #cmode button[aria-pressed=true]{flex:2.6 1 0}
+#chat #cmode button[aria-pressed=true] .lb{display:inline}
+#chat #cmode button{font-size:13px!important;padding:6px 2px!important}
+
+ /* CSS#005 id=sf_v3_s11 (L1333-1334) */
+/* Step 11: no toasts over the slide while presenting */
+body:has(#pres.on) #sftoast{display:none!important}
+
+ /* CSS#007 id=sf-unhide-styles (L1548-1638) */
+/* Docked Right-Edge Tab */
+#sf_unhide_panel_tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8990;
+  background: linear-gradient(135deg, #2563eb, #6366f1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-right: none;
+  border-radius: 14px 0 0 14px;
+  padding: 12px 7px 12px 9px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, box-shadow 0.2s;
+  user-select: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#sf_unhide_panel_tab:hover {
+  transform: translateY(-50%) translateX(-4px);
+  background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+  box-shadow: -6px 0 28px rgba(37, 99, 235, 0.65);
+}
+#sf_unhide_panel_tab .sf-plus-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+#sf_unhide_panel_tab .sf-unhide-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* Floating Circular + Button at Bottom-Right */
+#sf_unhide_fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 9000;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  transition: transform 0.16s, box-shadow 0.16s;
+  user-select: none;
+}
+#sf_unhide_fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.6);
+}
+#sf_unhide_fab .sf-plus-sym {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+@media (min-width: 701px) {
+  #sf_unhide_fab {
+    display: none !important;
+  }
+}
+
+/* Hide Unhide Buttons when Main has .chat (Panel is open) or in presentation mode */
+main.chat ~ #sf_unhide_panel_tab,
+main.chat ~ #sf_unhide_fab,
+body:has(#pres.on) #sf_unhide_panel_tab,
+body:has(#pres.on) #sf_unhide_fab {
+  display: none !important;
+}
+
+ /* CSS#018 (L12090-12217) */
+/* Sidebar visibility rules: ALWAYS hide completely when not open, never leak to bottom-left */
+main:not(.chat) #chat,
+main:not(.chat) aside#chat,
+#chat.off,
+#chat[hidden] {
+  display: none !important;
+}
+
+/* When open, display cleanly in the 3rd right-hand column */
+main.chat #chat:not(.off):not([hidden]),
+main.chat aside#chat:not(.off):not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#chat>#chh{order:0!important;flex:none!important}
+#chat>#cmode{order:1!important;flex:none!important}
+#chat>#cweb,#chat>#cwiki,#chat>#caiimg{order:2!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+#chat>#cgw{order:3!important}
+#chat>#chl{order:3!important}
+#chat>#cas,#chat>#cag{order:4!important}
+#chat>#chs{order:5!important}
+#chat>#ctools{order:6!important}
+#chat>#chf{order:7!important}
+#chat>#cgfoot{order:8!important}
+
+main.chat #chat[data-mode="web"]:not(.off):not([hidden]) > :not(#chh):not(#cmode):not(#cweb),
+main.chat #chat[data-mode="wiki"]:not(.off):not([hidden]) > :not(#chh):not(#cmode):not(#cwiki),
+main.chat #chat[data-mode="aiimg"]:not(.off):not([hidden]) > :not(#chh):not(#cmode):not(#caiimg){
+  display:none!important;
+}
+#chat:not([data-mode="web"]) > #cweb{display:none!important}
+#chat:not([data-mode="wiki"]) > #cwiki{display:none!important}
+#chat:not([data-mode="aiimg"]) > #caiimg{display:none!important}
+main.chat #chat[data-mode="web"]:not(.off):not([hidden]) > #cweb,
+main.chat #chat[data-mode="wiki"]:not(.off):not([hidden]) > #cwiki,
+main.chat #chat[data-mode="aiimg"]:not(.off):not([hidden]) > #caiimg{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+
+#cmode{display:flex;gap:3px;padding:3px 4px;margin:2px 8px 6px;background:var(--ui);border-radius:99px;flex:none;align-items:center}
+#cmode button{flex:1 1 0;min-width:0;font-size:10.5px;font-weight:500;padding:5px 2px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--uf);opacity:.75;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;transition:all .15s ease}
+#cmode button:hover{opacity:1;background:var(--ub)}
+#cmode button[aria-pressed=true]{background:var(--ub);border-color:var(--ul);color:var(--uf);opacity:1;font-weight:700;box-shadow:0 1px 4px #0002}
+
+#cweb,#cwiki,#caiimg{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;padding:8px 12px 14px;gap:8px}
+
+/* AI Image Generator Studio Styles */
+.sf-aiimg-panel{display:flex;flex-direction:column;gap:9px;height:100%;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+.sf-aiimg-panel::-webkit-scrollbar{width:5px}
+.sf-aiimg-panel::-webkit-scrollbar-thumb{background:var(--ul);border-radius:4px}
+.sf-aiimg-input-box{display:flex;flex-direction:column;gap:4px;border:1px solid var(--ul);border-radius:10px;background:var(--ub);padding:8px 10px;transition:border-color .15s}
+.sf-aiimg-input-box:focus-within{border-color:var(--up);box-shadow:0 0 0 2px rgba(99,102,241,0.15)}
+.sf-aiimg-input-box textarea{width:100%;resize:vertical;min-height:56px;max-height:140px;background:transparent;border:none;outline:none;color:var(--uf);font-family:inherit;font-size:12px;line-height:1.45}
+.sf-aiimg-ghost-btn{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--ul);background:var(--ui);color:var(--uf);cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s;font-weight:500}
+.sf-aiimg-ghost-btn:hover{background:var(--ub);border-color:var(--up);color:var(--up)}
+.sf-aiimg-primary-btn{width:100%;padding:9px 14px;border-radius:9px;border:none;background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .18s;box-shadow:0 3px 12px rgba(99,102,241,0.35)}
+.sf-aiimg-primary-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 18px rgba(99,102,241,0.48);filter:brightness(1.06)}
+.sf-aiimg-primary-btn:active:not(:disabled){transform:translateY(0)}
+.sf-aiimg-primary-btn:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.3)}
+.sf-aiimg-card{border-radius:10px;overflow:hidden;background:var(--ub);border:1px solid var(--ul);display:flex;flex-direction:column;gap:6px;padding:8px;box-shadow:0 3px 12px rgba(0,0,0,0.15);transition:border-color .15s}
+.sf-aiimg-card:hover{border-color:var(--up)}
+.sf-aiimg-card .img-preview-wrap{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#0d1117;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;cursor:grab}
+.sf-aiimg-card .img-preview-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.sf-aiimg-badge{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:700;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);color:#fff;pointer-events:none}
+.sf-aiimg-card .actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sf-aiimg-card .actions button{flex:1 1 auto;min-width:60px;font-size:11px;padding:5px 6px;border-radius:6px;border:1px solid var(--ul);background:var(--ui);color:var(--uf);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:all .12s}
+.sf-aiimg-card .actions button:hover{background:var(--ub);border-color:var(--up)}
+.sf-aiimg-card .actions button.sf-aiimg-btn-accent{background:var(--up);color:#fff;border-color:var(--up)}
+.sf-aiimg-card .actions button.sf-aiimg-btn-accent:hover{filter:brightness(1.1)}
+.sf-side-tags button.active{background:var(--up);color:#fff;border-color:var(--up);font-weight:600}
+@keyframes sf_pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+.sf-side-search-bar{display:flex;gap:6px;align-items:center;flex:none}
+.sf-side-search-bar input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--ul);background:var(--ub);color:var(--uf);font-size:12.5px}
+.sf-side-search-bar button{padding:7px 12px;font-size:12px;border-radius:8px;background:var(--up);color:#fff;border:none;cursor:pointer;font-weight:600;flex:none;transition:opacity .15s}
+.sf-side-search-bar button:hover{opacity:.9}
+.sf-side-tags{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;flex:none}
+.sf-side-tags::-webkit-scrollbar{display:none}
+.sf-side-tags button{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--ul);background:var(--ui);color:var(--uf);white-space:nowrap;cursor:pointer;transition:all .15s}
+.sf-side-tags button:hover{border-color:var(--up);background:var(--ub)}
+
+.sf-side-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow-y:auto;flex:1 1 auto;min-height:0;padding:4px 2px 20px 2px}
+.sf-side-img-card{position:relative;border-radius:10px;overflow:hidden;background:var(--ub);border:1px solid var(--ul);cursor:grab;display:flex;flex-direction:column;transition:all .18s ease;user-select:none;box-shadow:0 2px 8px rgba(0,0,0,0.18)}
+.sf-side-img-card:hover{border-color:var(--up);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+.sf-side-img-card:active{cursor:grabbing}
+.sf-side-img-card .img-wrap{width:100%;height:105px;min-height:105px;position:relative;background:#141522;overflow:hidden}
+.sf-side-img-card .img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.sf-side-img-card:hover .img-wrap img{transform:scale(1.05)}
+.sf-side-img-card .drag-badge{position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.78);color:#fff;font-size:8.5px;font-weight:600;padding:2px 6px;border-radius:4px;backdrop-filter:blur(4px);pointer-events:none;letter-spacing:0.2px;box-shadow:0 1px 4px rgba(0,0,0,0.4)}
+.sf-side-img-card .img-title{padding:5px 7px 3px;font-size:11px;font-weight:500;color:var(--uf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.sf-side-img-card .actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:3px;padding:4px 6px 6px;background:var(--ub);border-top:1px solid var(--ul);margin-top:auto}
+.sf-side-img-card .actions button{font-size:10.5px;font-weight:600;padding:4px 2px;border-radius:5px;border:1px solid var(--ul);background:var(--ui);color:var(--uf);cursor:pointer;transition:all .15s ease;text-align:center;white-space:nowrap}
+.sf-side-img-card .actions button:hover{background:var(--up);color:#fff;border-color:var(--up)}
+
+.sf-wiki-list{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1 1 auto;min-height:0;padding:4px 2px 20px 2px}
+.sf-wiki-card{padding:10px 12px;border-radius:10px;background:var(--ub);border:1px solid var(--ul);cursor:pointer;transition:all .15s ease}
+.sf-wiki-card:hover{border-color:var(--up);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.sf-wiki-card h4{margin:0 0 5px;font-size:13.5px;font-weight:600;color:var(--up)}
+.sf-wiki-card p{margin:0;font-size:11.5px;opacity:.85;line-height:1.45;display:-webkit-box;display:box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;box-orient:vertical;overflow:hidden}
+.sf-wiki-fact{position:relative;padding:10px 12px;border-radius:8px;background:var(--ui);border:1px solid var(--ul);font-size:12px;line-height:1.45;cursor:grab;margin-bottom:8px;transition:all .15s ease;user-select:none}
+.sf-wiki-fact:hover{border-color:var(--up);background:var(--ub)}
+.sf-wiki-fact:active{cursor:grabbing}
+.sf-wiki-fact .fact-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sf-wiki-fact .fact-actions button{font-size:10.5px;padding:3px 8px;border-radius:5px;border:1px solid var(--ul);background:var(--ub);color:var(--uf);cursor:pointer;transition:all .15s}
+.sf-wiki-fact .fact-actions button:hover{background:var(--up);color:#fff;border-color:var(--up)}
+
+#frame.sf-drop-active{outline:3px dashed var(--up,#7c9cff)!important;outline-offset:4px!important;box-shadow:0 0 30px rgba(124,156,255,0.45)!important}
+#frame.sf-drop-active .imgslot{outline:3px dashed #2ecc71!important;background:rgba(46,204,113,0.2)!important}
+#frame.sf-drop-active .slide img{outline:3px dashed #2ecc71!important}
+.imgslot:has(img){border:none!important}
+#cas,#cag{padding:6px 12px 0;flex:none;font-size:12px}
+#cas .cc,#cag .cc{display:flex;flex-wrap:wrap;gap:5px}
+#cas .cc button,#cag .cc button{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--ul);background:var(--ub);cursor:pointer}
+#cas .cc button:hover,#cag .cc button:hover{border-color:var(--up)}
+#cas .cc button.combo{border-style:dashed}
+#ctc{display:flex;justify-content:space-between;gap:8px;margin-top:6px;opacity:.75}
+#ctc.ok b{color:#2ecc71}#ctc.full b{color:#e6a700}#ctc.over b{color:#ff4d6d}
+#cag .cr{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+#cag select{font-size:12px;padding:3px 6px;border-radius:8px;border:1px solid var(--ul);background:var(--ub)}
+#cag p{margin:0 0 6px;opacity:.75}
+#cplan{font-size:12px;padding:3px 10px;border-radius:99px;margin-left:auto}
+#chi.flash{outline:2px solid #ff4d6d}
+
+ /* CSS#019 (L13507-13519) */
+#cctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:6px 12px 0;font-size:12px;flex:none}
+#cctl select,#cctl input,#cctl button{font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid var(--ul);background:var(--ub);cursor:pointer}
+#cctl input[type=number]{width:52px;border-radius:8px;cursor:text}
+#cctl .sp2{flex:1}
+#csl{margin:0 12px;border:1px solid var(--ul);border-radius:10px;background:var(--ub);max-height:170px;overflow:auto;font-size:12.5px}
+#csl[hidden]{display:none}
+#csl button{display:flex;gap:8px;width:100%;text-align:left;padding:5px 10px;border:0;border-bottom:1px solid var(--ul);background:none;cursor:pointer}
+#csl button:last-child{border:0}#csl button b{min-width:64px}#csl button span{opacity:.65}
+#csl button:hover,#csl button.on{background:var(--ui)}
+#cag .cx{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+#cag .cx label{display:flex;gap:4px;align-items:center}
+
+ /* CSS#021 (L13622-13627) */
+#csg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+#csg small{opacity:.65}
+#csg button{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--up);background:var(--ub);cursor:pointer}
+#csg button:hover{background:var(--up);color:#fff}
+
+ /* CSS#022 (L13663-13667) */
+#cqs{display:flex;gap:6px;align-items:center;padding:5px 12px 0;font-size:12px;flex:none}
+#cqs[hidden]{display:none}#cqs span{flex:1}
+#cqs button{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--ul);background:var(--ub);cursor:pointer}
+
+ /* CSS#023 (L13692-13700) */
+#chq[hidden],#cas[hidden],#cag[hidden]{display:none!important}
+#chl{min-height:120px}
+#ctools{flex:none;max-height:36vh;overflow-y:auto;border-top:1px solid var(--ul);padding-bottom:6px;overscroll-behavior:contain}
+#chat.cmin #chs{max-height:64px;overflow:auto}
+#chat:has(#cmode [data-m=agent][aria-pressed=true]) :is(#cctl,#cqs,#csg){display:none!important}
+#cag details{margin-top:6px}#cag summary{cursor:pointer;opacity:.85}
+@media(max-width:720px){#ctools{max-height:30vh}#chl{min-height:90px}}
+
+ /* CSS#026 id=sf-mobile-chat-fix (L14972-15029) */
+/* ===== Phone fix for the Assistant panel (final override) =====
+   Cause: a later rule set #chat{position:relative}, which cancelled the phone
+   bottom-sheet (position:fixed), so the panel sat in the grid and grew wider
+   than the screen. This block restores it and lets every row shrink. */
+@media(max-width:720px){
+ html,body{max-width:100%;overflow-x:hidden}
+ main.chat{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ main.chat #chat{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;max-width:100vw!important;min-width:0!important;
+  height:78vh!important;height:min(78dvh,calc(100dvh - 56px))!important;max-height:none!important;
+  z-index:60;box-sizing:border-box;overflow:hidden;
+  border:1px solid var(--ul)!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;
+  box-shadow:0 -10px 40px #0006;padding-bottom:env(safe-area-inset-bottom,0px);order:0!important}
+ body.chfull main.chat #chat{height:100vh!important;height:100dvh!important;border-radius:0!important;top:0!important}
+ #chat>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ #chat #chh{flex:none;padding:8px 8px 4px!important;flex-wrap:nowrap!important}
+ #chat #chh span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #chat #chh .btn{flex:none;min-width:36px;min-height:36px}
+ #chat #cmode{flex:none;margin:2px 10px 6px!important;width:auto!important}
+ #chat #cmode button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;padding:7px 4px!important}
+ /* message list and welcome screen scroll inside the sheet */
+ #chat #chl{flex:1 1 auto;min-height:0!important;overflow-y:auto;overflow-x:hidden;padding:8px 12px 10px!important;-webkit-overflow-scrolling:touch}
+ #chat #cgw{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;justify-content:flex-start!important;padding:8px 12px!important}
+ #cgw .lg{width:40px;height:40px;font-size:19px;flex:none}
+ #cgw h2{font-size:18px!important;margin:10px 0 2px!important}
+ #cgw p{font-size:12.5px!important;margin:0 0 10px!important}
+ #cgw .cg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #cgw .cg button{min-width:0;padding:9px 10px!important;overflow:hidden}
+ #cgw .cg button b,#cgw .cg button span{overflow-wrap:anywhere}
+ /* chips: one scrolling row, never overlapping other rows */
+ #chat #chs{flex:none;position:static!important;display:flex;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-height:none!important;padding:0 12px 8px!important;-webkit-overflow-scrolling:touch}
+ #chat #chs:empty{display:none}
+ #chat #chs button{flex:none;white-space:nowrap}
+ #chat #ctools{flex:none;max-height:26vh!important;overflow-y:auto;overflow-x:hidden;padding:0 10px 6px}
+ #chat #ctools *{max-width:100%}
+ #chat #ctools select,#chat #ctools input{min-width:0}
+ #chat #cwk{flex-wrap:wrap}
+ /* composer stays visible above the keyboard and inside the screen */
+ #chat #chf{flex:none;margin:4px 8px 6px!important;min-width:0}
+ #chat #chi{min-width:0;width:100%;font-family:inherit!important;font-size:16px!important;line-height:1.35;max-height:96px!important}
+ #chat #chn{flex:none}
+ #cgfoot{display:none!important}
+ #cgdn{bottom:96px!important}
+ .cm{max-width:100%!important}
+ #chat .cm.u{max-width:88%!important}
+ #chat .cm.a{padding-left:34px!important}
+ #chat .cm pre,#chat .cm table{max-width:100%;overflow-x:auto;display:block}
+ /* settings dialog and agent window fit the phone */
+ #chd,#sfcol,#sfxdlg{width:calc(100vw - 20px)!important;max-width:none!important;max-height:88dvh;overflow:auto}
+ #sfag{left:6px!important;right:6px!important;width:auto!important;max-width:calc(100vw - 12px)!important;height:80dvh!important}
+}
+@media(max-width:720px) and (max-height:520px){
+ main.chat #chat{height:calc(100dvh - 8px)!important}
+ #cgw{display:none!important}#chat.cgempty>#chl{display:flex!important}
+}
+
+ /* CSS#027 (L15183-15193) */
+@media(max-width:720px){
+ main.chat{grid-template-rows:auto minmax(0,1fr)!important;align-content:start}
+ main.chat #side{height:auto!important;max-height:none!important}
+ main.chat #chat.chpeek{height:min(31dvh,270px)!important}
+ #chat.chpeek #ctc,#chat.chpeek #chs,#chat.chpeek .ch{display:none!important}
+ #chat.chpeek #cmode,#chat.chpeek #cgw,#chat.chpeek #sfsg,#chat.chpeek #cgfoot,#chat.chpeek #chq,#chat.chpeek #cctl,#chat.chpeek #cqs,#chat.chpeek #csg{display:none!important}
+ #sfpk{border:1px solid var(--ul);background:var(--ub);color:inherit;border-radius:8px;padding:5px 9px;font-size:15px;cursor:pointer;flex:none}
+}
+@media(min-width:721px){#sfpk{display:none}}
+
+ /* CSS#052 id=sf-aimenu-scroll (L24466-24472) */
+/* AI menu scrolls: it now has 16+ items, more than a phone screen holds */
+#sfaimenu{max-height:calc(100vh - 96px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scroll-behavior:smooth;
+ background:linear-gradient(var(--ub,#fff) 30%,transparent) top/100% 28px no-repeat local,linear-gradient(transparent,var(--ub,#fff) 70%) bottom/100% 28px no-repeat local,linear-gradient(rgba(0,0,0,.28),transparent) top/100% 10px no-repeat scroll,linear-gradient(transparent,rgba(0,0,0,.28)) bottom/100% 10px no-repeat scroll,var(--ub,#fff)}
+#sfaimenu button{flex:none}
+#sfaimenu .sfaihd{position:sticky;top:0;z-index:1;flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 8px 4px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.65;background:var(--ub,#fff)}

@@ -1,0 +1,549 @@
+ /* CSS#028 id=sf-fixes (L15429-15438) */
+@media(max-width:600px){
+ header{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ header::-webkit-scrollbar{display:none}
+ header>*{flex:none!important}
+ #name{width:140px!important;min-width:100px!important}
+ #theme,#tr{width:auto!important;max-width:130px}
+ #play{margin-left:0!important}
+}
+
+ /* CSS#031 id=step1css (L16624-16633) */
+/* STEP 1: header/tools polish */
+header{row-gap:6px}
+header .sfsep{display:none}
+@media(hover:hover){#side .lkb:not(.on){opacity:0}#side .item:hover .lkb,#side .item:focus-within .lkb{opacity:.8}}
+#side .lkb{width:26px;height:26px}
+.btn,.mp .btn,#tools .btn{min-height:32px}
+@media(pointer:coarse){.btn,.mp .btn,#tools .btn,#side .lkb{min-height:40px}#side .lkb{width:32px;height:32px}}
+.mp{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto}
+
+ /* CSS#032 id=sfv2-layout (L16660-16684) */
+/* tablets: keep File / Export / Present reachable by wrapping the header instead of hiding them off-screen */
+@media(min-width:600px){header{flex-wrap:wrap;gap:6px 8px;overflow:visible}header .sp{display:none}#play{margin-left:auto}}
+header select.btn{width:auto;max-width:150px;flex:none}
+/* phones: header scrolls sideways, but Present stays pinned on the right */
+@media(max-width:599px){header{scrollbar-width:none}header::-webkit-scrollbar{display:none}#play{position:sticky;right:0;z-index:2;box-shadow:-10px 0 10px -4px var(--ub)}}
+/* toolbar scroll affordance */
+#work{position:relative}
+#tools,#t2{scrollbar-width:thin;overscroll-behavior-x:contain}
+#tools.sf-l{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px);mask-image:linear-gradient(90deg,transparent 0,#000 44px)}
+#tools.sf-r{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 44px);mask-image:linear-gradient(270deg,transparent 0,#000 44px)}
+#tools.sf-l.sf-r{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+.sfarr{position:absolute;z-index:5;top:0;width:30px;display:none;align-items:center;justify-content:center;border:1px solid var(--ul);background:var(--ub);color:var(--uf);border-radius:50%;height:30px;padding:0;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0003}
+.sfarr.on{display:flex}
+.sfarr.l{left:6px}.sfarr.r{right:6px}
+@media(hover:none){.sfarr{display:none!important}}
+/* slide-lock badge: quiet until needed (it was covering thumbnails on touch screens) */
+#side .lkb{width:18px;height:18px;font-size:9px;right:3px;top:3px;opacity:.0}
+#side .item:hover .lkb,#side .item:focus-within .lkb,#side .lkb.on{opacity:1}
+@media(hover:none){#side .lkb:not(.on){opacity:.0;pointer-events:none}.item.on .lkb:not(.on){opacity:.5;pointer-events:auto}}
+#side .lkb:focus-visible{opacity:1;outline:2px solid var(--up)}
+@media(max-width:700px){#side{scrollbar-width:none}#side::-webkit-scrollbar{display:none}}
+/* visible keyboard focus everywhere */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+
+ /* CSS#033 id=sfv2-s2 (L16709-16744) */
+/* desktop: keep the whole header on one row when it fits; the status chip repeats the status bar under the slide, so it hides first */
+@media(min-width:1240px){
+ header{flex-wrap:wrap;overflow:visible}
+ header #name{flex:1 1 120px;width:auto;min-width:90px}
+ header select.btn{max-width:140px}
+ header .btn{padding:7px 10px}
+ header #play{margin-left:auto}
+}
+@media(min-width:1240px) and (max-width:1499px){header #chip{display:none}}
+@media(min-width:1700px){header{flex-wrap:nowrap}}
+header #chip{white-space:nowrap}
+/* phones: a Menu button opens a sheet that holds everything the header used to hide off-screen */
+#sfmenu{display:none}
+#sfmsheet,#sfmback{display:none}
+@media(max-width:600px){
+ header{overflow:visible!important;flex-wrap:nowrap!important;gap:6px;padding:6px 10px}
+ header>*{flex:none!important}
+ header .logo{font-size:0;margin:0}
+ header .logo::before{content:"SB";font:700 17px Georgia,serif}
+ header a.btn[title^="Return"]{font-size:0!important;padding:0!important;width:36px;min-width:36px;justify-content:center;display:inline-flex;align-items:center}
+ header a.btn[title^="Return"]::before{content:"←";font-size:16px}
+ header #name{flex:1 1 0!important;min-width:0!important;width:auto!important}
+ #sfmenu{display:inline-flex;align-items:center;gap:6px;flex:none}
+ #play{position:static!important;box-shadow:none;margin-left:0!important}
+ #sfmback.on{display:block;position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.4)}
+ #sfmsheet.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;top:var(--sfh,52px);z-index:150;max-height:calc(100vh - var(--sfh,52px));max-height:calc(100dvh - var(--sfh,52px));overflow:auto;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--ub);border-bottom:1px solid var(--ul);box-shadow:0 14px 30px #0006}
+ #sfmsheet>*{min-width:0}
+ #sfmsheet select.btn{width:100%;max-width:none}
+ #sfmsheet .mn,#sfmsheet>button{grid-column:1/-1}
+ #sfmsheet .mn>.btn,#sfmsheet>button{width:100%;text-align:left;min-height:44px}
+ #sfmsheet .sfmh{grid-column:1/-1;margin:6px 0 -2px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+ #sfmsheet #chip{grid-column:1/-1;font-size:12px;opacity:.75;white-space:normal}
+ #sfmsheet #chip:empty{display:none}
+}
+
+ /* CSS#034 id=sfv3-s3 (L16806-16821) */
+/* link-styled buttons (← Master) follow the theme instead of browser link-blue */
+a.btn,a.btn:visited{color:var(--uf);text-decoration:none}
+a.btn.p,a.btn.p:visited{color:#fff}
+a.btn:hover{border-color:var(--up)}
+/* tablets and small laptops: the status chip repeats the status bar under the slide, so it must not take a header row */
+@media(min-width:601px) and (max-width:1239px){header #chip{display:none}header{padding:6px 10px;gap:6px 8px}}
+/* lock badge: a true circle, big enough to hit, still quiet on thumbnails */
+#side .lkb{width:24px;height:24px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;font-size:11px;line-height:1;right:4px;top:4px;box-shadow:0 1px 3px #0003}
+#side .lkb:hover{border-color:var(--up)}
+@media(pointer:coarse){#side .lkb{width:30px;height:30px;min-height:0;font-size:14px;right:3px;top:3px}}
+@media(max-width:720px){#side .lkb{right:3px;top:3px}}
+/* touch: no 300 ms tap delay, no grey flash */
+button,.btn,select,summary,#side .item,.sfarr{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+ /* CSS#035 id=sf4-a11y (L16823-16829) */
+.sf-skip{position:fixed;left:8px;top:-60px;z-index:9999;padding:8px 14px;border-radius:8px;background:var(--up);color:#fff;text-decoration:none;font-weight:600;transition:top .15s}
+.sf-skip:focus{top:calc(8px + env(safe-area-inset-top,0px));outline:2px solid #fff;outline-offset:2px}
+[role=toolbar]:focus-within{scroll-margin:8px}
+@media(forced-colors:active){button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid Highlight}}
+@media(prefers-reduced-motion:reduce){.sf-skip{transition:none}}
+
+ /* CSS#036 id=sf5-touch (L16862-16894) */
+/* mobile browsers: the 100% height ignores the collapsing address bar */
+@supports(height:100dvh){html,body{height:100dvh}}
+/* notched phones in landscape */
+:root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#side{overscroll-behavior:contain}
+/* touch: 16px fields stop iOS zooming the page on focus; bigger slider thumbs */
+@media(pointer:coarse){
+ #name,header select,#notes,#fmt select,#fmt input[type=text],#fmt input[type=number]{font-size:16px}
+ #fmt input[type=range]{min-height:32px;touch-action:pan-x}
+ #fmt input[type=color]{min-width:36px;min-height:36px}
+}
+/* phones: the format bar becomes one scrolling row instead of a tall block that squeezes the slide */
+@media(max-width:720px){
+ #fmt{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ #fmt::-webkit-scrollbar{display:none}
+ #fmt>*{flex:none}
+ #fmt.sf-fr{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 36px);mask-image:linear-gradient(270deg,transparent 0,#000 36px)}
+ #fmt.sf-fl{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px);mask-image:linear-gradient(90deg,transparent 0,#000 36px)}
+ #fmt.sf-fl.sf-fr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%)}
+ #stagebox{padding:6px}
+}
+/* phone held sideways: slides rail goes back to a slim column so the stage gets the full height */
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){
+ main{grid-template-columns:104px 1fr!important;grid-template-rows:none!important}
+ #side{flex-direction:column!important;border-right:1px solid var(--ul)!important;border-bottom:0!important;padding:6px}
+ .item{width:auto!important}
+ header{padding:4px 10px}
+ #tools{padding:4px 10px}
+ #notes{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+ /* CSS#038 id=sf7-speed (L16966-16974) */
+/* off-screen thumbnails and sorter cards are not laid out or painted until scrolled near */
+#side .item{content-visibility:auto;contain-intrinsic-size:auto 84px}
+@media(max-width:720px){#side .item{contain-intrinsic-size:120px 84px}}
+#gal .tc{content-visibility:auto;contain-intrinsic-size:auto 190px}
+/* the visible slide is not affected: only rails and galleries get these hints */
+#side,#gal .box{contain:layout style}
+@media(prefers-reduced-motion:reduce){#gal .tc .th{transition:none}}
+
+ /* CSS#039 id=sf-step2-phone (L19190-19199) */
+/* Step 2: phone layout - slide hugs its own height, notes get the freed space */
+@media(max-width:600px) and (orientation:portrait){
+ #stagebox{flex:0 0 auto;container-type:inline-size;padding:8px 4px 6px}
+ #frame{width:100cqw}
+ #notes{flex:1 1 auto;min-height:84px;max-height:140px;margin:0 10px 6px;resize:none}
+ #nsec{margin:0 12px 2px}
+ #stat{padding:0 12px calc(6px + env(safe-area-inset-bottom,0px));gap:4px 10px;flex-wrap:wrap;font-size:12px;line-height:1.35}
+}
+
+ /* CSS#040 id=sf-step3-phone-header (L19200-19208) */
+/* Step 3: phone top bar - icon-only Menu so the presentation name has room */
+@media(max-width:600px){
+ header #sfmenu{font-size:0;gap:0;padding:0;width:40px;min-width:40px;height:36px;justify-content:center}
+ header #sfmenu span{font-size:20px;line-height:1}
+ header #play{padding-left:12px;padding-right:12px}
+ header #name{font-size:16px;padding:6px 4px;text-overflow:ellipsis}
+}
+
+ /* CSS#041 id=sf-step4-toolbar (L19210-19224) */
+/* Step 4: toolbar - essentials always visible; everything else grouped + labelled under "More tools" */
+#tools .sfgl{display:none;flex:none;font:700 10px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:0 2px 0 6px;white-space:nowrap}
+#tools:not(.sf-open) .sfsec{display:none!important}
+#tools.sf-open .sfgl{display:inline-block}
+@media(min-width:601px){
+ #tools{flex-wrap:wrap;overflow-x:visible;gap:6px 8px}
+ #tools.sf-open{max-height:34vh;overflow-y:auto}
+ #t2:not(.off){flex-wrap:wrap;overflow-x:visible;max-height:26vh;overflow-y:auto;gap:6px 8px}
+}
+@media(max-width:600px){
+ #tools.sf-open{flex-wrap:wrap;overflow-x:visible;max-height:34vh;overflow-y:auto}
+ #t2:not(.off){flex-wrap:wrap;overflow-x:visible;max-height:28vh;overflow-y:auto}
+}
+
+ /* CSS#042 id=sf-step5-recent (L19263-19270) */
+#sfrec{display:none;flex:none;align-items:center;gap:6px;padding:0 12px 6px;overflow-x:auto;scrollbar-width:none;font-size:12px}
+#sfrec::-webkit-scrollbar{display:none}
+#sfrec.on{display:flex}
+#sfrec .rl{flex:none;font:700 10px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;white-space:nowrap}
+#sfrec button{flex:none;font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+#sfrec .rx{opacity:.6;padding:3px 8px}
+
+ /* CSS#043 id=sf-step6-pins (L19314-19321) */
+#sfpin{display:none;flex:none;align-items:center;gap:6px;padding:0 12px 6px;overflow-x:auto;scrollbar-width:none;font-size:12px}
+#sfpin::-webkit-scrollbar{display:none}
+#sfpin.on{display:flex}
+#sfpin .rl{flex:none;font:700 10px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;white-space:nowrap}
+#sfpin button{flex:none;font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap;border-color:var(--up)}
+.sfpinned{box-shadow:inset 0 -2px 0 var(--up)}
+
+ /* CSS#044 id=sf-step7-context (L19386-19389) */
+.sfctx-h{display:none!important}
+#sfctxb{font-size:12px}
+
+ /* CSS#045 id=sf-step8-states (L19430-19433) */
+#tools [aria-disabled="true"],#fmt [aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+#tools [aria-disabled="true"]:hover,#fmt [aria-disabled="true"]:hover{border-color:var(--ul)}
+
+ /* CSS#046 id=sf-step9-density (L19487-19492) */
+body.sf-compact #tools,body.sf-compact #t2,body.sf-compact #fmt{gap:4px 5px}
+body.sf-compact #tools .btn,body.sf-compact #t2 .btn,body.sf-compact #fmt .btn,body.sf-compact #sfrec button,body.sf-compact #sfpin button{padding:3px 8px;font-size:12px}
+body.sf-compact #tools select.btn,body.sf-compact #t2 select.btn,body.sf-compact #fmt select.btn{padding:2px 4px}
+@media(pointer:coarse){body.sf-compact #tools .btn,body.sf-compact #t2 .btn,body.sf-compact #fmt .btn{min-height:36px}}
+
+ /* CSS#047 id=sf-step10-css (L19522-19532) */
+#sftoast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;inset:auto auto calc(14px + env(safe-area-inset-bottom,0px)) 50%;border:1px solid var(--ul);background:var(--ub);color:var(--uf);border-radius:12px;padding:0;max-width:min(560px,94vw);box-shadow:0 8px 28px #0004;font-size:13px;line-height:1.4;overflow:visible}
+#sftoast:not(:popover-open){display:none}
+#sftoast .sfti{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--ul)}
+#sftoast .sfti:last-child{border-bottom:0}
+#sftoast .sfti span{flex:1;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto}
+#sftoast .sfti button{flex:none;border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;opacity:.7}
+#sftoast .sfti button:hover{opacity:1}
+#sftoast .sfti.err{border-left:4px solid #ff4d6d}
+@media(prefers-reduced-motion:no-preference){#sftoast .sfti{animation:sfti .18s ease-out}@keyframes sfti{from{opacity:0;transform:translateY(6px)}}}
+
+ /* CSS#057 (L24760-24767) */
+#stagebox{position:relative}
+#rzp{position:absolute;display:none;z-index:8;align-items:stretch;border:2px solid #fff;border-radius:999px;background:var(--up,#7c83ff);color:#fff;box-shadow:0 2px 10px #0006;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#rzp button{border:0;background:transparent;color:#fff;font:700 20px/1 system-ui,sans-serif;min-width:40px;height:34px;padding:0 6px;cursor:pointer;touch-action:manipulation}
+#rzp button:active{background:#0003}
+#rzp #rzv{font-size:13px;min-width:56px;border-left:1px solid #fff5;border-right:1px solid #fff5}
+#rzg{position:absolute;display:none;z-index:8;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--up,#7c83ff);color:#fff;align-items:center;justify-content:center;font-size:17px;font-weight:700;box-shadow:0 2px 10px #0006;touch-action:none;cursor:nwse-resize;user-select:none;-webkit-user-select:none}
+
+ /* CSS#059 id=sf_s01_css (L28032-28039) */
+/* Step 01 (polish): stray dialogs/buttons and empty toasts no longer leak onto the page */
+body>button#sfat{display:none!important}
+#sftoast:empty,#sftoast:not(:has(.sfti)):not(:has(*)){display:none!important}
+#sftoast .sfti:empty{display:none}
+html,body{overflow-x:hidden}
+body>dialog:not([open]){display:none!important}
+
+ /* CSS#060 id=sf_s02_css (L28056-28064) */
+/* Step 02: one tidy toolbar row that scrolls sideways instead of wrapping into two crowded rows */
+header{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;row-gap:0!important;scrollbar-width:thin;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+header.sf-at-end{mask-image:none;-webkit-mask-image:none}
+header>*{flex:none!important;white-space:nowrap}
+header .logo{position:sticky;left:0;z-index:2;background:var(--ub);padding-right:6px}
+header::-webkit-scrollbar{height:5px}
+header::-webkit-scrollbar-thumb{background:var(--ul);border-radius:4px}
+
+ /* CSS#061 id=sf_s03_css (L28075-28090) */
+/* Step 03: Assistant panel can be dragged wider/narrower, collapsed (Ctrl+J) and remembers its state */
+@media(min-width:721px){
+ main.chat{grid-template-columns:190px 1fr var(--sf-chat-w,360px)!important}
+ main.chat.sf-chat-min{grid-template-columns:190px 1fr 0px!important}
+ main.chat.sf-chat-min #chat{display:none!important}
+}
+#chat{position:relative}
+#chh{flex-wrap:wrap;row-gap:4px;column-gap:4px}
+#chh>span{white-space:nowrap;flex:none;margin-right:auto}
+#sf_chat_grip{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:30;background:transparent;transition:background .15s}
+#sf_chat_grip:hover,#sf_chat_grip.on{background:var(--ac,#2f5bff);opacity:.35}
+#sf_chat_tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:55;display:none;border:1px solid var(--ul);border-right:0;border-radius:10px 0 0 10px;background:var(--ub);color:var(--uf);padding:10px 6px;writing-mode:vertical-rl;font:600 12px system-ui;cursor:pointer;box-shadow:-4px 0 14px #0002}
+main.chat.sf-chat-min~#sf_chat_tab,body.sf-chat-min #sf_chat_tab{display:block}
+@media(max-width:720px){#sf_chat_grip,#sf_chat_tab{display:none!important}}
+
+ /* CSS#062 id=sf_s04_css (L28120-28130) */
+/* Step 04: a proper start screen on a blank deck (blank / AI / template / outline) */
+#frame .sfempty{background:linear-gradient(135deg,#0008,#0003)}
+#frame .sfempty .sf4{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;color:#fff;padding:16px;max-width:92%}
+#frame .sfempty .sf4 h2{margin:0;font:700 clamp(18px,2.6vw,28px) system-ui;text-shadow:0 1px 6px #0009}
+#frame .sfempty .sf4 p{margin:0;font:14px system-ui;opacity:.85}
+#frame .sfempty .sf4 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#frame .sfempty .sf4 button{pointer-events:auto;flex-direction:row;display:inline-flex;align-items:center;gap:8px;border:1px solid #fff5;background:#ffffff1f;backdrop-filter:blur(6px);color:#fff;border-radius:12px;padding:10px 16px;font:600 14px system-ui;cursor:pointer;text-shadow:none}
+#frame .sfempty .sf4 button:hover,#frame .sfempty .sf4 button:focus-visible{background:#ffffff3a;outline:2px solid #fff;outline-offset:2px}
+#frame .sfempty .sf4 button.main{background:var(--up,#7c83ff);border-color:transparent}
+
+ /* CSS#063 id=sf_s05_css (L28153-28160) */
+/* Step 05: visible keyboard focus, skip link, reduced motion */
+:where(button,a,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--ac,#2f5bff)!important;outline-offset:2px!important;box-shadow:0 0 0 4px #2f5bff33}
+#sf_skip{position:fixed;left:8px;top:-60px;z-index:100000;background:#111;color:#fff;padding:10px 14px;border-radius:8px;font:600 14px system-ui;text-decoration:none;transition:top .15s}
+#sf_skip:focus{top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){button,select,input{border:1px solid ButtonText}}
+
+ /* CSS#064 id=sf_s06_css (L28188-28206) */
+/* Step 06: comfortable touch targets and no iOS zoom-on-focus on phones/tablets */
+@media (pointer:coarse){
+ header .btn,#tools .btn,#tools select,.btn{min-height:40px;min-width:40px}
+ input,select,textarea{font-size:16px!important}
+ #side .sfplus{min-height:64px}
+ dialog .btn,dialog button{min-height:42px}
+}
+@media (max-width:720px){
+ header{padding:6px 8px;gap:6px}
+ #tools{gap:6px;overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:6px;scrollbar-width:none}
+ #tools::-webkit-scrollbar{display:none}
+ #tools>*{flex:none}
+ #side{max-height:120px}
+ dialog{max-width:96vw!important;max-height:92vh!important}
+ #frame .sfempty .sf4 button{padding:12px 14px}
+}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+
+ /* CSS#065 id=sf_s07_css (L28209-28219) */
+/* Step 07: canvas zoom (buttons, Ctrl+wheel, Ctrl +/-/0) */
+#frame{max-width:100%;box-sizing:border-box}
+#stagebox{overflow:auto;position:relative}
+#sf_s07_zoom{position:fixed;bottom:44px;left:204px;z-index:60;display:inline-flex;align-items:center;gap:2px;margin:0;padding:3px;border:1px solid var(--ul);border-radius:10px;background:var(--ub);color:var(--uf);box-shadow:0 2px 10px #0003;font:600 12px system-ui;width:max-content}
+#sf_s07_zoom button{border:0;background:transparent;color:inherit;border-radius:7px;min-width:28px;height:28px;cursor:pointer;font:700 14px system-ui}
+#sf_s07_zoom button:hover{background:#8883}
+#sf_s07_zoom output{min-width:44px;text-align:center}
+@media print,(max-width:720px){#sf_s07_zoom{display:none}}
+body.sf-chat-min #sf_s07_zoom{left:204px}
+
+ /* CSS#066 id=sf_s08_css (L28243-28252) */
+/* Step 08: right-click menu on slide thumbnails */
+#sf_s08_menu{position:fixed;z-index:100001;min-width:190px;padding:6px;border:1px solid var(--ul);border-radius:12px;background:var(--ub);color:var(--uf);box-shadow:0 12px 40px #0005;font:500 13px system-ui;display:none}
+#sf_s08_menu.on{display:block}
+#sf_s08_menu button{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit}
+#sf_s08_menu button:hover,#sf_s08_menu button:focus-visible{background:#8883;outline:none}
+#sf_s08_menu button.danger{color:#e5484d}
+#sf_s08_menu hr{border:0;border-top:1px solid var(--ul);margin:4px 2px}
+#sf_s08_menu kbd{opacity:.55;font:11px ui-monospace,monospace}
+
+ /* CSS#067 id=sf_s09_css (L28280-28293) */
+#sf_s09{width:min(560px,94vw);border:1px solid var(--ul);border-radius:14px;background:var(--ub);color:var(--uf);padding:16px;box-shadow:0 20px 60px #0006}
+#sf_s09::backdrop{background:#0007}
+#sf_s09 h3{margin:0 0 10px;font:700 17px system-ui}
+#sf_s09 .r{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+#sf_s09 input[type=text]{flex:1;min-width:150px;padding:9px 10px;border:1px solid var(--ul);border-radius:8px;background:transparent;color:inherit;font:14px system-ui}
+#sf_s09 label{font:13px system-ui;display:inline-flex;gap:5px;align-items:center}
+#sf_s09 .res{max-height:240px;overflow:auto;border:1px solid var(--ul);border-radius:8px;margin-top:8px}
+#sf_s09 .res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ul);background:transparent;color:inherit;padding:8px 10px;font:13px system-ui;cursor:pointer}
+#sf_s09 .res button:hover,#sf_s09 .res button:focus-visible{background:#8882}
+#sf_s09 .res b{opacity:.6;margin-right:8px}
+#sf_s09 mark{background:#ffd54a;color:#000;border-radius:3px;padding:0 2px}
+#sf_s09 .cnt{font:13px system-ui;opacity:.75;min-height:18px}
+
+ /* CSS#068 id=sf_s10_css (L28341-28346) */
+#nsec{display:none!important}
+#sf_s10{font:12px system-ui;opacity:.85;padding:3px 2px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+#sf_s10 span{white-space:nowrap}
+#sf_s10 .warn{color:#d97706;font-weight:600}
+
+ /* CSS#069 id=sf_s11_css (L28370-28372) */
+#side .item.sf-kf{outline:2px solid var(--ac,#2f5bff);outline-offset:2px}
+
+ /* CSS#070 id=sf_s12_css (L28399-28404) */
+/* Step 12: off-screen thumbnails are skipped by the browser's layout/paint, so decks with many slides stay fast */
+#side .item{content-visibility:auto;contain-intrinsic-size:auto 110px}
+#srtg>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
+#side .item .th{contain:layout paint}
+
+ /* CSS#071 id=sf_s13_css (L28406-28414) */
+/* Step 13: toast text was invisible (stuck at opacity 0) and the zoom bar covered the notes box */
+#sftoast .sfti{opacity:1!important;animation:none!important;transform:none!important}
+#sf_s10{width:100%}
+#sf_s10 .sf13info{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;flex:1 1 auto}
+#sf_s10 #sf_s07_zoom{position:static;margin:0 0 0 auto;box-shadow:none;border-radius:8px;padding:1px;flex:none;z-index:auto}
+#sf_s10 #sf_s07_zoom button{height:24px;min-width:26px}
+@media(max-width:720px){#sf_s10 #sf_s07_zoom{display:none}}
+
+ /* CSS#072 id=sf_s14_css (L28434-28439) */
+/* Step 14: Assistant header: title no longer squashed by the icon buttons */
+#chh{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:4px!important}
+#chh>span{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;margin-right:auto!important;white-space:nowrap!important;overflow:visible!important}
+#chh>button{flex:none!important}
+
+ /* CSS#073 id=sf_s18_css (L28482-28498) */
+/* Step 18 · top bar fits any width: lowest-priority buttons move into a "More" menu, Present is always visible */
+header{overflow-x:hidden}
+header #name{flex:1 1 140px!important;width:auto!important;min-width:96px!important;max-width:280px!important}
+header .sf-hid{display:none!important}
+#sf_hmore{position:relative;display:none}
+#sf_hmore.on{display:inline-flex}
+#sf_hmenu{position:fixed;z-index:100000;min-width:210px;max-width:min(320px,92vw);background:var(--bg2,#fff);color:var(--tx,#111);border:1px solid rgba(128,128,128,.35);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px;display:none}
+#sf_hmenu.on{display:block}
+#sf_hmenu button{display:flex;width:100%;text-align:left;gap:8px;align-items:center;border:0;background:transparent;color:inherit;padding:9px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;min-height:38px}
+#sf_hmenu button:hover,#sf_hmenu button:focus-visible{background:rgba(59,91,255,.14);outline:none}
+body[data-dark="1"] #sf_hmenu,.dark #sf_hmenu{background:#1b2230;color:#eef}
+header #play{position:sticky;right:0}
+@media (max-width:1250px) and (min-width:701px){header select.btn{max-width:104px}header #name{max-width:200px!important}}
+@media (max-width:1100px) and (min-width:701px){header select#tr{display:none}}
+@media (max-width:900px) and (min-width:701px){header{overflow-x:auto}header #play{box-shadow:-10px 0 12px -6px var(--bg,#fff)}}
+
+ /* CSS#074 id=sf_s19_css (L28541-28553) */
+/* Step 19 · workspace layout: one scrollable tool row, toast at the top (no longer covers notes/status), AI button clear of the Assistant composer */
+@media (min-width:701px){
+ #tools{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:thin;gap:6px!important;padding:6px 10px!important;min-height:52px;align-items:center}
+ #tools>.btn,#tools>button{flex:0 0 auto;white-space:nowrap}
+ #tools::-webkit-scrollbar{height:6px}
+ #tools::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:6px}
+}
+@media (min-width:701px){#sftoast{top:112px!important;bottom:auto!important;max-width:min(560px,92vw)}}
+#sf_s07_zoom{flex:0 0 auto;margin-left:auto}
+#sf_s10{flex-wrap:wrap;row-gap:2px}
+#sfaifab{transition:right .15s,bottom .15s}
+
+ /* CSS#075 id=sf_s23_css (L28617-28623) */
+#sf_guides{position:fixed;left:0;top:0;width:0;height:0;z-index:99990;pointer-events:none}
+#sf_guides i{position:fixed;display:block;background:#ff2d95;pointer-events:none}
+#sf_guides i.v{width:2px;margin-left:-1px}
+#sf_guides i.h{height:2px;margin-top:-1px}
+#sf_guides b{position:fixed;font:600 11px system-ui;background:#ff2d95;color:#fff;padding:1px 5px;border-radius:4px;pointer-events:none}
+
+ /* CSS#076 id=sf_s24_css (L28683-28691) */
+#sf_marq{position:fixed;z-index:99989;border:1.5px solid #3b5bff;background:rgba(59,91,255,.12);pointer-events:none;display:none}
+#sf_abar{position:fixed;z-index:99991;display:none;gap:2px;align-items:center;padding:5px 6px;border-radius:12px;background:var(--bg2,#fff);color:var(--tx,#111);border:1px solid rgba(128,128,128,.4);box-shadow:0 10px 30px rgba(0,0,0,.25);font:600 12px system-ui;flex-wrap:wrap;max-width:94vw}
+#sf_abar.on{display:flex}
+#sf_abar button{border:0;background:transparent;color:inherit;min-width:34px;height:32px;border-radius:8px;font:inherit;font-size:15px;cursor:pointer}
+#sf_abar button:hover,#sf_abar button:focus-visible{background:rgba(59,91,255,.16);outline:none}
+#sf_abar .sep{width:1px;height:20px;background:rgba(128,128,128,.4);margin:0 4px}
+#sf_abar .cnt{padding:0 8px;opacity:.75;font-weight:700}
+
+ /* CSS#077 id=sf_s25_css (L28750-28756) */
+#frame .slide .fx[data-lock="1"]{pointer-events:none!important;outline:1px dashed rgba(255,183,3,.7);outline-offset:-1px}
+#sfp .r{align-items:center}
+#sfp .r button.sfx25{min-width:28px}
+#sfp .r span[data-nm]{font-style:italic}
+#tools #sf_layers_btn,#tools #sf_layers_btn.sfsec{display:inline-flex!important;order:24!important;white-space:nowrap}
+
+ /* CSS#078 id=sf_v4_s01_css (L28835-28841) */
+/* Step 1 (v4): the two dropdowns were taking ~290px of the top bar, squeezing the deck name to "Untitled ...". They get slimmer so the name has room; the bar never overflows. */
+@media(min-width:900px){header #theme{max-width:92px!important}header #tr{max-width:128px!important}
+header #name{flex:1 1 150px!important;width:auto!important;min-width:150px!important;max-width:340px!important}
+header #name:focus{border-color:var(--up);background:var(--ub)}}
+header #name:hover{border-color:var(--ul)}
+
+ /* CSS#079 id=sf_v4_s02_css (L28853-28862) */
+#sf_msgs{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px);pointer-events:none}
+#sf_msgs .m{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;background:var(--ub);color:var(--uf);border:1px solid var(--ul);border-left:4px solid var(--up);border-radius:10px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:sfmIn .18s ease-out}
+#sf_msgs .m.err{border-left-color:#e5484d}
+#sf_msgs .m span{flex:1}
+#sf_msgs .m button{flex:none;min-width:32px;min-height:32px;border:0;background:transparent;font-size:18px;line-height:1;cursor:pointer;border-radius:6px}
+#sf_msgs .m button:hover{background:var(--ui)}
+@keyframes sfmIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#sf_msgs .m{animation:none}}
+
+ /* CSS#080 id=sf_v4_s03_css (L28888-28893) */
+#sf_v4_saved{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;margin-left:6px}
+#sf_v4_saved i{width:8px;height:8px;border-radius:50%;background:#2fb344;display:inline-block;flex:none}
+#sf_v4_saved.bad{color:#e5484d;font-weight:600}#sf_v4_saved.bad i{background:#e5484d}
+#sf_v4_saved.idle i{background:#9aa3b8}
+
+ /* CSS#081 id=sf_v4_s04 (L28919-28928) */
+/* Step 4 (v4): touch targets. On phones/tablets every tap control is at least 44x44 (was 40 high, Lock-slide only 30x30). Slide-lock buttons keep their look but get a bigger invisible tap area. */
+@media (pointer:coarse),(max-width:700px){
+ header a,header button,header select,header #name,#tools .btn,#t2 .btn,#tools button,#tools select{min-height:44px!important}
+ header #sfmenu,header a{min-width:44px}
+ #sfrec .btn{min-height:44px!important}
+ button[aria-label^="Lock slide"]{overflow:visible!important;pointer-events:auto!important}
+ button[aria-label^="Lock slide"]::after{content:"";position:absolute;inset:-7px}
+}
+
+ /* CSS#082 id=sf_v4_s06 (L28943-28951) */
+/* Step 6 (v4): Print / PDF. The page's screen layout (html/body fixed to the window height, overflow clipped) was still applied when printing, so the browser could cut the print-out off after the first slide. In print the page now flows freely: one slide per 16:9 page, nothing clipped. */
+@media print{
+ html,body{height:auto!important;min-height:0!important;overflow:visible!important;display:block!important;background:none!important}
+ #pr,#pr .slide{overflow:hidden}
+ #pr .slide{break-inside:avoid;page-break-inside:avoid}
+ #pr .slide:last-child{break-after:auto;page-break-after:auto}
+}
+
+ /* CSS#083 id=sf_v7s01_css (L28952-28954) */
+.sf-vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+ /* CSS#084 id=sf_v7s02_css (L28979-28992) */
+/* Step 7.02 · minimum click targets (32px desktop, 44px touch) */
+#sf_s07_zoom button{min-width:32px!important;min-height:32px!important;display:inline-flex;align-items:center;justify-content:center}
+#thumbs .lkb,.item .lkb{min-width:32px!important;min-height:32px!important}
+.sfarr{min-width:32px!important;min-height:32px!important}
+#chh button,#chh .btn{min-width:32px!important;min-height:32px!important}
+#cmode button{min-height:32px!important}
+#csg button{min-height:32px!important}
+@media (pointer:coarse),(max-width:900px){
+ #sf_s07_zoom button,.item .lkb,.sfarr,#chh button,#chh .btn,#cmode button,#csg button{min-width:44px!important;min-height:44px!important}
+}
+
+ /* CSS#085 id=sf_v7s03_css (L28998-29009) */
+/* Step 7.03 · top bar: deck name gets priority, selects are compact and never clipped */
+header[role=banner]{gap:0 6px!important}
+header[role=banner] #name{flex:1 1 240px!important;min-width:210px!important;text-overflow:ellipsis}
+header[role=banner] #theme{width:84px!important;max-width:84px;text-overflow:ellipsis}
+header[role=banner] #tr{width:112px!important;max-width:112px;text-overflow:ellipsis}
+header[role=banner]>a,header[role=banner]>span{white-space:nowrap}
+@media (max-width:1180px){header[role=banner] #name{min-width:150px!important}}
+@media (max-width:1180px){header[role=banner] #tr{display:none!important}}
+
+ /* CSS#086 id=sf_v7s04_css (L29026-29036) */
+/* Step 7.04 · toolbar: when the work area is narrow (Assistant open) the long labels shrink to icons so more tools stay visible */
+#tools.sf-compact #cmb,#tools.sf-compact #un,#tools.sf-compact #re{font-size:0!important;min-width:36px;padding-left:10px!important;padding-right:10px!important}
+#tools.sf-compact #cmb::before{content:"🔍";font-size:15px}
+#tools.sf-compact #un::before{content:"↶";font-size:17px}
+#tools.sf-compact #re::before{content:"↷";font-size:17px}
+#tools.sf-compact #mtb{padding-left:10px;padding-right:10px}
+#tools.sf-compact #add{padding-left:12px;padding-right:12px}
+
+ /* CSS#087 id=sf_v7s05_css (L29053-29065) */
+/* Step 7.05 · Assistant: chip row shows it scrolls (edge fade), composer placeholder fits */
+#chs{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 34px),transparent)}
+#chs::-webkit-scrollbar{display:none}
+#chs.sf-scrolled{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+#chs.sf-scrolled.sf-atend{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+#chs.sf-noscroll{-webkit-mask-image:none;mask-image:none}
+#chs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+#chi{min-height:40px;text-overflow:ellipsis}
+#chi::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+ /* CSS#088 id=sf_v7s06_css (L29093-29104) */
+/* Step 7.06 · performance monitor (Ctrl+Shift+P) */
+#sf_perf{position:fixed;right:12px;bottom:56px;z-index:2147483000;min-width:220px;max-width:280px;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+#sf_perf.on{display:block}
+#sf_perf b{color:#fff;font-weight:700}
+#sf_perf .r{display:flex;justify-content:space-between;gap:14px}
+#sf_perf .ok{color:#4ade80}#sf_perf .warn{color:#fbbf24}#sf_perf .bad{color:#f87171}
+#sf_perf .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#sf_perf button{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:14px;min-width:28px;min-height:28px}
+
+ /* CSS#089 id=sf_v7s08_css (L29150-29159) */
+/* Step 7.08 · notes panel: collapse, remembered height, live word count */
+#sf_nbar{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:2px 4px;font:600 12px system-ui,sans-serif;color:#64748b}
+#sf_nbar button{min-height:32px;min-width:32px;border:1px solid rgba(100,116,139,.35);background:transparent;color:inherit;border-radius:8px;cursor:pointer;font:600 12px system-ui,sans-serif;padding:0 10px}
+#sf_nbar button:hover{background:rgba(100,116,139,.12)}
+#sf_nbar .c{font-variant-numeric:tabular-nums}
+#notes.sf-collapsed{display:none!important}
+
+ /* CSS#090 id=sf_v7s09_css (L29185-29200) */
+/* Step 7.09 · contrast (WCAG AA): primary buttons in Dark UI use dark text on the light-blue fill; usage counter darker in Light UI */
+html[data-mode="dark"] .btn.p,html[data-theme="dark"] .btn.p,
+html[data-mode="dark"] #cbt,html[data-theme="dark"] #cbt,
+html[data-mode="dark"] #play,html[data-theme="dark"] #play,
+html[data-mode="dark"] #sfagbtn,html[data-theme="dark"] #sfagbtn,
+html[data-mode="dark"] #fmtb,html[data-theme="dark"] #fmtb,
+html[data-mode="dark"] #add,html[data-theme="dark"] #add{color:#0b1220!important}
+.sf-cnt{color:#15803d!important;font-weight:700}
+html[data-mode="dark"] .sf-cnt,html[data-theme="dark"] .sf-cnt{color:#4ade80!important}
+html[data-mode="dark"] #notes,html[data-theme="dark"] #notes,html[data-mode="dark"] #chi,html[data-theme="dark"] #chi,html[data-mode="dark"] #name,html[data-theme="dark"] #name{color:#e5e7eb!important;caret-color:#e5e7eb}
+html[data-mode="dark"] #notes::placeholder,html[data-theme="dark"] #notes::placeholder,
+html[data-mode="dark"] #chi::placeholder,html[data-theme="dark"] #chi::placeholder{color:#94a3b8!important;opacity:1}
+
+ /* CSS#091 id=sf_v7s10_css (L29213-29220) */
+#sf_diag_toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483200;background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+#sf_diag_toast.on{opacity:1}
+#sf_perf .sf-dg{display:block;width:100%;margin-top:8px;min-height:32px;border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#e2e8f0;font:600 12px system-ui,sans-serif}
+#sf_perf .sf-dg:hover{background:rgba(255,255,255,.1)}
+
+ /* CSS#092 id=sf_v7s11_css (L29253-29261) */
+/* Step 7.11 · when the Assistant is closed the grid must not keep reserving its 360px column (slide canvas was squeezed to ~218px at 768px) */
+@media (min-width:700px){
+ main.sf-nochat{grid-template-columns:190px minmax(0,1fr)!important}
+ main.sf-nochat #work,main.sf-nochat #stagebox{min-width:0}
+}

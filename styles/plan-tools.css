@@ -1,0 +1,302 @@
+ /* CSS#093 id=sf_p01_css (L29276-29288) */
+/* Plan step 1 · table tools: floating bar for the table cell you are editing (insert/delete rows and columns, merge/split, header row, styles, sort, align, fill) */
+#sf_tt{position:fixed;z-index:99990;display:none;flex-wrap:wrap;gap:4px;max-width:min(96vw,800px);padding:6px;border-radius:12px;background:var(--bg2,#fff);color:var(--tx,#111);border:1px solid rgba(128,128,128,.35);box-shadow:0 10px 30px rgba(0,0,0,.28);font:13px system-ui,sans-serif}
+#sf_tt.on{display:flex}
+#sf_tt button{min-height:32px;min-width:32px;padding:4px 9px;border-radius:8px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+#sf_tt button:hover,#sf_tt button:focus-visible{background:rgba(59,91,255,.15);outline:none}
+#sf_tt .g{display:flex;gap:4px;align-items:center;padding-right:6px;margin-right:2px;border-right:1px solid rgba(128,128,128,.3)}
+#sf_tt .g:last-child{border:0;margin:0;padding:0}
+#sf_tt label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+#sf_tt input[type=color]{width:30px;height:30px;padding:0;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:none}
+body[data-dark="1"] #sf_tt,.dark #sf_tt{background:#1b2230;color:#eef}
+@media (max-width:700px){#sf_tt button{min-height:44px;min-width:44px}}
+
+ /* CSS#094 id=sf_p02_css (L29370-29380) */
+/* Plan step 2 · grid, snap to grid, rulers */
+#sf_grid{position:fixed;z-index:60;pointer-events:none;display:none}
+#sf_rt,#sf_rl{position:fixed;z-index:61;pointer-events:none;display:none;background:var(--bg2,#fff);color:var(--tx,#333);font:10px system-ui,sans-serif;border:1px solid rgba(128,128,128,.35)}
+#sf_gm{position:fixed;z-index:99991;display:none;min-width:210px;padding:8px;border-radius:12px;background:var(--bg2,#fff);color:var(--tx,#111);border:1px solid rgba(128,128,128,.35);box-shadow:0 10px 30px rgba(0,0,0,.28);font:14px system-ui,sans-serif}
+#sf_gm.on{display:block}
+#sf_gm label{display:flex;align-items:center;gap:8px;padding:8px 6px;min-height:36px;cursor:pointer;border-radius:8px}
+#sf_gm label:hover{background:rgba(59,91,255,.12)}
+#sf_gm select{font:inherit;margin-left:auto;padding:4px;border-radius:6px}
+body[data-dark="1"] #sf_gm,.dark #sf_gm{background:#1b2230;color:#eef}
+
+ /* CSS#095 id=sf_p03_css (L29441-29449) */
+/* shared helpers for the plan steps (button in the tool row + popover) */
+.sfp-pop{position:fixed;z-index:99991;display:none;padding:8px;border-radius:12px;background:var(--bg2,#fff);color:var(--tx,#111);border:1px solid rgba(128,128,128,.35);box-shadow:0 10px 30px rgba(0,0,0,.28);font:14px system-ui,sans-serif;max-width:min(94vw,520px);max-height:min(76vh,560px);overflow:auto}
+.sfp-pop.on{display:block}
+.sfp-pop h4{margin:4px 6px 8px;font-size:13px;opacity:.75}
+.sfp-pop button.sfp-i{display:block;width:100%;text-align:left;padding:8px 10px;margin:0 0 6px;border-radius:10px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;cursor:pointer;min-height:44px}
+.sfp-pop button.sfp-i:hover,.sfp-pop button.sfp-i:focus-visible,.sfp-pop button.sfp-i.on{background:rgba(59,91,255,.14);outline:none}
+body[data-dark="1"] .sfp-pop,.dark .sfp-pop{background:#1b2230;color:#eef}
+
+ /* CSS#096 id=sf_p04_css (L29491-29499) */
+.sfp-ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.sfp-ig button{aspect-ratio:1;min-height:48px;display:grid;place-items:center;padding:6px;border-radius:10px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;cursor:pointer}
+.sfp-ig button:hover,.sfp-ig button:focus-visible{background:rgba(59,91,255,.16);outline:none}
+.sfp-ig svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sfp-s{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:0 0 8px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit}
+.slide .fx.sficon{display:flex;align-items:center;justify-content:center;color:var(--ac,#38bdf8)}
+.slide .fx.sficon>svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+ /* CSS#097 id=sf_p05_css (L29518-29532) */
+/* Plan step 5 · WordArt-style text effects (20 presets, two colour pickers, new WordArt text) */
+.sfp-wa{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.sfp-wa button{min-height:68px;padding:6px;border-radius:10px;border:2px solid rgba(128,128,128,.35);background:#1f2937;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;font:inherit}
+.sfp-wa button:hover,.sfp-wa button:focus-visible{border-color:#3b5bff;outline:none}
+.sfp-wa button.on{border-color:#3b5bff;box-shadow:0 0 0 2px rgba(59,91,255,.45)}
+.sfp-wa .pv{display:inline-block;font:900 26px/1.15 "Trebuchet MS","Segoe UI",sans-serif;white-space:nowrap;max-width:100%}
+.sfp-wa .cp{font-size:11px;color:#cbd5e1;font-weight:400}
+.sfp-wr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.sfp-wr label{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.sfp-wr input[type=color]{width:38px;height:34px;padding:0;border:1px solid rgba(128,128,128,.4);border-radius:8px;background:none;cursor:pointer}
+.sfp-wr button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sfp-wr button:hover,.sfp-wr button:focus-visible{background:rgba(59,91,255,.14);outline:none}
+.sfp-wn{font-size:12px;opacity:.75;margin:0 2px 8px;min-height:16px}
+
+ /* CSS#098 id=sf_p06_css (L29628-29647) */
+/* Plan step 6 · hyperlinks on text and objects (web, email, phone, jump to slide, back), link list, deck link check */
+#frame [data-href],#frame [data-sfl][data-go]{outline:2px dashed #38bdf8;outline-offset:2px}
+#pres [data-href],#pres [data-sfl],#pres a[href]{cursor:pointer}
+/* a jump link on an ordinary object must not look like the hotspot button */
+.slide .fx[data-go][data-sfl]{border:0;border-radius:0;background:none;display:block;font:inherit;text-align:inherit}
+#pres .fx[data-go][data-sfl]:hover{background:none;color:inherit}
+.sfp-lk label{display:block;font-size:13px;margin:8px 2px 4px}
+.sfp-lk select,.sfp-lk input[type=text],.sfp-lk input[type=url],.sfp-lk input[type=tel],.sfp-lk input[type=email]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:42px}
+.sfp-lk select option{color:#111;background:#fff}
+.sfp-lk .rw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.sfp-lk .rw button,.sfp-lk .lr button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sfp-lk .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-lk .rw button:hover,.sfp-lk .lr button:hover,.sfp-lk .rw button:focus-visible,.sfp-lk .lr button:focus-visible{outline:2px solid #3b5bff;outline-offset:1px}
+.sfp-lk .ctx{font-size:13px;margin:2px 2px 6px;padding:8px 10px;border-radius:10px;background:rgba(59,91,255,.12)}
+.sfp-lk .lr{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 2px;border-top:1px solid rgba(128,128,128,.25);font-size:13px}
+.sfp-lk .lr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfp-lk .lr .bad{color:#dc2626;font-weight:600}
+.sfp-lk h5{margin:14px 2px 4px;font-size:12px;opacity:.75}
+
+ /* CSS#099 id=sf_p07_css (L29793-29808) */
+/* Plan step 7 · summary zoom: an agenda slide whose thumbnails jump to the chosen slides (with a "↩ Agenda" button on each) */
+.sfp-zm label.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 2px;cursor:pointer;min-height:30px}
+.sfp-zm label.ck input{width:18px;height:18px;flex:none}
+.sfp-zm .fl{display:block;font-size:13px;margin:8px 2px 4px}
+.sfp-zm select,.sfp-zm input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:42px}
+.sfp-zm select option{color:#111;background:#fff}
+.sfp-zm .lst{max-height:210px;overflow:auto;border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:4px 8px}
+.sfp-zm .rw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.sfp-zm .rw button{min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sfp-zm .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-zm .rw button:disabled{opacity:.5;cursor:default}
+.sfp-zm .rw button:hover:not(:disabled),.sfp-zm .rw button:focus-visible{outline:2px solid #3b5bff;outline-offset:1px}
+.sfp-zm .ctx{font-size:13px;margin:2px 2px 6px;padding:8px 10px;border-radius:10px;background:rgba(59,91,255,.12)}
+.sfp-zm .hd{margin:12px 2px 2px;font-size:12px;opacity:.75}
+
+ /* CSS#100 id=sf_p08_css (L29958-29973) */
+/* Plan step 8 · slide size presets */
+.sfp-sz .rw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.sfp-sz .rw button{min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sfp-sz .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-sz .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.sfp-sz .pg button.sfp-i{margin:0;display:flex;gap:10px;align-items:center;padding:6px 8px}
+.sfp-sz .ic{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.sfp-sz .ic i{display:block;border:2px solid currentColor;border-radius:3px;opacity:.8}
+.sfp-sz .nm{font-weight:700;font-size:13px;line-height:1.2}.sfp-sz .dm{font-size:11px;opacity:.7}
+.sfp-sz label.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 2px;cursor:pointer;min-height:30px}
+.sfp-sz label.ck input{width:18px;height:18px;flex:none}
+.sfp-sz .cu{display:flex;gap:8px;align-items:center;margin:8px 2px;font-size:13px}
+.sfp-sz .cu input{width:90px;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:40px}
+.sfp-sz .ctx{font-size:12px;margin:2px 2px 8px;padding:8px 10px;border-radius:10px;background:rgba(59,91,255,.12)}
+
+ /* CSS#101 id=sf_p09_css (L30035-30075) */
+/* Plan step 9 · eyedropper, recent colours, deck palette (v2: panel no longer closes on redraw clicks, undo steps are separate, contrast readout, colour harmonies, palette text import/export, palette suggestions in every colour box) */
+.sfp-cl{width:min(94vw,360px)}
+.sfp-cl h5{margin:12px 2px 4px;font-size:12px;opacity:.75;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sfp-cl .row{display:flex;flex-wrap:wrap;gap:6px;min-height:8px}
+.sfp-cl .sw{width:36px;height:36px;border-radius:10px;border:2px solid rgba(128,128,128,.5);padding:0;cursor:pointer;position:relative;flex:none}
+.sfp-cl .sw:hover,.sfp-cl .sw:focus-visible{outline:2px solid #3b5bff;outline-offset:2px}
+.sfp-cl .sw.on{outline:3px solid #3b5bff;outline-offset:1px}
+.sfp-cl .sw.rm::after{content:"×";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;background:rgba(0,0,0,.25);border-radius:8px}
+.sfp-cl .cur{display:flex;gap:8px;align-items:center}
+.sfp-cl .cur .big{width:44px;height:44px;border-radius:12px;border:2px solid rgba(128,128,128,.5);flex:none}
+.sfp-cl .cur input[type=text]{flex:1;min-width:0;box-sizing:border-box;font:600 15px ui-monospace,monospace;padding:9px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:42px}
+.sfp-cl .cur input[type=color]{width:44px;height:44px;padding:2px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;flex:none}
+.sfp-cl .seg{display:flex;gap:0;margin:8px 0 2px;border:1px solid rgba(128,128,128,.4);border-radius:10px;overflow:hidden}
+.sfp-cl .seg button{flex:1;min-height:40px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.sfp-cl .seg button.on{background:#3b5bff;color:#fff}
+.sfp-cl .rw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.sfp-cl .rw button,.sfp-cl h5 button{min-height:38px;padding:5px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.sfp-cl h5 button{min-height:30px;padding:2px 8px;font-size:12px}
+.sfp-cl .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-cl .rw button:disabled{opacity:.5}
+.sfp-cl .ctx{font-size:12px;margin:6px 2px;padding:7px 9px;border-radius:10px;background:rgba(59,91,255,.12);min-height:16px}
+.sfp-cl .none{font-size:12px;opacity:.6;margin:2px}
+.sfp-cl .rp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sfp-cl .rp select{flex:1;min-width:120px;font:inherit;padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:40px}
+.sfp-cl .rp select option{color:#111;background:#fff}
+.sfp-cl .rp input[type=color]{width:44px;height:40px;padding:2px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent}
+.sfp-cl .rp .mini{width:22px;height:22px;border-radius:6px;border:1px solid rgba(128,128,128,.5);flex:none}
+#sf_p09_pick{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99995;background:#111;color:#fff;padding:10px 14px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none}
+#sf_p09_pick.on{display:block}
+body.sf-p09-pick #frame{cursor:crosshair!important}
+
+.sfp-cl .hm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.sfp-cl .hm select{flex:1;min-width:130px;font:inherit;padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:40px}
+.sfp-cl .hm select option{color:#111;background:#fff}
+.sfp-cl .ct{display:flex;gap:10px;align-items:center;margin:8px 2px 2px;font-size:12px;flex-wrap:wrap}
+.sfp-cl .ct .pv{min-width:64px;padding:6px 10px;border-radius:8px;font:700 14px system-ui;text-align:center;border:1px solid rgba(128,128,128,.4)}
+.sfp-cl .ct .bd{padding:2px 8px;border-radius:999px;font-weight:700;font-size:11px;color:#fff}
+.sfp-cl .ct .bd.ok{background:#1a7f37}.sfp-cl .ct .bd.mid{background:#9a6700}.sfp-cl .ct .bd.no{background:#b3261e}
+.sfp-cl textarea{width:100%;box-sizing:border-box;min-height:64px;font:13px ui-monospace,monospace;padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;resize:vertical}
+
+ /* CSS#102 id=sf_p10_css (L30270-30285) */
+/* Plan step 10 · morph transition */
+.sfp-mo{width:min(94vw,360px)}
+.sfp-mo .ctx{font-size:12px;margin:2px 2px 8px;padding:8px 10px;border-radius:10px;background:rgba(59,91,255,.12)}
+.sfp-mo .rw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sfp-mo .rw button{min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.sfp-mo .rw button.on{background:rgba(59,91,255,.18);border-color:#3b5bff}
+.sfp-mo .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-mo h5{margin:12px 2px 4px;font-size:12px;opacity:.75}
+.sfp-mo select,.sfp-mo input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;min-height:42px}
+.sfp-mo select option{color:#111;background:#fff}
+
+.item .sf-mo-b{position:absolute;right:4px;bottom:4px;background:#3b5bff;color:#fff;font:700 11px system-ui;border-radius:6px;padding:1px 5px;pointer-events:none}
+.sfp-mo .ck{font-size:12px;margin:4px 2px;padding:7px 9px;border-radius:10px;border:1px solid rgba(128,128,128,.35)}
+.sfp-mo .ck.w{border-color:#b3261e}
+
+ /* CSS#103 id=sf_p11_css (L30428-30448) */
+/* Plan step 11 · picture tools: crop to shape, zoom and move inside the frame, flip, filters, border, corners, opacity */
+.sfp-pt{width:min(94vw,380px)}
+.sfp-pt h5{margin:12px 2px 4px;font-size:12px;opacity:.75}
+.sfp-pt .ctx{font-size:12px;margin:2px 2px 8px;padding:8px 10px;border-radius:10px;background:rgba(59,91,255,.12)}
+.sfp-pt .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.sfp-pt .gr button{min-height:64px;padding:4px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sfp-pt .gr button.on{outline:3px solid #3b5bff;outline-offset:1px}
+.sfp-pt .gr button i{display:block;width:34px;height:34px;background:linear-gradient(135deg,#3b5bff,#00b3a4)}
+.sfp-pt .gr button img{width:44px;height:34px;object-fit:cover;border-radius:4px;display:block}
+.sfp-pt .sl{display:grid;grid-template-columns:92px 1fr 46px;gap:8px;align-items:center;margin:3px 0;font-size:13px}
+.sfp-pt .sl input[type=range]{width:100%;min-height:32px}
+.sfp-pt .sl output{font-size:12px;text-align:right;opacity:.8}
+.sfp-pt .rw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px;align-items:center}
+.sfp-pt .rw button{min-height:40px;padding:5px 11px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.sfp-pt .rw button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfp-pt .rw button.on{background:rgba(59,91,255,.18);border-color:#3b5bff}
+.sfp-pt .rw input[type=color]{width:44px;height:40px;padding:2px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:transparent}
+.sfp-pt fieldset{border:0;margin:0;padding:0}
+.sfp-pt fieldset:disabled{opacity:.45;pointer-events:none}
+
+ /* CSS#104 id=sf_p12_css (L30618-30650) */
+#sf_cm_ov{position:fixed;left:0;top:0;width:0;height:0;z-index:9000;pointer-events:none}
+#sf_cm_ov .catch{position:fixed;pointer-events:auto;cursor:crosshair;background:rgba(59,91,255,.06);outline:2px dashed rgba(59,91,255,.6);outline-offset:-2px}
+#sf_cm_ov .pin{position:fixed;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50% 50% 50% 4px;border:2px solid #fff;background:#3b5bff;color:#fff;font:700 12px system-ui;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#sf_cm_ov .pin.dn{background:#6b7280}
+#sf_cm_ov .pin.on{outline:3px solid #ffb703;outline-offset:2px}
+#sf_cm_ov .pin:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+#sf_cm_pop,#sf_rv{position:fixed;z-index:9100;background:#14161c;color:#f3f4f6;border:1px solid rgba(128,128,128,.5);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:14px system-ui;box-sizing:border-box}
+#sf_cm_pop{width:min(94vw,320px);padding:10px;display:none}
+#sf_cm_pop.on{display:block}
+#sf_rv{display:none;right:12px;top:64px;width:min(94vw,350px);max-height:calc(100vh - 80px);overflow:auto;padding:10px}
+#sf_rv.on{display:block}
+@media(max-width:700px){#sf_rv{left:0;right:0;top:auto;bottom:0;width:100%;max-height:52vh;border-radius:14px 14px 0 0}#sf_cm_pop{left:3vw!important;right:3vw;top:auto!important;bottom:8px;width:auto}}
+.sfcm h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sfcm h5{margin:10px 2px 4px;font-size:12px;opacity:.75}
+.sfcm small{opacity:.75;font-size:11px;display:block}
+.sfcm p{margin:2px 0 6px;white-space:pre-wrap;word-break:break-word}
+.sfcm .cc{border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:8px;margin:6px 0}
+.sfcm .cc.dn{opacity:.65}
+.sfcm .cc .rp{border-left:3px solid rgba(59,91,255,.7);padding-left:8px;margin:4px 0}
+.sfcm textarea,.sfcm input[type=text],.sfcm select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;margin:4px 0}
+.sfcm select option{color:#111;background:#fff}
+.sfcm .rw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sfcm button{min-height:38px;padding:4px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.sfcm button.pri{background:#3b5bff;border-color:#3b5bff;color:#fff}
+.sfcm button:disabled{opacity:.45}
+.sfcm .nav{display:flex;align-items:center;gap:6px;margin:6px 0}.sfcm .nav span{flex:1;text-align:center;font-weight:600}
+.sfcm .li{display:block;width:100%;text-align:left;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfcm .li.on{border-color:#ffb703;background:rgba(255,183,3,.14)}
+.sfcm .ban{font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,183,3,.16);margin:4px 0}
+.sfcm .none{font-size:12px;opacity:.65;margin:4px 2px}
+.sfp-pop.sfcm label{display:flex;gap:8px;align-items:center;min-height:36px}
+
+ /* CSS#105 id=sf_p18_css (L31097-31138) */
+/* Plan step 18 · first-run tour and shortcut sheet */
+#sf_ks{border:1px solid var(--ul,#8885);border-radius:14px;background:var(--ub,#fff);color:var(--uf,#111);padding:0;width:min(780px,96vw);max-height:90vh;overflow:hidden;font:14px system-ui,sans-serif}
+#sf_ks[open]{display:flex;flex-direction:column}
+#sf_ks::backdrop{background:#0008}
+#sf_ks .kh{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ul,#8885);flex-wrap:wrap}
+#sf_ks .kh b{font-size:17px;margin-right:auto}
+#sf_ks .kt{display:flex;gap:8px;padding:10px 14px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--ul,#8885)}
+#sf_ks input[type=search]{flex:1 1 200px;min-width:140px;padding:9px 11px;border-radius:9px;border:1px solid var(--ul,#8885);background:var(--ui,transparent);color:inherit;font:inherit;min-height:40px}
+#sf_ks .kb{padding:6px 14px 14px;overflow:auto;flex:1}
+#sf_ks h4{margin:14px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+#sf_ks .kr{display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--ul,#8883);min-height:34px}
+#sf_ks .kr .kk{flex:0 0 46%;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#sf_ks .kr .kd{flex:1}
+#sf_ks kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 7px;border-radius:6px;border:1px solid var(--ul,#8888);border-bottom-width:2px;background:var(--ui,#f3f3f3);font:600 12px/1.4 system-ui,sans-serif;color:inherit}
+#sf_ks .ks{opacity:.6;margin:0 2px}
+#sf_ks .kn{padding:20px;text-align:center;opacity:.7}
+#sf_ks .kbtn,#sf18_card button,#sf18_nudge button{border:1px solid var(--ul,#8886);background:var(--ui,transparent);color:inherit;border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer;min-height:40px}
+#sf_ks .kbtn:hover,#sf_ks .kbtn:focus-visible,#sf18_card button:hover,#sf18_card button:focus-visible,#sf18_nudge button:hover{outline:2px solid #3b5bff;outline-offset:1px}
+#sf_ks .kbtn.on{background:#3b5bff;color:#fff;border-color:#3b5bff}
+#sf_ks .kbtn.p,#sf18_card button.p,#sf18_nudge button.p{background:#3b5bff;color:#fff;border-color:#3b5bff}
+#sf_ks .kfoot{padding:8px 14px;border-top:1px solid var(--ul,#8885);font-size:12px;opacity:.75}
+@media(max-width:560px){#sf_ks .kr{flex-direction:column;align-items:flex-start;gap:3px}#sf_ks .kr .kk{flex-basis:auto}}
+#sf18_shield{position:fixed;inset:0;z-index:100050;background:transparent}
+#sf18_hole{position:fixed;z-index:100051;border-radius:10px;box-shadow:0 0 0 100vmax rgba(8,12,24,.72),0 0 0 3px #3b5bff inset;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#sf18_hole.none{box-shadow:0 0 0 100vmax rgba(8,12,24,.72);left:50%;top:50%;width:0;height:0}
+#sf18_card{position:fixed;z-index:100052;width:min(360px,94vw);background:var(--ub,#fff);color:var(--uf,#111);border:1px solid var(--ul,#8886);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:14px 16px;font:14px/1.5 system-ui,sans-serif}
+#sf18_card h3{margin:0 0 4px;font-size:17px}
+#sf18_card p{margin:4px 0 10px}
+#sf18_card .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sf18_card .r .sp{flex:1}
+#sf18_card .dots{display:flex;gap:5px;margin:0 0 8px}
+#sf18_card .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}
+#sf18_card .dots i.on{opacity:1;background:#3b5bff}
+#sf18_card kbd{padding:1px 6px;border-radius:5px;border:1px solid var(--ul,#8888);border-bottom-width:2px;font:600 12px system-ui;background:var(--ui,#f3f3f3)}
+#sf18_card button.sf18q{border:0;background:none;text-decoration:underline;padding:8px 4px;opacity:.8}
+#sf18_nudge{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:100040;max-width:min(380px,92vw);background:var(--ub,#fff);color:var(--uf,#111);border:1px solid var(--ul,#8886);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);padding:12px 14px;font:14px/1.45 system-ui,sans-serif}
+#sf18_nudge .r{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+@media(max-width:640px){#sf18_card{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto}}
+@media(prefers-reduced-motion:reduce){#sf18_hole{transition:none}}
+#tools #sf_p18_btn,#tools #sf_p18_btn.sfsec{display:inline-flex!important;order:23!important;white-space:nowrap}
+
+ /* CSS#106 id=sf_p19_css (L31310-31338) */
+/* Plan step 19 · UI themes, interface scale, high contrast */
+:root[data-uit="midnight"]{--ui:#070b17;--uf:#e3ebff;--ub:#0e1530;--ul:#2c3a6b;--up:#8aaeff;--bg2:#0e1530;--tx:#e3ebff}
+:root[data-uit="sepia"]{--ui:#efe4cd;--uf:#33281a;--ub:#fbf4e4;--ul:#cdb98f;--up:#8a4b12;--bg2:#fbf4e4;--tx:#33281a}
+:root[data-uit="dark"]{--bg2:#1a1f2c;--tx:#e6e9f2}
+:root[data-uit="light"]{--bg2:#fff;--tx:#161a26}
+:root[data-uit="hcl"]{--ui:#fff;--uf:#000;--ub:#fff;--ul:#000;--up:#0033cc;--bg2:#fff;--tx:#000}
+:root[data-uit="hcd"]{--ui:#000;--uf:#fff;--ub:#000;--ul:#fff;--up:#ffe14d;--bg2:#000;--tx:#fff}
+html[data-uit="hcl"] .btn,html[data-uit="hcd"] .btn,html[data-uit="hcl"] select,html[data-uit="hcd"] select{border:2px solid var(--ul)!important;opacity:1!important}
+html[data-uit="hcl"] .btn.p,html[data-uit="hcl"] #cbt,html[data-uit="hcl"] #play{background:#0033cc!important;color:#fff!important;border-color:#000!important}
+html[data-uit="hcd"] .btn.p,html[data-uit="hcd"] #cbt,html[data-uit="hcd"] #play{background:#ffe14d!important;color:#000!important;border-color:#fff!important}
+html[data-uit="hcl"] .btn:disabled,html[data-uit="hcd"] .btn:disabled{opacity:.55!important}
+html[data-uit^="hc"] *{text-shadow:none!important}
+html[data-uit^="hc"] #side .item,html[data-uit^="hc"] #side .item *{opacity:1}
+html[data-uit^="hc"] #side .item.on,html[data-uit^="hc"] #side .item.cur{outline:4px solid var(--up);outline-offset:-2px}
+html[data-focus="1"] :focus-visible,html[data-uit^="hc"] :focus-visible{outline:3px solid var(--up)!important;outline-offset:2px!important}
+html[data-rm="1"] :not(.slide):not(.slide *):not(#pres):not(#pres *){animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+html[data-uis="115"] :is(#tools,#t2,#fmt,#sfrec,#side,#notes,#stat){zoom:1.15}
+html[data-uis="130"] :is(#tools,#t2,#fmt,#sfrec,#side,#notes,#stat){zoom:1.3}
+#tools #sf_p19_btn,#tools #sf_p19_btn.sfsec{display:inline-flex!important;order:24!important;white-space:nowrap}
+.sf19{display:grid;gap:6px;margin:4px 0 10px}
+.sf19.g3{grid-template-columns:repeat(3,1fr)}.sf19.g4{grid-template-columns:repeat(4,1fr)}
+.sf19 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;border:2px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:6px}
+.sf19 button[aria-pressed="true"]{border-color:#3b5bff;box-shadow:0 0 0 2px #3b5bff inset;font-weight:700}
+.sf19 .sw{width:22px;height:22px;border-radius:50%;border:2px solid #8888;flex:none}
+.sf19t{display:flex;align-items:center;gap:8px;margin:6px 0;min-height:40px;cursor:pointer}
+.sf19t input{width:20px;height:20px}
+.sf19h{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:8px 0 2px}
+
+ /* CSS#107 id=sf_p20_css (L31385-31393) */
+#hlp .sf20{margin-top:6px}
+#hlp .sf20 td:last-child{width:1%;white-space:nowrap;text-align:right}
+#hlp .sf20 button,#hlp .sf20b{border:1px solid var(--ul,#8886);background:var(--ui,transparent);color:inherit;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;min-height:34px}
+#hlp .sf20b{margin:8px 6px 0 0}
+#hlp .sf20r{margin-top:8px;font-size:13px}
+#hlp .sf20r div{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--ul,#8883)}
+#hlp .sf20r b{flex:none;width:44px}
+
+ /* CSS#108 id=sfr_hide_master (L32070-32070) */
+#sfM{display:none!important}

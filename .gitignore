@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+mcp-server/node_modules/
+
+# Runtime state, decks, exports & logs
+*.log
+debug.log
+mcp-server/.state/
+mcp-server/data/
+mcp-server/data/decks/
+mcp-server/data/exports/
+*.tmp
+
+# Local secrets & agent configs
+.env
+.env.*
+.mcp.json
+opencode.json
+*.pem
+*.key
+
+# Python & Playwright caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+playwright-report/
+test-results/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

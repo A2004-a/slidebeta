@@ -1,0 +1,20 @@
+{
+  "name": "slidebeta",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Offline-first browser presentation studio with editable PPTX export, scientific charts, and an official MCP server.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node mcp-server/src/bin.js --http --port 4318",
+    "mcp:stdio": "node mcp-server/src/bin.js --stdio",
+    "check:syntax": "node -e \"const fs=require('fs'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&e.name!=='node_modules'?walk(d+'/'+e.name):(e.name.endsWith('.js')?[d+'/'+e.name]:[]));const files=[...walk('scripts'),...walk('mcp-server/src')];let bad=0;for(const f of files){const r=cp.spawnSync('node',['--check',f]);if(r.status){console.error('FAIL',f,String(r.stderr));bad++}}console.log('JS_SYNTAX:',(files.length-bad)+'/'+files.length);if(bad)process.exit(1)\"",
+    "test:mcp": "node --test tests/mcp/test_mcp_ecosystem.mjs",
+    "test:v4": "python -u tests/verify_v4_studio.py",
+    "test:v3": "python -u tests/verify_v3_features.py",
+    "test:unit": "python -u tests/run_unit_and_integration.py",
+    "test:e2e": "python -u tests/e2e_powerpoint_parity.py"
+  }
+}
