@@ -1,0 +1,40 @@
+{
+  "name": "slidebeta-desktop",
+  "productName": "SlideBeta",
+  "version": "0.1.0",
+  "description": "SlideBeta for Windows and Linux",
+  "author": "A2004-a <A2004-a@users.noreply.github.com>",
+  "homepage": "https://github.com/A2004-a/slidebeta",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "^1.57.0"
+  },
+  "build": {
+    "appId": "io.github.a2004-a.slidebeta",
+    "productName": "SlideBeta",
+    "asar": false,
+    "directories": { "output": "../../dist/desktop" },
+    "files": ["main.js", "preload.js", "icon.png"],
+    "extraResources": [
+      { "from": "../..", "to": "web", "filter": ["index.html", "LICENSE", "scripts/**/*", "styles/**/*"] },
+      { "from": "../../mcp-server", "to": "web/mcp-server", "filter": ["package.json", "src/**/*"] },
+      { "from": "../../mcp-server/node_modules", "to": "web/mcp-server/node_modules", "filter": ["**/*", "!.bin", "!**/*.map", "!**/*.d.ts", "!**/*.d.mts", "!**/*.d.cts"] }
+    ],
+    "electronLanguages": ["en-US"],
+    "fileAssociations": [{ "ext": "slidebeta", "name": "SlideBeta project", "mimeType": "application/x-slidebeta" }],
+    "win": { "target": ["nsis", "zip"], "icon": "icon.png" },
+    "nsis": { "artifactName": "SlideBeta-Windows-Setup.${ext}", "oneClick": true, "perMachine": false, "shortcutName": "SlideBeta" },
+    "linux": { "target": ["AppImage", "deb"], "icon": "icon.png", "category": "Office", "executableName": "slidebeta", "synopsis": "Presentation editor" },
+    "appImage": { "artifactName": "SlideBeta-Linux.${ext}" },
+    "deb": { "artifactName": "SlideBeta-Linux.${ext}" }
+  }
+}

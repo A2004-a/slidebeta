@@ -49,7 +49,7 @@
   function listen() {
     if (sse) sse.close(); sfEditorLink.fresh();
     return new Promise(function (ok, no) {
-      sse = new EventSource(url + '/api/mcp/bridge/events?editor=' + me + '&app=' + (window.sfNative ? 'mac' : 'browser') + '&title=' + encodeURIComponent(deck.name || ''));
+      sse = new EventSource(url + '/api/mcp/bridge/events?editor=' + me + '&app=' + (window.sfNative ? sfNative.app || 'mac' : 'browser') + '&title=' + encodeURIComponent(deck.name || ''));
       var t = setTimeout(function () { no(new Error('The connection did not open')); }, 4000);
       sse.addEventListener('connected', function () { clearTimeout(t); sfEditorLink.fresh(); set('on'); ok(); });
       sse.addEventListener('deck_updated', function (e) {

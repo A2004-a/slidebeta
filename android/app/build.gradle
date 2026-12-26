@@ -1,0 +1,35 @@
+import groovy.json.JsonSlurper
+plugins { id 'com.android.application' }
+
+def repo = rootDir.parentFile
+def ver = new JsonSlurper().parse(new File(repo, 'package.json')).version
+def num = ver.split(/\./).collect { it as int }
+
+/* the same editor files as the web page and the computer apps */
+abstract class WebFiles extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSource()
+    @Internal abstract DirectoryProperty getRepo()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract FileSystemOperations getFs()
+    @TaskAction void copy() { fs.sync { from(repo) { include 'index.html', 'LICENSE', 'scripts/**', 'styles/**' }; into out } }
+}
+def web = tasks.register('webFiles', WebFiles) {
+    repo.set(rootDir.parentFile)
+    source.from(new File(rootDir.parentFile, 'index.html'), new File(rootDir.parentFile, 'scripts'), new File(rootDir.parentFile, 'styles'))
+}
+
+android {
+    namespace 'io.github.a2004a.slidebeta'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.a2004a.slidebeta'
+        minSdk 26
+        targetSdk 36
+        versionCode num[0] * 10000 + num[1] * 100 + num[2]
+        versionName ver
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true }
+}
+androidComponents { onVariants(selector().all()) { it.sources.assets.addGeneratedSourceDirectory(web) { t -> t.out } } }
+dependencies { implementation 'androidx.webkit:webkit:1.16.0' }
