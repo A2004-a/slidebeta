@@ -31,9 +31,12 @@ await js('exportPptx();1'); check('exports PowerPoint', await press(/^save$/i));
 adb('pull', `/sdcard/Download/${f}`, `${OUT}/phone.pptx`); const b = fs.readFileSync(`${OUT}/phone.pptx`); check('the PowerPoint file is whole', b.subarray(0, 2).toString() === 'PK' && b.includes('[Content_Types].xml') && b.subarray(-22, -18).toString('hex') === '504b0506', b.length);
 const blocked = await js(`Promise.all(['http://example.com/a.png','https://127.0.0.1/a.png','https://nas.local/a.png'].map(u=>sfNative.fetchImage(u).then(()=>'open',e=>e.message))).then(a=>a.join())`); check('refuses addresses on this device and network', blocked.split(',').every((x) => /blocked/.test(x)), blocked);
 
-await js('play();1'); await sleep(2500); shot('android-show'); check('presents full screen', await js('document.querySelector("#pres").classList.contains("on")&&innerWidth>innerHeight'), await js('innerWidth+"x"+innerHeight'));
+sh('settings put secure immersive_mode_confirmations confirmed'); /* Android's own one-time tip would take the first Back */
+await js('play();1'); let g; const good = await until(async () => { g = JSON.parse(await js('JSON.stringify((()=>{const s=document.querySelector("#pres .slide").getBoundingClientRect();return{on:document.querySelector("#pres").classList.contains("on"),w:innerWidth,h:innerHeight,x:s.x,y:s.y,sw:s.width,sh:s.height}})())')); return g.on && g.w > g.h && Math.abs(g.sh - g.h) < 3 && Math.abs(g.x * 2 + g.sw - g.w) < 3; }, 10); await sleep(2500); shot('android-show');
+check('presents full screen, turned and centred', good, g);
 sh('input keyevent 4'); await sleep(2000); check('Back leaves the show', await js('!document.querySelector("#pres").classList.contains("on")')); check('and stays in the app', sh('dumpsys window | grep mCurrentFocus').includes(APP));
-await js('sfSearch.open();1'); await sleep(600); const had = await js('document.querySelectorAll("dialog[open]").length'); sh('input keyevent 4'); await sleep(600); check('Back closes a window', had > 0 && await js('document.querySelectorAll("dialog[open]").length') < had, had);
+await js('sfSearch.open();1'); await sleep(600); sh('input keyevent 4'); await sleep(600); check('Back closes the search window', await js('document.querySelector("#sfhub").hidden'));
+await js('document.querySelector("#sfm_agent").click();1'); await sleep(600); const had = await js('document.querySelector("#sf_mcp_dlg").open'); sh('input keyevent 4'); await sleep(600); check('Back closes a dialog', had && !await js('document.querySelector("#sf_mcp_dlg").open'), had);
 check('no page errors', await js('__e.join("|")') === '', await js('__e.join("|")'));
 
 await js("deck.name='Typed last';render();1"); sh('input keyevent 3'); await sleep(2500); sh(`am force-stop ${APP}`); sh(`am start -W -n ${APP}/.MainActivity`); js = await attach();

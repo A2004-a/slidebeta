@@ -41,6 +41,7 @@
   window.sfBack = function () {
     var d = [].filter.call(document.querySelectorAll('dialog[open]'), function (x) { return x.getClientRects().length; }).pop();
     if (d) { if (d.requestClose) d.requestClose(); else d.close(); return true; }
+    var hub = document.getElementById('sfhub'); if (hub && !hub.hidden) { hub.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; }
     var p = document.getElementById('pres'); if (p && p.classList.contains('on')) { stop(); return true; }
     return false;
   };
