@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml/badge.svg)](https://github.com/A2004-a/slidebeta/actions/workflows/ci.yml)
 
-**Version 0.1.0** · Mac app and browser · MIT License
+**Version 0.1.0** · Windows, Mac, Linux, Android and browser · MIT License
 
 A presentation editor that runs on your own computer. It opens and saves PowerPoint files, needs no account, and lets Claude Code, Codex or OpenCode build slides in the window you have open.
 
@@ -14,11 +14,33 @@ A presentation editor that runs on your own computer. It opens and saves PowerPo
 - **Search built in:** 27 sources for photos, icons, art, research papers and facts, placed with their credit.
 - **Open to agents:** 141 MCP tools. There is no built-in AI and no API key to set up.
 
-[Start](#start) · [Tour](#tour) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Features](#features) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Limits](#known-limits) · [Development](#development) · [Changelog](#changelog)
+[Download](#download) · [Start](#start) · [Tour](#tour) · [Agents](#use-it-with-claude-code-codex-or-opencode) · [Features](#features) · [Files](#file-formats) · [Shortcuts](#keyboard-shortcuts) · [Limits](#known-limits) · [Development](#development) · [Changelog](#changelog)
+
+## Download
+
+| Your device | File | Size | Works on |
+|---|---|---|---|
+| **Windows** | [SlideBeta-Windows-Setup.exe](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Windows-Setup.exe) | 117 MB | Windows 10 and 11, 64-bit |
+| **Mac** | [SlideBeta-Mac.dmg](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Mac.dmg) | 5 MB | macOS 12 or newer, Apple Silicon and Intel |
+| **Android** | [SlideBeta-Android.apk](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Android.apk) | 2.7 MB | Android 8 or newer, phones and tablets |
+| **Linux** (Ubuntu, Debian) | [SlideBeta-Linux.deb](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.deb) | 103 MB | 64-bit Intel or AMD |
+| **Linux** (any other) | [SlideBeta-Linux.AppImage](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Linux.AppImage) | 128 MB | 64-bit Intel or AMD |
+| **Anything with a browser** | [SlideBeta-Web.zip](https://github.com/A2004-a/slidebeta/releases/latest/download/SlideBeta-Web.zip) | 1.6 MB | Unzip it and open `index.html` |
+
+[All versions and checksums](https://github.com/A2004-a/slidebeta/releases). There is no iPhone or iPad app.
+
+**The first time you open it**, your device shows a warning, because these files are not signed with a paid certificate:
+
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** drag SlideBeta to Applications and open it. When macOS blocks it, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Android:** allow your browser to install apps when it asks, then install.
+- **Linux AppImage:** make the file executable first, with `chmod +x SlideBeta-Linux.AppImage`.
+
+Agents such as Claude Code work with the Windows, Mac and `.deb` apps. The Mac app needs Node.js 20 or newer for that; the other two bring their own.
 
 ## Start
 
-Get the code first:
+To run it from the code instead, get a copy first:
 
 ```bash
 git clone https://github.com/A2004-a/slidebeta.git
@@ -33,13 +55,7 @@ npm install --prefix mcp-server
 npm start
 ```
 
-**As a Mac app:** you need macOS 12 or newer and Xcode's command line tools. This writes `dist/SlideBeta.dmg`; open it and drag SlideBeta to Applications.
-
-```bash
-desktop/build_dmg.sh
-```
-
-The app is signed locally, not notarized, so macOS blocks its first launch. Open **System Settings → Privacy & Security** and choose **Open Anyway**.
+**Build the apps yourself:** `desktop/build_dmg.sh` makes the Mac app on a Mac. For Windows or Linux, run `npm ci --omit=dev` in `mcp-server`, then `npm ci` and `npm run dist` in `desktop/electron`. For Android, run `gradle -p android assembleDebug`.
 
 To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sample/solar.slidebeta). Its figures are made up.
 
@@ -55,7 +71,7 @@ To see the deck in these pictures, open [`docs/sample/solar.slidebeta`](docs/sam
 
 ![The Agents window, where you turn agent access on](docs/images/agents.jpg)
 
-**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the Mac app the server is included and starts by itself; it needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
+**Easiest way:** press **Agents** at the top of the window, turn on *Let agents work in this window*, and press **Add to Claude Code**, **Codex** or **OpenCode**. Restart that agent and ask for slides. In the apps the server is included and starts by itself; the Mac app also needs Node.js 20 or newer. In a browser, run `npm start` and open `http://127.0.0.1:4318`.
 
 The agent works on the deck you have open. You see each change as it happens, `Undo` covers it, and changes you make at the same time are kept.
 
@@ -164,6 +180,7 @@ On a Mac, use `Cmd` where this says `Ctrl`.
 
 ## Known limits
 
+- **Phones:** the Android app has a simpler layout than the computer apps, cannot connect to agents, and has been tested on an emulated phone only.
 - **PowerPoint itself:** files are checked with python-pptx and by reopening them here, not in Microsoft PowerPoint.
 - **Local Storage:** Browser decks are persisted under `slidebeta-deck` (and MCP library files under `*.slidebeta.json`).
 - **OOXML Edge Cases:** SmartArt opens as ordinary shapes. Macros and ActiveX are ignored. Charts keep up to 12 series and 40 points, an object keeps one effect plus one motion path, and EMF/WMF pictures are left out. A warning lists what changed.
@@ -211,7 +228,8 @@ slidebeta/
 │   ├── AUDIT.md                  # Audit, comparison with other software & improvement list
 │   ├── images/                   # Pictures in this file (npm run screenshots)
 │   └── sample/solar.slidebeta    # Sample deck shown in them
-├── desktop/                      # Mac app source (mac/) and build_dmg.sh
+├── desktop/                      # Mac app (mac/, build_dmg.sh); Windows and Linux app (electron/)
+├── android/                      # Android app, its test and its signing script
 ├── styles/
 │   ├── base.css                  # Core tokens, themes, slide canvas & layout
 │   ├── editor-features.css       # Feature panels, dialogs & overlays
@@ -294,7 +312,7 @@ python tests/mcp/test_mcp_browser_and_clis.py
 <details>
 <summary>Test results</summary>
 
-Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests on every pull request.
+Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests on every pull request, and builds and tests the apps when they change.
 
 | Suite | Result | Notes |
 |---|---|---|
@@ -310,6 +328,8 @@ Run on this version on a Mac. GitHub runs the syntax, MCP and main browser tests
 | Save to PowerPoint and reopen (`npm run test:roundtrip`) | `114 / 114` | All 19 chart types, lists, mixed text, links and 20 transitions; numbers edited elsewhere win |
 | A real presentation through MCP (`npm run test:project`) | `40 / 40` | Built with and without a window, exported to PowerPoint, ODP, SVG and pictures, reopened |
 | Agents window (`test_mcp_browser_and_clis.py`) | Pass | The real Claude Code and OpenCode programs connect; Codex reads its settings |
+| Windows and Linux app (`desktop/electron/test.js`) | All pass | The installed program on GitHub's Windows and Ubuntu machines: files, PowerPoint export, presenting, agents, closing without losing work |
+| Android app (`android/test.mjs`) | `18 / 18` | On an emulated Android 15 phone: saving, PowerPoint export, turning, the Back button |
 | Editor (`verify_editor.py`) | Pass | JSON, outline view, lossless saving, SVG and PDF export, dialog contrast |
 | PowerPoint parity (`verify_parity.py`) | Pass | Every new command, 35 transitions, drawing, kiosk and zooms, passwords, translate, `.ppsx`/`.potx`, GIF |
 | Undo, dialogs, layouts, wide charts, all shapes (`verify_controls.py`) | Pass | Six hard charts there and back, all 182 shapes python-pptx can make, text poured into 1 in 6 layouts |
@@ -339,6 +359,7 @@ Run `npm run screenshots` to retake the pictures in this file.
 - Video export is 1080p with real slide timings; exports work in Safari/WebKit.
 - See [docs/AUDIT.md](./docs/AUDIT.md) for the full list. Interface icons are from [Lucide](https://lucide.dev) (ISC License).
 - Decks an agent builds without a window open with complete charts, and short arrows line up with their shapes.
+- New apps for Windows, Linux and Android, with a download table.
 - New README with pictures and a sample deck.
 
 ### 0.0.1

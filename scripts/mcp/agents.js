@@ -49,7 +49,7 @@
   function listen() {
     if (sse) sse.close(); sfEditorLink.fresh();
     return new Promise(function (ok, no) {
-      sse = new EventSource(url + '/api/mcp/bridge/events?editor=' + me + '&app=' + (window.sfNative ? 'mac' : 'browser') + '&title=' + encodeURIComponent(deck.name || ''));
+      sse = new EventSource(url + '/api/mcp/bridge/events?editor=' + me + '&app=' + (window.sfNative ? sfNative.app || 'mac' : 'browser') + '&title=' + encodeURIComponent(deck.name || ''));
       var t = setTimeout(function () { no(new Error('The connection did not open')); }, 4000);
       sse.addEventListener('connected', function () { clearTimeout(t); sfEditorLink.fresh(); set('on'); ok(); });
       sse.addEventListener('deck_updated', function (e) {
@@ -89,7 +89,7 @@
   var TRY = ['Make a 6-slide deck about our product launch, with a chart and a timeline.', 'Look at every slide and fix anything that overlaps or is hard to read.', 'Turn the notes in report.md into slides, then export a PowerPoint file.', 'Rewrite the slide I have open as three short points.'];
   function setup() {
     var p = status && status.configs.profiles[tab]; if (!p) return '';
-    var name = AG.find(function (a) { return a[0] === tab; })[1], cmd = tab === 'claude-code' ? p.cliCommands.addStdio : tab === 'codex' ? p.cliCommands.addStdio : '', text = tab === 'claude-code' ? JSON.stringify(p.stdioConfig, null, 2) : tab === 'codex' ? p.stdioToml.trim() : JSON.stringify(tab === 'opencode' ? p.localConfig : { command: p.stdio.command, args: p.stdio.args, url: p.http.url }, null, 2);
+    var name = AG.find(function (a) { return a[0] === tab; })[1], cmd = tab === 'claude-code' ? p.cliCommands.addStdio : tab === 'codex' ? p.cliCommands.addStdio : '', text = tab === 'claude-code' ? JSON.stringify(p.stdioConfig, null, 2) : tab === 'codex' ? p.stdioToml.trim() : JSON.stringify(tab === 'opencode' ? p.localConfig : { command: p.stdio.command, args: p.stdio.args, env: p.stdio.env, url: p.http.url }, null, 2);
     var s = status.integrations[tab] || {}, on = s.status === 'Connected';
     return '<div class="sfd-steps">' + (tab === 'custom' ? '<p>Any client that speaks MCP can use these settings, over stdio or HTTP. HTTP needs an access key from Settings below.</p>' :
       '<ol><li><div><b>Add SlideBeta to ' + name + '</b><span>Writes one entry to your ' + name + ' settings and keeps a copy of the old file.</span></div><button type="button" class="sfd-b p" data-a="install">' + ic('plus') + 'Add to ' + name + '</button></li>' +

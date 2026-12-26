@@ -14,6 +14,10 @@ export function resolveEnvironmentPaths(opts = {}) {
   return { execPath, binPath, httpUrl, homeDir: os.homedir() };
 }
 
+/* The Windows and Linux app brings its own Node.js: the same program, told by this setting to act as Node. */
+const NODE_ENV = process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : null;
+const envFlag = (flag) => (NODE_ENV ? ` ${flag} ELECTRON_RUN_AS_NODE=1` : '');
+
 function quoteArg(v) {
   return /\s/.test(v) ? `"${v}"` : v;
 }
@@ -29,7 +33,8 @@ export function buildClaudeCodeConfig(opts = {}) {
     mcpServers: {
       [serverName]: {
         command: execPath,
-        args: [binPath, '--stdio', '--client', 'claude-code']
+        args: [binPath, '--stdio', '--client', 'claude-code'],
+        ...(NODE_ENV ? { env: NODE_ENV } : {})
       }
     }
   };
@@ -53,7 +58,7 @@ export function buildClaudeCodeConfig(opts = {}) {
     stdioConfig,
     httpConfig,
     cliCommands: {
-      addStdio: `claude mcp add -s user ${serverName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client claude-code`,
+      addStdio: `claude mcp add -s user ${serverName}${envFlag('-e')} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client claude-code`,
       addHttp: `claude mcp add -s user --transport http ${serverName} ${httpUrl} --header 'Authorization: Bearer \${SLIDEBETA_MCP_TOKEN}'`,
       list: 'claude mcp list',
       get: `claude mcp get ${serverName}`,
@@ -85,7 +90,8 @@ export function buildCodexConfig(opts = {}) {
   const stdioToml =
     `[mcp_servers.${sectionName}]\n` +
     `command = "${tomlEscape(execPath)}"\n` +
-    `args = ["${tomlEscape(binPath)}", "--stdio", "--client", "codex", "--tools", "core"]\n`;
+    `args = ["${tomlEscape(binPath)}", "--stdio", "--client", "codex", "--tools", "core"]\n` +
+    (NODE_ENV ? 'env = { ELECTRON_RUN_AS_NODE = "1" }\n' : '');
 
   const httpToml =
     `[mcp_servers.${sectionName}]\n` +
@@ -99,7 +105,7 @@ export function buildCodexConfig(opts = {}) {
     stdioToml,
     httpToml,
     cliCommands: {
-      addStdio: `codex mcp add ${sectionName} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client codex --tools core`,
+      addStdio: `codex mcp add ${sectionName}${envFlag('--env')} -- ${quoteArg(execPath)} ${quoteArg(binPath)} --stdio --client codex --tools core`,
       addHttp: `codex mcp add ${sectionName} --url ${httpUrl} --bearer-token-env-var SLIDEBETA_MCP_TOKEN`,
       list: 'codex mcp list',
       get: `codex mcp get ${sectionName}`,
@@ -171,6 +177,7 @@ export function buildOpenCodeConfig(opts = {}) {
       [key]: {
         type: 'local',
         command: [execPath, binPath, '--stdio', '--client', 'opencode', '--tools', 'core'],
+        ...(NODE_ENV ? { environment: NODE_ENV } : {}),
         enabled: true
       }
     }
@@ -241,7 +248,7 @@ export function buildAllIntegrationConfigs(opts = {}) {
       custom: {
         agent: 'custom',
         displayName: 'Custom MCP Client',
-        stdio: { command: env.execPath, args: [env.binPath, '--stdio', '--client', 'custom'] },
+        stdio: { command: env.execPath, args: [env.binPath, '--stdio', '--client', 'custom'], ...(NODE_ENV ? { env: NODE_ENV } : {}) },
         http: { url: env.httpUrl, headers: { Authorization: 'Bearer <YOUR_TOKEN>' } }
       }
     }

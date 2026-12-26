@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import crypto, { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -31,7 +32,10 @@ const MCP_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(MCP_ROOT, '..');
 /* SlideBeta for Mac ships this server inside the app, which is read-only, so its files live in Application Support. */
 const APP_BUNDLE = (/^(.*?\.app)\/Contents\//.exec(MCP_ROOT) || [])[1] || '';
-const HOME_DIR = APP_BUNDLE ? path.join(os.homedir(), 'Library', 'Application Support', 'SlideBeta', 'agents') : MCP_ROOT;
+/* The Windows and Linux app runs this server on its own Electron. */
+const DESKTOP_APP = !!process.versions.electron;
+const APP_DATA = process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : process.platform === 'win32' ? process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming') : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
+const HOME_DIR = APP_BUNDLE || DESKTOP_APP ? path.join(APP_DATA, 'SlideBeta', 'agents') : MCP_ROOT;
 const DATA_DIR = path.resolve(HOME_DIR, process.env.SLIDEBETA_MCP_DATA_DIR || 'data');
 const STATE_DIR = path.resolve(HOME_DIR, process.env.SLIDEBETA_MCP_STATE_DIR || '.state');
 const DAEMON_INFO_PATH = path.join(STATE_DIR, 'daemon.json');
@@ -114,7 +118,7 @@ const daemonAlive = (info) => new Promise((resolve) => {
   req.on('error', () => resolve(false));
 });
 
-/* Opens SlideBeta on screen: the Mac app when this server ships inside it, otherwise the browser. */
+/* Opens SlideBeta on screen: the app when this server ships inside it, otherwise the browser. */
 function editorOpener(getPort) {
   return async () => {
     if (APP_BUNDLE && process.platform === 'darwin') {
@@ -123,6 +127,14 @@ function editorOpener(getPort) {
       await fs.promises.writeFile(path.join(STATE_DIR, 'open-request'), '');
       openInBrowser(APP_BUNDLE);
       return 'SlideBeta for Mac';
+    }
+    if (DESKTOP_APP) {
+      await fs.promises.mkdir(STATE_DIR, { recursive: true });
+      await fs.promises.writeFile(path.join(STATE_DIR, 'open-request'), '');
+      const env = { ...process.env };
+      delete env.ELECTRON_RUN_AS_NODE;
+      spawn(process.execPath, [], { env, detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+      return 'the SlideBeta app';
     }
     const port = getPort();
     if (!port) throw new Error('No local port was free for the SlideBeta window');
@@ -605,7 +617,7 @@ async function startHttpMode(opts, shared) {
           Connection: 'keep-alive',
           ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {})
         });
-        const ed = link.attach(res, { id: reqUrl.searchParams.get('editor') || randomUUID(), app: reqUrl.searchParams.get('app') === 'mac' ? 'SlideBeta for Mac' : 'browser', title: reqUrl.searchParams.get('title') || '' });
+        const ed = link.attach(res, { id: reqUrl.searchParams.get('editor') || randomUUID(), app: { mac: 'SlideBeta for Mac', windows: 'SlideBeta for Windows', linux: 'SlideBeta for Linux' }[reqUrl.searchParams.get('app')] || 'browser', title: reqUrl.searchParams.get('title') || '' });
         link.send(ed, 'connected', { revision: service.revision });
         return;
       }
@@ -659,7 +671,8 @@ async function startHttpMode(opts, shared) {
           if (transportKind === 'stdio') {
             clientTransport = new StdioClientTransport({
               command: process.execPath,
-              args: [path.join(__dirname, 'bin.js'), '--stdio', '--no-app', '--client', agentId]
+              args: [path.join(__dirname, 'bin.js'), '--stdio', '--no-app', '--client', agentId],
+              ...(DESKTOP_APP ? { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } } : {})
             });
           } else {
             clientTransport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${actualPort}/mcp`), {
