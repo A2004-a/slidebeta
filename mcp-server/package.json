@@ -1,6 +1,6 @@
 {
   "name": "slidebeta-mcp-server",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Official Model Context Protocol (MCP) STDIO and Streamable HTTP Server & Gateway for SlideBeta Presentation Studio",
   "type": "module",
   "main": "./src/bin.js",

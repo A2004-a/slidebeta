@@ -55,6 +55,9 @@
         if (window.sfProtect) { sfProtect.last = null; var raw = await f.text(), txt = await sfProtect.open(raw); if (txt !== raw) f = new File([txt], f.name, { type: 'application/json' }); }
         await document.getElementById('pf').onchange({ target: { files: [f], value: '' } });
         if (deck === before) return false;
+        /* decks an agent built without a window carry simple chart drawings */
+        var lite = deck.slides.filter(function (s) { return /data-lite/.test(s.h) && window.sfEditorLink; });
+        if (lite.length) { lite.forEach(function (s) { s.h = sfEditorLink.charts(s.h); }); render(); }
         if (window.sfProtect) sfProtect.hold();
         handle = h || null;
       } else {

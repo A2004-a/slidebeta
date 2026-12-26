@@ -117,6 +117,7 @@ main{flex:1;display:grid;grid-template-columns:190px 1fr;min-height:0}
 #paint input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--ul);border-radius:6px;background:none;cursor:pointer}
 #paint label{display:flex;align-items:center;gap:4px;font-size:12px}
 .fx{position:absolute;min-width:60px;min-height:40px;box-sizing:border-box}
+.fx[data-sfr-line]{min-width:0;min-height:0}
 .fx.bar{min-width:0;min-height:0;padding:0;margin:0}
 #frame .fx:hover{box-shadow:0 0 0 2px #7c9cff88}
 #frame .fx.sel{touch-action:none}

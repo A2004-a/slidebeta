@@ -1,6 +1,6 @@
 {
   "name": "slidebeta",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "Offline-first browser presentation studio with editable PPTX export, scientific charts, and an official MCP server.",
   "license": "MIT",
@@ -24,6 +24,7 @@
     "test:live": "python -u tests/mcp/test_live_editor.py",
     "test:galleries": "python -u tests/verify_galleries.py",
     "test:project": "python -u tests/mcp/test_real_project.py",
+    "screenshots": "python -u tests/screenshots.py",
     "test:roundtrip": "python -u tests/verify_roundtrip.py",
     "test:agent": "python -u tests/mcp/test_agent_tools.py",
     "test:mac": "tests/mac/run.sh",

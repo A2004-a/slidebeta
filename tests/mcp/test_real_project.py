@@ -65,11 +65,25 @@ def look(pg):
     check("big numbers stay on one line", len(q["w"]) == 3 and all(k <= 2 for k in q["w"]) and len(set(q["w"])) == 1, q); check("a narrow donut has its legend below", float(q["v"][2]) < 300 < float(q["v"][3]), q)
 
 
+def reopened(path):
+    """A deck an agent built without a window, opened in the editor by hand."""
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1500, "height": 950}); pg.goto((Path(__file__).resolve().parents[2] / "index.html").as_uri()); pg.wait_for_timeout(1000)
+        pg.evaluate("async j=>{await sfFiles.openFile(new File([j],'a.slidebeta'))}", Path(path).read_text())
+        c = pg.evaluate("()=>{go(deck.slides.length-1);const e=document.querySelector('#frame .chart');return{lite:deck.slides.some(s=>/data-lite/.test(s.h)),t:e.textContent}}")
+        check("a chart built without a window opens complete", not c["lite"] and all(k in c["t"] for k in ("Council", "Residents", "Year 3")), c)
+        q = pg.evaluate("()=>{go(6);return[...document.querySelectorAll('#frame .fx[data-sfr-line]')].map(e=>[e.offsetWidth,e.offsetHeight,parseFloat(e.style.width),parseFloat(e.style.height)])}")
+        check("a short arrow keeps its size", q and all(abs(w - x) <= 1 and abs(h - y) <= 1 for w, h, x, y in q), q); b.close()
+
+
 def main():
     for window in (True, False):
         tmp = tempfile.mkdtemp(); a = Agent(tmp, "claude-code", *([] if window else ["--no-app"]))
         try:
-            if not window: build(lambda tool, /, **k: a.tool(tool, **k)); T = lambda tool, /, **k: a.tool(tool, **k); T("save_presentation_file", path=f"{tmp}/a.slidebeta"); check("saves without a window", json.loads(Path(f"{tmp}/a.slidebeta").read_text())["slides"][3]); continue
+            if not window: build(lambda tool, /, **k: a.tool(tool, **k)); T = lambda tool, /, **k: a.tool(tool, **k); T("save_presentation_file", path=f"{tmp}/a.slidebeta"); check("saves without a window", json.loads(Path(f"{tmp}/a.slidebeta").read_text())["slides"][3])
+            if not window:
+                T("create_slide", title="Trend", layout="blank"); T("create_chart", slideRef=8, chartType="line", labels=["Year 1", "Year 2", "Year 3"], values=[42, 70, 98], series2=[30, 36, 42], seriesNames=["Council", "Residents"], x=60, y=120, w=500, h=300)
+                T("save_presentation_file", path=f"{tmp}/b.slidebeta", overwrite=True); reopened(f"{tmp}/b.slidebeta"); continue
             for _ in range(200):
                 if Path(f"{tmp}/state/daemon.json").exists(): break
                 time.sleep(.05)

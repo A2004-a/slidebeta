@@ -266,7 +266,7 @@
   }
 
   window.sfEditorLink = {
-    methods: Object.keys(M), receive: receive, busy: function () { return !!asked; }, commands: commands,
+    methods: Object.keys(M), receive: receive, charts: charts, busy: function () { return !!asked; }, commands: commands,
     run: async function (method, params, link) { if (!Object.prototype.hasOwnProperty.call(M, method)) throw new Error('This version of SlideBeta cannot do "' + method + '"'); if (!/^(flush|status|read|commands|actions|capture|show)$/.test(method)) touched = true; return M[method](params || {}, link); },
     fresh: function () { base = {}; dirty = true; }
   };
