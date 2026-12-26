@@ -1,10 +1,10 @@
 name: Apps
 
-# Builds and tests the Windows, Linux, Android and Mac apps. A version tag also puts them in a draft release.
+# Builds and tests the Windows, Linux, Android and Mac apps. A version tag also releases them;
+# without a signed Android app (see android/sign.sh) the release stays a draft.
 on:
   push:
     tags: ["v*"]
-    branches: [downloads]
   pull_request:
     branches: [main]
     paths: ["desktop/**", "android/**", "scripts/core/native-bridge.js", "mcp-server/src/**", ".github/workflows/apps.yml"]
@@ -128,19 +128,17 @@ jobs:
           cp got/Windows/SlideBeta-Windows-Setup.exe got/Linux/SlideBeta-Linux.AppImage got/Linux/SlideBeta-Linux.deb out/
           cp got/macOS/SlideBeta.dmg out/SlideBeta-Mac.dmg
           zip -qr out/SlideBeta-Web.zip index.html LICENSE scripts styles
+          # The Android key never leaves the owner's computer: the signed app waits on the signed-apk branch, and must be exactly what was built here.
+          state=--draft
+          if git fetch -q origin signed-apk; then
+            git show FETCH_HEAD:SlideBeta-Android.apk > out/SlideBeta-Android.apk
+            python3 - got/Android/SlideBeta-Android-unsigned.apk out/SlideBeta-Android.apk <<'PY'
+          import sys, zipfile
+          a, b = ({i.filename: i.CRC for i in zipfile.ZipFile(f).infolist()} for f in sys.argv[1:])
+          sys.exit(0 if a == b else "The signed app differs from this build: %s" % sorted(set(a.items()) ^ set(b.items()))[:9])
+          PY
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs out/SlideBeta-Android.apk
+            state=
+          fi
           (cd out && sha256sum * > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" out/* --draft --title "SlideBeta ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
-
-  handoff: # TEMPORARY
-    if: always() && github.ref == 'refs/heads/downloads'
-    needs: [desktop]
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: got }
-      - run: |
-          mkdir h; find got -type f \( -name "*.png" -o -name "*.log" -o -name "*unsigned.apk" -o -name "*.pptx" \) | while read f; do cp "$f" "h/$(echo "${f#got/}" | tr / _)"; done
-          find got -type f -exec ls -l {} + > h/files.txt; find got -type f -exec sha256sum {} + >> h/files.txt
-          cd h && git init -q && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm out && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:build-output
+          gh release create "$GITHUB_REF_NAME" out/* $state --title "SlideBeta ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
